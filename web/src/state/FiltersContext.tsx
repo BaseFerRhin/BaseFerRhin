@@ -9,6 +9,7 @@ interface FiltersContextValue {
   togglePays: (pays: string) => void;
   setColorMode: (mode: ColoringMode) => void;
   reset: () => void;
+  applyFilters: (patch: Partial<FiltersState>) => void;
 }
 
 const DEFAULT_FILTERS: FiltersState = {
@@ -45,9 +46,21 @@ export function FiltersProvider({children}: {children: ReactNode}) {
 
   const reset = useCallback(() => setFilters(DEFAULT_FILTERS), []);
 
+  const applyFilters = useCallback((patch: Partial<FiltersState>) => {
+    setFilters((f) => ({...f, ...patch}));
+  }, []);
+
   const value = useMemo(
-    () => ({filters, togglePeriode, toggleType, togglePays, setColorMode, reset}),
-    [filters, togglePeriode, toggleType, togglePays, setColorMode, reset]
+    () => ({
+      filters,
+      togglePeriode,
+      toggleType,
+      togglePays,
+      setColorMode,
+      reset,
+      applyFilters,
+    }),
+    [filters, togglePeriode, toggleType, togglePays, setColorMode, reset, applyFilters]
   );
 
   return <FiltersContext.Provider value={value}>{children}</FiltersContext.Provider>;

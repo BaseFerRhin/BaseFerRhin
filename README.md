@@ -269,3 +269,18 @@ pytest                    # 140 tests, ~4s
 ## Licence
 
 MIT
+
+## Assistant et graphe Neo4j
+
+Les métadonnées (sites, phases, sources, références CAG 67/68 et ArkeoGIS, natures, périodes, auteurs, méthodes, années, occupations) sont aussi chargées dans une base **Neo4j dédiée** (`data/neo4j`, ports 7476/7689 ; jamais l'instance Homebrew ni celle de UniversalCdisc). Le bouton **✨ Assistant** de l'explorateur ouvre un panneau latéral qui interroge ce graphe via Ollama (assistant-ui + AI SDK). Il agit sur l'interface : il met des sites en évidence et cadre la carte, ouvre une fiche, applique des filtres, et connaît le site sélectionné et les filtres actifs. Les `site_id` cités sont cliquables.
+
+```bash
+python -m src.graph all      # démarre Neo4j, applique le schéma, charge (idempotent)
+python -m src.graph verify   # comptages
+python -m src.graph ask 'MATCH (s:Site) RETURN count(s)'
+python -m src.graph stop
+cd web && npm run dev        # bouton « Assistant » dans l'en-tête
+```
+
+Variables : `OLLAMA_BASE_URL` (défaut `http://127.0.0.1:11434`), `OLLAMA_MODEL` (défaut `qwen4:35b-a3b-nvfp4`), `OLLAMA_MODELS`, `NEO4J_HTTP_URL`.
+Les tests (`cd web && npm test`, `pytest tests/test_graph.py`) utilisent `llama3.2:3b` (`ollama pull llama3.2:3b`) : rapide, contrairement aux qwen de 17 à 35 Go. Le graphe est en lecture seule pour l'assistant.

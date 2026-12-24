@@ -51,3 +51,5 @@ sub_projet/
 
 # Analysis: regenerable extracted text (run analyze.py to regenerate)
 data/analysis/*/extracted_text.txt
+# Instance Neo4j locale (données et mot de passe)
+data/neo4j/

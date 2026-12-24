@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useMemo, useRef} from 'react';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type {ColoringMode, GeoFeature} from '../types';
@@ -86,9 +86,17 @@ interface SiteMapProps {
   features: GeoFeature[];
   colorMode: ColoringMode;
   onSiteClick: (siteId: string) => void;
+  /** Sites mis en évidence (par l'assistant) ; les autres sont atténués. */
+  highlightIds?: string[];
+  /** Site sur lequel centrer la carte. */
+  focusSiteId?: string | null;
 }
 
-function buildData(features: GeoFeature[], colorMode: ColoringMode) {
+function buildData(
+  features: GeoFeature[],
+  colorMode: ColoringMode,
+  highlight: Set<string> | null
+) {
   return {
     type: 'FeatureCollection' as const,
     features: features.map((f) => {
@@ -99,7 +107,12 @@ function buildData(features: GeoFeature[], colorMode: ColoringMode) {
           : colorForPeriode(props.periode as string);
       return {
         ...f,
-        properties: {...props, color},
+        // hl : 2 = aucune sélection, 1 = mis en évidence, 0 = atténué.
+        properties: {
+          ...props,
+          color,
+          hl: highlight ? (highlight.has(props.site_id as string) ? 1 : 0) : 2,
+        },
       };
     }),
   };
@@ -118,7 +131,13 @@ function tooltipHtml(props: Record<string, unknown>): string {
   );
 }
 
-export default function SiteMap({features, colorMode, onSiteClick}: SiteMapProps) {
+export default function SiteMap({
+  features,
+  colorMode,
+  onSiteClick,
+  highlightIds,
+  focusSiteId,
+}: SiteMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const tooltipRef = useRef<maplibregl.Popup | null>(null);
@@ -160,11 +179,16 @@ export default function SiteMap({features, colorMode, onSiteClick}: SiteMapProps
         type: 'circle',
         source: 'sites',
         paint: {
-          'circle-radius': 6,
+          'circle-radius': ['case', ['==', ['get', 'hl'], 1], 9, 6],
           'circle-color': ['get', 'color'],
-          'circle-opacity': 0.85,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#0f0f1a',
+          'circle-opacity': ['case', ['==', ['get', 'hl'], 0], 0.18, 0.85],
+          'circle-stroke-width': ['case', ['==', ['get', 'hl'], 1], 2.5, 1],
+          'circle-stroke-color': [
+            'case',
+            ['==', ['get', 'hl'], 1],
+            '#ffffff',
+            '#0f0f1a',
+          ],
         },
       });
 
@@ -197,6 +221,22 @@ export default function SiteMap({features, colorMode, onSiteClick}: SiteMapProps
     };
   }, []);
 
+  const highlightKey = (highlightIds ?? []).join('|');
+  const highlight = useMemo(
+    () => (highlightIds && highlightIds.length ? new Set(highlightIds) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [highlightKey]
+  );
+
+  // La carte se redimensionne quand son conteneur change (panneau assistant).
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => mapRef.current?.resize());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // Push data into the source when features or colouring mode change.
   useEffect(() => {
     const map = mapRef.current;
@@ -204,7 +244,9 @@ export default function SiteMap({features, colorMode, onSiteClick}: SiteMapProps
 
     const apply = () => {
       const source = map.getSource('sites') as maplibregl.GeoJSONSource | undefined;
-      source?.setData(buildData(features, colorMode) as GeoJSON.FeatureCollection);
+      source?.setData(
+        buildData(features, colorMode, highlight) as GeoJSON.FeatureCollection
+      );
     };
 
     if (map.isStyleLoaded()) {
@@ -212,7 +254,38 @@ export default function SiteMap({features, colorMode, onSiteClick}: SiteMapProps
     } else {
       map.once('load', apply);
     }
-  }, [features, colorMode]);
+  }, [features, colorMode, highlight]);
+
+  // Cadre les sites mis en évidence.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !highlight) return;
+    const bounds = new maplibregl.LngLatBounds();
+    let n = 0;
+    for (const f of features) {
+      if (highlight.has((f.properties as Record<string, unknown>).site_id as string)) {
+        bounds.extend(f.geometry.coordinates as [number, number]);
+        n += 1;
+      }
+    }
+    if (n > 0) map.fitBounds(bounds, {padding: 80, maxZoom: 12, duration: 700});
+  }, [highlight, features]);
+
+  // Centre la carte sur le site choisi.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !focusSiteId) return;
+    const f = features.find(
+      (x) => (x.properties as Record<string, unknown>).site_id === focusSiteId
+    );
+    if (!f) return;
+    map.flyTo({
+      center: f.geometry.coordinates as [number, number],
+      zoom: Math.max(map.getZoom(), 11),
+      duration: 700,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focusSiteId]);
 
   return <div ref={containerRef} className="map-container" />;
 }

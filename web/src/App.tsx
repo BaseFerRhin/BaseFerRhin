@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useCallback, useEffect, useMemo, useState} from 'react';
 import {FiltersProvider, useFilters} from './state/FiltersContext';
 import {colorForPeriode} from './theme';
 import SiteMap from './components/SiteMap';
@@ -7,6 +7,7 @@ import ChronologyStrip from './components/ChronologyStrip';
 import SitesTable from './components/SitesTable';
 import SiteDetailPanel from './components/SiteDetailPanel';
 import QualityReview from './components/QualityReview';
+import Assistant from './components/Assistant';
 import type {FiltersState, GeoFeature, Stats} from './types';
 
 type View = 'explorer' | 'quality';
@@ -29,13 +30,35 @@ function matchesFilters(f: GeoFeature, filters: FiltersState): boolean {
 }
 
 function ExplorerLayout() {
-  const {filters} = useFilters();
+  const {filters, applyFilters} = useFilters();
   const [features, setFeatures] = useState<GeoFeature[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedSiteId, setSelectedSiteId] = useState<string | null>(null);
   const [view, setView] = useState<View>('explorer');
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [highlightIds, setHighlightIds] = useState<string[]>([]);
+  const [focusSiteId, setFocusSiteId] = useState<string | null>(null);
+
+  // Actions de l'assistant sur l'explorateur.
+  const knownIds = useMemo(
+    () => new Set(features.map((f) => f.properties.site_id as string)),
+    [features]
+  );
+  // Un identifiant inconnu (inventé par le modèle) est ignoré : jamais de fiche 404.
+  const openSite = useCallback(
+    (id: string) => {
+      if (!knownIds.has(id)) return;
+      setSelectedSiteId(id);
+      setFocusSiteId(id);
+    },
+    [knownIds]
+  );
+  const showSites = useCallback(
+    (ids: string[]) => setHighlightIds(ids.filter((i) => knownIds.has(i))),
+    [knownIds]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -65,8 +88,13 @@ function ExplorerLayout() {
     [features, filters]
   );
 
+  const selectedName = useMemo(() => {
+    const f = features.find((x) => x.properties.site_id === selectedSiteId);
+    return f ? (f.properties.nom_site as string) : null;
+  }, [features, selectedSiteId]);
+
   return (
-    <div className="app">
+    <div className={`app${assistantOpen && view === 'explorer' ? ' assistant-open' : ''}`}>
       <header className="app-header">
         <span className="logo">🏺</span>
         <span className="title">BaseFerRhin</span>
@@ -84,8 +112,17 @@ function ExplorerLayout() {
           >
             Qualité &amp; vérification
           </button>
+
         </nav>
         <div className="spacer" />
+        {view === 'explorer' && (
+          <button
+            className={`assistant-toggle${assistantOpen ? ' active' : ''}`}
+            onClick={() => setAssistantOpen((o) => !o)}
+          >
+            ✨ Assistant
+          </button>
+        )}
         {stats && (
           <div className="stats">
             <span>
@@ -119,6 +156,8 @@ function ExplorerLayout() {
                       features={filteredFeatures}
                       colorMode={filters.colorMode}
                       onSiteClick={setSelectedSiteId}
+                      highlightIds={highlightIds}
+                      focusSiteId={focusSiteId}
                     />
                   </div>
                   <ChronologyStrip features={filteredFeatures} />
@@ -130,6 +169,25 @@ function ExplorerLayout() {
                 </>
               )}
             </main>
+            {assistantOpen && (
+              <Assistant
+                context={{
+                  selectedSiteId,
+                  selectedSiteName: selectedName,
+                  filters: {
+                    periodes: filters.periodes,
+                    types: filters.types,
+                    pays: filters.pays,
+                  },
+                  visibleCount: filteredFeatures.length,
+                }}
+                onClose={() => setAssistantOpen(false)}
+                knownIds={knownIds}
+                showSites={showSites}
+                openSite={openSite}
+                applyFilters={applyFilters}
+              />
+            )}
           </div>
 
           <SiteDetailPanel

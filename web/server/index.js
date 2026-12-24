@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import {DuckDBInstance} from '@duckdb/node-api';
+import {chat as assistantChat, health as assistantHealth} from './assistant.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -278,6 +279,17 @@ app.post('/api/correction', async (req, res) => {
     }
 
     res.json({ok: true, corrections: corrections.length});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// ── Assistant (Ollama qwen + graphe Neo4j) ───────────────────────────
+// Flux de conversation (AI SDK) et santé des dépendances, sans appel au modèle.
+app.post('/api/assistant/chat', assistantChat);
+app.get('/api/assistant/health', async (_req, res) => {
+  try {
+    res.json(await assistantHealth());
   } catch (err) {
     res.status(500).json({error: err.message});
   }

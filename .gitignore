@@ -10,6 +10,8 @@ build/
 node_modules/
 src/keplergl/dist/
 src/keplergl/node_modules/
+web/dist/
+web/node_modules/
 
 # DuckDB (generated, rebuild with: npm run db:build)
 #src/keplergl/data/*.duckdb
@@ -30,6 +32,10 @@ Thumbs.db
 # Data (large/generated files)
 data/raw/gallica/
 data/processed/
+# Backup of the pre-cleaning sites.csv (original preserved in git history)
+data/output/sites.csv.bak
+# NOTE: data/output/quality_report.{json,md} are intentionally VERSIONED
+# (consistent with dedup_report.csv / ingest_report.csv).
 
 # Vite cache
 src/keplergl/node_modules/.vite/
@@ -39,10 +45,9 @@ src/keplergl/node_modules/.vite/
 
 RawData/*
 
-# Sub-projects: DuckDB generated databases
-sub_projet/*/data/*.duckdb
-sub_projet/*/data/*.duckdb.wal
-sub_projet/*/data/geocoder_cache.json
+# Sub-projects are independent nested git repositories (own .git, large
+# binaries such as the CAG Bas-Rhin scan) — kept out of this repo.
+sub_projet/
 
 # Analysis: regenerable extracted text (run analyze.py to regenerate)
 data/analysis/*/extracted_text.txt

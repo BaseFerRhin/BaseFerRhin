@@ -1,4 +1,11 @@
-"""BaseFerRhin — Archaeological site explorer (Dash application factory)."""
+"""BaseFerRhin — Archaeological site explorer (Dash application factory).
+
+.. deprecated::
+    Cette interface Dash est remplacée par l'explorateur React dans ``web/``
+    (Vite + React 18 + MapLibre GL JS). Elle est conservée pour compatibilité
+    et sera supprimée dans une future version. Utilisez l'explorateur React :
+    ``cd web && npm run dev`` → http://localhost:5177
+"""
 
 from __future__ import annotations
 
@@ -30,8 +37,12 @@ def create_app() -> Dash:
 
 
 def main() -> None:
+    print(
+        "\n  ⚠️  Interface Dash DÉPRÉCIÉE — remplacée par l'explorateur React (web/).\n"
+        "      Nouvelle interface :  cd web && npm run dev  → http://localhost:5177\n"
+    )
     app = create_app()
-    print("\n  BaseFerRhin UI → http://127.0.0.1:8050\n")
+    print("\n  BaseFerRhin UI (Dash, dépréciée) → http://127.0.0.1:8050\n")
     app.run(debug=True, port=8050, host="127.0.0.1")
 
 

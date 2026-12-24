@@ -155,6 +155,16 @@ Catalogue des 16 sources ingérées par le pipeline, organisées en Tier 1 (prim
 | Type config | `doc` |
 | Extracteur | `DocExtractor` |
 
+### CAG 67 (Bas-Rhin, OCR)
+
+| Propriété | Valeur |
+|---|---|
+| Fichier | `CAG Bas-Rhin.pdf` (735 pages scannées) |
+| OCR | `pdftoppm` + `tesseract` (fra+deu), cache reprenable `data/processed/cag67_ocr/page_XXXX.txt` |
+| Extracteur | `src/verify/cag.py::extract_cag67_notices` |
+| Logique | 1. Concaténation des pages OCR, nettoyage (en-tête `CAG 67/1`, numéros de page, coupures de mots rejoins, section « Index des communes » exclue). 2. Découpe par commune (`^NNN - NOM`). 3. Paragraphes `N* (NNN)` **ou** `(NNN)` nu. 4. Lieu-dit (`Au/Aux lieux-dits …`). 5. Métadonnées via `src/verify/metadata.py`. |
+| Appariement | par commune normalisée (les sites stockés portent le nom de la commune) |
+
 ### Gallica (BnF)
 
 | Propriété | Valeur |

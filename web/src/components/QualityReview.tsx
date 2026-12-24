@@ -1,0 +1,391 @@
+import {useEffect, useState} from 'react';
+import type {AuditTrail, ReviewItem, ReviewSource, ReviewReport} from '../types';
+
+type FormState = {x: string; y: string; value: string; note: string};
+
+const emptyForm: FormState = {x: '', y: '', value: '', note: ''};
+
+function sourceOption(s: ReviewSource, i: number): string {
+  const nature = s.nature ? ` (${s.nature})` : '';
+  return `${i + 1}. ${s.kind} · ${s.label}${nature}`;
+}
+
+/** Vue « Qualité & vérification » : revue + audit trail + correction par ligne. */
+export default function QualityReview() {
+  const [review, setReview] = useState<ReviewReport | null>(null);
+  const [trail, setTrail] = useState<AuditTrail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [openForm, setOpenForm] = useState<string | null>(null);
+  const [srcIdx, setSrcIdx] = useState(0);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [proposed, setProposed] = useState<Set<string>>(new Set());
+  const [saving, setSaving] = useState(false);
+  const [fNature, setFNature] = useState('');
+  const [fPeriod, setFPeriod] = useState('');
+
+  const keyOf = (i: ReviewItem) => `${i.site_id}-${i.category}`;
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/review').then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))),
+      fetch('/api/audit-trail').then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`)))),
+    ])
+      .then(([rev, tr]) => {
+        setReview(rev);
+        setTrail(tr);
+      })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p>Chargement de la revue qualité…</p>;
+  if (error || !review || !trail)
+    return (
+      <p className="review-error">
+        Rapport de revue indisponible : {error ?? 'fichiers absents'} — lancez
+        « python -m src.quality --review ».
+      </p>
+    );
+
+  // Metadata-driven filters (nature / period) over the review items.
+  const natureOptions = Array.from(
+    new Set(
+      review.items.flatMap((i) => i.sources.flatMap((s) => s.metadata?.natures ?? []))
+    )
+  ).sort();
+  const periodOptions = Array.from(
+    new Set(
+      review.items.flatMap((i) => i.sources.flatMap((s) => s.metadata?.periods ?? []))
+    )
+  ).sort();
+  const items = review.items.filter((i) => {
+    const metas = i.sources.map((s) => s.metadata);
+    if (fNature && !metas.some((m) => m?.natures?.includes(fNature))) return false;
+    if (fPeriod && !metas.some((m) => m?.periods?.includes(fPeriod))) return false;
+    return true;
+  });
+
+  const startCorrection = (item: ReviewItem) => {
+    setOpenForm(keyOf(item));
+    setSrcIdx(0);
+    setForm(emptyForm);
+  };
+
+  const submitCorrection = async (item: ReviewItem) => {
+    setSaving(true);
+    const isCoord = item.category === 'coordonnées' || item.category === 'géolocalisation';
+    const based = item.sources[srcIdx];
+    const body = {
+      site_id: item.site_id,
+      category: item.category,
+      field: isCoord ? 'coordonnées' : item.category,
+      after: isCoord ? `x=${form.x}, y=${form.y}` : form.value,
+      note: form.note,
+      based_on: based ? {kind: based.kind, label: based.label, nature: based.nature} : null,
+    };
+    try {
+      const r = await fetch('/api/correction', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      setProposed((p) => new Set(p).add(keyOf(item)));
+      setOpenForm(null);
+      setForm(emptyForm);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="review">
+      <div className="card">
+        <div className="card-title">Synthèse</div>
+        <div className="review-summary">
+          <span>
+            <strong>{review.summary.total_sites}</strong> sites
+          </span>
+          <span>
+            <strong>{review.summary.open_questions}</strong> questions ouvertes
+          </span>
+          <span>
+            <strong>{review.summary.modifications}</strong> modifications
+          </span>
+          {Object.entries(review.summary.verdicts).map(([v, n]) => (
+            <span key={v}>
+              {v} : <strong>{n}</strong>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-title">Questions de revue</div>
+        <div className="review-filters">
+          <label>
+            Nature
+            <select value={fNature} onChange={(e) => setFNature(e.target.value)}>
+              <option value="">toutes</option>
+              {natureOptions.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Période
+            <select value={fPeriod} onChange={(e) => setFPeriod(e.target.value)}>
+              <option value="">toutes</option>
+              {periodOptions.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="review-filter-count">
+            {items.length}/{review.items.length} questions
+          </span>
+        </div>
+        {items.length === 0 && <p>Aucune question ne correspond aux filtres.</p>}
+        {items.map((item) => {
+          const k = keyOf(item);
+          const status = proposed.has(k) ? 'proposée' : item.status;
+          const isCoord = item.category === 'coordonnées' || item.category === 'géolocalisation';
+          const based = item.sources[srcIdx];
+          const cagRefs = item.sources.filter(
+            (s) => (s.kind === 'cag68' || s.kind === 'cag67') && s.text
+          );
+          return (
+            <div key={k} className="review-item">
+              <div className="review-item-head">
+                <span className="review-site">{item.nom_site || item.site_id}</span>
+                <span className="review-cat">{item.category}</span>
+                <span className={`review-status ${status}`}>{status}</span>
+                {item.status === 'open' && !proposed.has(k) && (
+                  <button className="review-correct-btn" onClick={() => startCorrection(item)}>
+                    Corriger
+                  </button>
+                )}
+              </div>
+              <div className="review-question">{item.question}</div>
+              {cagRefs.length >= 2 && (
+                <div className="review-note">
+                  Cette commune contient <strong>plusieurs sites distincts</strong>
+                  (lieux-dits) — une seule coordonnée ne peut pas les représenter
+                  tous. Comparez la nature et la datation de chaque notice.
+                </div>
+              )}
+              {item.source_files && item.source_files.length > 0 && (
+                <div className="review-files">
+                  <span className="review-files-title">Fichiers sources :</span>
+                  {item.source_files.map((f, j) => (
+                    <span key={j} className="review-file">
+                      {f}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="review-diff">
+                <span className="review-before">avant : {item.before ?? '—'}</span>
+                <span className="review-after">après : {item.after ?? 'à corriger'}</span>
+              </div>
+
+              {openForm === k && (
+                <div className="review-form">
+                  <div className="review-form-title">
+                    Correction de la coordonnée du site — d'après la ligne :
+                  </div>
+                  <select
+                    value={srcIdx}
+                    onChange={(e) => setSrcIdx(Number(e.target.value))}
+                  >
+                    {item.sources.map((s, i) => (
+                      <option key={i} value={i}>
+                        {sourceOption(s, i)}
+                      </option>
+                    ))}
+                  </select>
+                  {based && (
+                    <div className="review-form-line">
+                      <span className="review-badge nature">{based.nature ?? based.kind}</span>
+                      {based.datation && (
+                        <span className="review-badge datation">{based.datation}</span>
+                      )}
+                      <span className="review-source-file">{based.file ?? based.label}</span>
+                    </div>
+                  )}
+                  {isCoord ? (
+                    <div className="review-form-coord">
+                      <label>
+                        x_l93
+                        <input
+                          type="number"
+                          value={form.x}
+                          onChange={(e) => setForm({...form, x: e.target.value})}
+                        />
+                      </label>
+                      <label>
+                        y_l93
+                        <input
+                          type="number"
+                          value={form.y}
+                          onChange={(e) => setForm({...form, y: e.target.value})}
+                        />
+                      </label>
+                    </div>
+                  ) : (
+                    <label className="review-form-value">
+                      Valeur corrigée
+                      <input
+                        value={form.value}
+                        onChange={(e) => setForm({...form, value: e.target.value})}
+                      />
+                    </label>
+                  )}
+                  <label className="review-form-note">
+                    Note
+                    <input
+                      value={form.note}
+                      onChange={(e) => setForm({...form, note: e.target.value})}
+                      placeholder="Justification (optionnel)"
+                    />
+                  </label>
+                  <div className="review-form-actions">
+                    <button disabled={saving} onClick={() => submitCorrection(item)}>
+                      Valider la correction
+                    </button>
+                    <button onClick={() => setOpenForm(null)}>Annuler</button>
+                  </div>
+                </div>
+              )}
+
+              <div className="review-sources">
+                {item.sources.map((s, j) => (
+                  <div key={j} className="review-source-card">
+                    <div className="review-source-head">
+                      <span className="review-source-kind">{s.kind}</span>
+                      <span className="review-source-label">{s.label}</span>
+                      {s.nature && (
+                        <span className="review-badge nature">{s.nature}</span>
+                      )}
+                      {s.datation && (
+                        <span className="review-badge datation">{s.datation}</span>
+                      )}
+                    </div>
+                    <div className="review-source-data">
+                      <span>
+                        <em>fichier :</em> {s.file ?? '—'}
+                      </span>
+                      <span>
+                        <em>géocodeur :</em> {s.geocoder ?? '—'}
+                      </span>
+                      <span>
+                        <em>précision :</em> {s.precision ?? '—'}
+                      </span>
+                      <span>
+                        <em>distance :</em>{' '}
+                        {s.distance_m != null ? `${Math.round(s.distance_m)} m` : '—'}
+                      </span>
+                    </div>
+                    {s.metadata && (
+                      <div className="review-source-meta">
+                        {s.metadata.method && (
+                          <span className="review-badge method">
+                            méthode : {s.metadata.method}
+                          </span>
+                        )}
+                        {(s.metadata.years ?? []).map((y) => (
+                          <span key={y} className="review-badge year">
+                            {y}
+                          </span>
+                        ))}
+                        {(s.metadata.authors ?? []).slice(0, 6).map((a) => (
+                          <span key={a} className="review-badge author">
+                            {a}
+                          </span>
+                        ))}
+                        {s.metadata.occupation && (
+                          <span className="review-badge occupation">
+                            occupation : {s.metadata.occupation}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                    {s.text && (
+                      <details
+                        className="review-source-text"
+                        open={
+                          s.kind === 'cag68' ||
+                          (s.kind === 'cag67' && cagRefs.length <= 4)
+                        }
+                      >
+                        <summary>texte complet</summary>
+                        <pre>{s.text}</pre>
+                      </details>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {(() => {
+                const cag = cagRefs;
+                if (cag.length < 2) return null;
+                return (
+                  <div className="review-compare">
+                    <div className="review-compare-title">
+                      Comparaison des notices CAG ({cag.length})
+                    </div>
+                    <div className="review-compare-grid">
+                      {cag.slice(0, 4).map((s, j) => (
+                        <div key={j} className="review-compare-col">
+                          <div className="review-compare-head">
+                            <span className="review-source-label">{s.label}</span>
+                            {s.nature && (
+                              <span className="review-badge nature">{s.nature}</span>
+                            )}
+                            {s.datation && (
+                              <span className="review-badge datation">{s.datation}</span>
+                            )}
+                          </div>
+                          <pre className="review-compare-text">{s.text}</pre>
+                        </div>
+                      ))}
+                    </div>
+                    {cag.length > 4 && (
+                      <div className="review-compare-more">
+                        … et {cag.length - 4} autres notices (cartes sources ci-dessus)
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="card">
+        <div className="card-title">Audit trail — modifications</div>
+        {trail.modifications.length === 0 && <p>Aucune modification enregistrée.</p>}
+        {trail.modifications.slice(0, 50).map((m, i) => (
+          <div key={i} className="review-mod">
+            <span className="review-source-kind">{m.action}</span>
+            <span className="review-before">{m.before}</span>
+            <span className="review-arrow">→</span>
+            <span className="review-after">{m.after}</span>
+            <span className={`review-status ${m.status}`}>{m.status}</span>
+          </div>
+        ))}
+        {trail.modifications.length > 50 && (
+          <p className="review-more">… {trail.modifications.length - 50} autres</p>
+        )}
+      </div>
+    </div>
+  );
+}

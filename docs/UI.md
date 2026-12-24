@@ -1,106 +1,137 @@
 # Interfaces web
 
-Deux interfaces complémentaires : **Dash** (exploration / filtres / statistiques) et **Kepler.gl** (analyse spatiale avancée).
+L'interface principale est l'**explorateur React** (`web/`). Les interfaces Dash et
+Kepler.gl précédentes sont **dépréciées** (conservées pour compatibilité, voir §3).
 
-## 1. Dash — Explorateur interactif
+## 1. Explorateur React (`web/`)
 
 ### Stack
 
-- **Dash** >= 2.14 + **dash-bootstrap-components** >= 1.5 (thème DARKLY)
-- **Plotly** Scattermapbox (tuiles OpenStreetMap, aucune clé API)
-- Police **Inter** (Google Fonts)
+- **React 18** + **Vite 6** + **TypeScript**
+- **MapLibre GL JS** — fond OpenStreetMap raster (sans clé API, sans filigrane),
+  teinté sombre pour rester dans le thème. Option : clé CARTO via `VITE_CARTO_KEY`
+  (`web/.env.local`) pour des tuiles dark-matter propres
+- **Express** + **@duckdb/node-api** — API REST en lecture seule sur DuckDB
+- Police **Inter**, thème sombre archéologique
 
 ### Installation et lancement
 
 ```bash
-pip install -e ".[ui]"
-python -m src.ui
-# → http://127.0.0.1:8050
+cd web
+npm install
+npm run db:build      # génère/mett à jour la base DuckDB (build_duckdb.py)
+npm run dev           # dev  → http://localhost:5177 (proxy /api → :3001)
+npm run build         # build de production → web/dist
+npm start             # prod → http://localhost:3001 (Express sert dist + API)
 ```
+
+La base DuckDB est partagée avec l'ancien viewer : chemin par défaut
+`src/keplergl/data/sites.duckdb`, surchargeable via la variable d'environnement
+`DUCKDB_PATH`. Les références de sources y sont nettoyées (chemins relatifs).
 
 ### Architecture des modules
 
 ```
-src/ui/                     9 fichiers Python
-├── assets/
-│   └── archeo.css          Thème sombre archéologique
-├── __init__.py
-├── __main__.py             Point d'entrée (python -m src.ui)
-├── app.py                  Factory Dash (create_app)
-├── archaeo_palettes.py     Palettes couleurs domaine
-├── callbacks.py            Callbacks Dash (filtres, carte, détail)
-├── chronology_chart.py     Frise chronologique Plotly
-├── layout.py               Layout Bootstrap (sidebar + contenu)
-├── site_loader.py          Chargement données multi-source
-└── site_map.py             Construction carte Plotly Scattermapbox
+web/
+├── src/
+│   ├── main.tsx                 Point d'entrée React
+│   ├── App.tsx                  Layout : header + sidebar + carte + frise + tableau + détail
+│   ├── theme.ts                 Thème + palettes TypeSite / Période + sous-périodes
+│   ├── types.ts                 Types TypeScript partagés (Site, Phase, Source, Stats…)
+│   ├── index.css                Thème sombre (variables CSS)
+│   ├── state/
+│   │   └── FiltersContext.tsx   Filtres partagés (période / type / pays / coloration)
+│   └── components/
+│       ├── SiteMap.tsx          Carte MapLibre + couche GeoJSON (circle layer)
+│       ├── FiltersSidebar.tsx   Filtres latéraux
+│       ├── ChronologyStrip.tsx  Frise chronologique (Ha C → LT D)
+│       ├── SitesTable.tsx       Tableau triable / filtrable / paginé (12 lignes)
+│       ├── SiteDetailPanel.tsx  Panneau de détail offcanvas (~380px)
+│       └── QualityReview.tsx    Vue « Qualité & vérification » (revue + audit trail)
+├── server/
+│   └── index.js                 API Express sur DuckDB (lecture seule)
+├── package.json
+├── vite.config.ts               Proxy /api → :3001, port dev 5177
+└── tsconfig.json
 ```
 
-### Chargement des données (`site_loader.py`)
+### API endpoints (Express)
 
-Le loader essaie 3 sources par ordre de priorité :
-
-1. `data/output/sites.geojson` — sortie pipeline complète (503 sites)
-2. `tests/fixtures/golden_sites.json` — 20 sites de référence (fallback)
-3. `data/sources/golden_sites.csv` — données brutes (fallback minimal)
-
-DataFrame Pandas unifié. Les champs complexes (`variantes_nom`, `identifiants_externes`) sont sérialisés en chaînes pour la DataTable Dash.
-
-### Layout
-
-```
-┌──────────────────────────────────────────────────────┐
-│  BaseFerRhin — Sites de l'âge du Fer du Rhin sup.    │
-├──────────┬───────────────────────────────────────────┤
-│ FILTRES  │              CARTE                        │
-│ Période  │         (Scattermapbox)                   │
-│ Type     │     centre: 48.25°N, 7.7°E               │
-│ Pays     │          zoom: 7.5                        │
-│ Colorer  │                                           │
-│──────────├───────────────────────────────────────────┤
-│ STATS    │        FRISE CHRONOLOGIQUE                │
-│ Total    │    Ha C ██ Ha D █████ LT A ██             │
-│ Par type │    LT B ███ LT C █████ LT D ████         │
-│ Par pays ├───────────────────────────────────────────┤
-│          │        TABLEAU DES SITES                  │
-│          │  Site | Type | Période | Commune | Pays   │
-└──────────┴───────────────────────────────────────────┘
-```
+| Route | Méthode | Description |
+|---|---|---|
+| `/api/sites` | GET | Tous les sites (JSON) |
+| `/api/sites/geojson` | GET | GeoJSON FeatureCollection (WGS84) |
+| `/api/phases` | GET | Toutes les phases |
+| `/api/sources` | GET | Toutes les sources bibliographiques |
+| `/api/stats` | GET | Statistiques agrégées (total, par type / période / pays) |
+| `/api/site/:siteId` | GET | Détail d'un site + phases + sources |
+| `/api/review` | GET | Revue unifiée qualité/vérification (questions + sources + avant/après) |
+| `/api/audit-trail` | GET | Audit trail (modifications + questions) |
 
 ### Composants
 
-#### Carte interactive (`site_map.py`)
+#### Carte (`SiteMap.tsx`)
 
-- Plotly `Scattermapbox` avec tuiles `open-street-map`
-- Une trace par catégorie (type de site ou période) pour légende interactive
-- Hover : nom, type, période, commune, pays
-- Clic : ouvre le panneau de détail (Offcanvas)
+- MapLibre GL JS, fond OSM raster sans clé (teinte sombre par couche overlay ;
+  CARTO dark-matter propre si `VITE_CARTO_KEY` est défini), centre 48.25°N / 7.7°E, zoom 7.5
+- Couche GeoJSON native (circle layer), coloration selon le mode actif (type / période)
+- Tooltip au survol (nom, type, période, commune, pays), clic → panneau de détail
 
-#### Frise chronologique (`chronology_chart.py`)
-
-- Barres horizontales pour 6 sous-périodes : Ha C, Ha D, LT A, LT B, LT C, LT D
-- Largeur proportionnelle à la durée, couleur Hallstatt/La Tène
-- Annotation du nombre de sites par sous-période
-
-#### Filtres (`layout.py`)
+#### Filtres (`FiltersSidebar.tsx` + `FiltersContext.tsx`)
 
 | Filtre | Type | Comportement |
 |---|---|---|
-| Période | Dropdown multi-sélection | Filtre par `str.contains` |
-| Type de site | Dropdown multi-sélection | Filtre exact |
-| Pays | Checklist (FR, DE, CH) | Tous cochés par défaut |
-| Colorer par | Radio (type / période) | Change la coloration carte |
+| Période | Checklist multi | Filtre par `periode` (vide = tous) |
+| Type de site | Checklist multi | Filtre exact par `type_site` |
+| Pays | Checklist (FR, DE, CH) | Filtre par `pays` (vide = tous) |
+| Colorer par | Radio (type / période) | Change la coloration de la carte |
 
-#### Panneau de détail (`callbacks.py`)
+Les filtres mettent à jour carte + frise + tableau de façon synchrone (contexte React).
 
-Offcanvas latéral (380px) déclenché par clic carte ou sélection tableau. Affiche tous les champs : coordonnées L93, datation, altitude, sources, description, identifiants externes.
+#### Frise chronologique (`ChronologyStrip.tsx`)
 
-#### Tableau des sites (`layout.py`)
+Barres horizontales pour 6 sous-périodes (Ha C, Ha D, LT A, LT B, LT C, LT D),
+largeurs proportionnelles à la durée, couleurs Hallstatt / La Tène, compte de sites
+par sous-période selon les filtres actifs.
 
-DataTable Dash avec tri et filtre natifs. 12 lignes par page. Les champs liste/dict sont sérialisés en chaînes (virgules).
+#### Tableau des sites (`SitesTable.tsx`)
 
-### Palettes de couleurs (`archaeo_palettes.py`)
+Tableau triable (clic sur les en-têtes), recherche texte native, pagination 12 lignes.
+Clic sur une ligne → panneau de détail. Dédoublonnage par `site_id`.
 
-Alignées avec le skill `kepler-gl-archeo` pour cohérence inter-interfaces.
+#### Panneau de détail (`SiteDetailPanel.tsx`)
+
+Offcanvas latéral (~380px) déclenché par clic carte ou tableau. Affiche tous les champs :
+nom, variantes, type, commune, pays, coordonnées L93 et WGS84, précision, description,
+surface, altitude, statut de fouille, phases (période, sous-période, datation) et sources
+bibliographiques (références nettoyées). Fetch `/api/site/:siteId`.
+
+#### Vue « Qualité & vérification » (`QualityReview.tsx`)
+
+Bascule d'onglet dans le header (Explorateur / Qualité & vérification). Affiche :
+- **Synthèse** : total sites, questions ouvertes, modifications, comptes par verdict ;
+- **Filtres** : nature et période (extraites des métadonnées des sources) ;
+- **Questions de revue** : chaque carte porte le site, la catégorie (coordonnées /
+  géolocalisation / référence / période), le statut (`open`/`resolved`), la question,
+  les lignes **avant → après**, les fichiers sources, et une **carte par source**
+  (cag67 / cag68 / arkeogis / geo / source) avec toutes ses données : fichier,
+  géocodeur, précision, distance, badges métadonnées (méthode, années, auteurs,
+  occupation) et texte complet dépliable ;
+- **Comparaison des notices CAG** : les notices cag67/cag68 d'une même commune côte
+  à côte (4 max, le reste dans les cartes) ;
+- **Correction** : formulaire sous la question avec sélecteur « d'après la ligne »
+  (la source retenue est enregistrée dans `based_on`) ;
+- **Audit trail** : les modifications déterministes appliquées (avant → après, resolved).
+
+Lecture seule : aucune donnée n'est réécrite depuis cette vue. Fetch `/api/review` et
+`/api/audit-trail`. Générés par `python -m src.quality --review`.
+
+Le panneau de détail de l'explorateur affiche aussi une section « Vérification &
+métadonnées » (verdict, références et badges) via `/api/site/:siteId`.
+
+### Palettes de couleurs (`theme.ts`)
+
+Alignées avec `src/ui/archaeo_palettes.py` pour la cohérence inter-interfaces.
 
 #### TypeSite
 
@@ -122,82 +153,42 @@ Alignées avec le skill `kepler-gl-archeo` pour cohérence inter-interfaces.
 |---|---|
 | Hallstatt | `#D95F02` |
 | La Tène | `#1B9E77` |
-| Transition | `#7570B3` |
+| Hallstatt/La Tène (transition) | `#7570B3` |
 | indéterminé | `#999999` |
 
-### Thème CSS (`assets/archeo.css`)
+### Thème
 
-Thème sombre : background `#0f0f1a`, surface `#16182d`, bordures `#2a2d50`, accent bronze `#C47D3B`, navbar gradient + liseré Hallstatt.
+Thème sombre : background `#0f0f1a`, surface `#16182d`, bordures `#2a2d50`,
+accent bronze `#C47D3B`, police Inter (défini dans `web/src/index.css`).
 
-## 2. Kepler.gl — Analyse spatiale avancée
+## 2. Audit qualité des données (`src/quality`)
 
-### Stack
-
-- **React 18** + **Vite 6** (frontend)
-- **@kepler.gl** 3.1.7 + **@deck.gl** 8.9 (cartographie WebGL)
-- **Express 4** + **@duckdb/node-api** 1.5 (serveur API)
-- Thème sombre étendu depuis `@kepler.gl/styles`
-
-### Installation et lancement
+Audit des données exportées (`data/output/sites.geojson` + `sites.csv`) :
+valeurs manquantes, bornes de coordonnées, nettoyage des `source_references`,
+vocabulaire des périodes. Aucune donnée n'est inventée — seules réécritures sûres
+et signalements.
 
 ```bash
-cd src/keplergl
-npm install
-python scripts/build_duckdb.py   # Convertit pipeline JSON → DuckDB
-npm start                         # → http://localhost:3001
+python -m src.quality           # audit en lecture seule → rapports
+python -m src.quality --fix     # applique les corrections sûres (source_references)
 ```
 
-### Architecture
+Rapports produits :
 
-```
-src/keplergl/
-├── src/
-│   ├── App.tsx              KeplerGl + chargement données API
-│   ├── kepler-config.ts     Layers, tooltip, interactions, couleurs
-│   ├── map-styles.ts        Styles cartes libres (CARTO dark/light, OSM)
-│   ├── store.ts             Redux store (kepler middleware)
-│   └── main.tsx             Point d'entrée React
-├── server/
-│   └── index.js             Express API read-only sur DuckDB
-├── scripts/
-│   └── build_duckdb.py      Conversion VALIDATE.json → DuckDB (L93 → WGS84)
-├── data/
-│   └── sites.duckdb         Base générée (503 sites + phases + sources)
-├── package.json             Dépendances npm
-├── vite.config.ts           Config build Vite
-└── dist/                    Build production (npm run build)
-```
+| Fichier | Contenu |
+|---|---|
+| `data/output/quality_report.json` | Rapport machine (comptes + relevés par site) |
+| `data/output/quality_report.md` | Rapport lisible (synthèse + tableaux) |
 
-### API endpoints (Express)
+La correction sûre `--fix` réécrit les `source_references` absolus en chemins
+relatifs (sauvegarde `sites.csv.bak` préservée une fois). Idempotent.
 
-| Route | Méthode | Description |
-|---|---|---|
-| `/api/sites` | GET | Tous les sites (JSON) |
-| `/api/sites/geojson` | GET | GeoJSON FeatureCollection (WGS84) |
-| `/api/phases` | GET | Toutes les phases |
-| `/api/sources` | GET | Toutes les sources bibliographiques |
-| `/api/stats` | GET | Statistiques agrégées |
-| `/api/site/:siteId` | GET | Détail d'un site + phases + sources |
-| `/api/query` | POST | SQL explorer read-only |
+## 3. Interfaces dépréciées
 
-### Configuration cartographique (`kepler-config.ts`)
-
-- Layer point coloré par `type_site` (palette alignée sur `archaeo_palettes`)
-- Tooltip : nom, type, période, commune, pays, datation
-- Interactions : brush, zoom, select, tooltip
-- Styles de carte : CARTO dark matter, OSM, satellite
-
-### Script `build_duckdb.py`
-
-Lit `data/processed/VALIDATE.json`, crée 4 tables (`sites`, `phases`, `sources`, `raw_records`) et 2 vues (`sites_with_phases`, `sites_geojson`). Reprojette L93 → WGS84 pour les colonnes `latitude`/`longitude`.
-
-## 3. Kepler.gl Jupyter (skill)
-
-Pour utilisation en notebook :
-
-```bash
-pip install -e ".[viz]"
-python .cursor/skills/kepler-gl-archeo/scripts/visualize.py data/output/sites.geojson
-```
-
-Voir `.cursor/skills/kepler-gl-archeo/SKILL.md` pour les configurations et palettes.
+- **Dash** (`src/ui/`) — **déprécié**, remplacé par l'explorateur React. Conservé pour
+  compatibilité ; un avertissement s'affiche au lancement (`python -m src.ui`).
+- **Viewer Kepler.gl** (`src/keplergl/`) — **déprécié**, remplacé par `web/`.
+  ⚠️ `src/keplergl/scripts/build_duckdb.py` et `src/keplergl/data/sites.duckdb` sont
+  **conservés** car réutilisés par `web/` (chemin DuckDB partagé). Ne pas supprimer ce
+  répertoire tant que `web/` en dépend. Cleanup futur : déplacer `build_duckdb.py` +
+  la base vers `web/` puis retirer le viewer.

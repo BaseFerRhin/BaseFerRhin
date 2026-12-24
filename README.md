@@ -1,14 +1,32 @@
 # BaseFerRhin
 
-Inventaire normalisé des sites de l'**âge du Fer** du **Rhin supérieur** — pipeline ETL Python avec 16 sources hétérogènes, extraction OCR Gallica, géocodage multi-fournisseur et deux interfaces cartographiques interactives. Coordonnées internes en **Lambert-93 (EPSG:2154)**.
+Inventaire normalisé des sites de l'**âge du Fer** du **Rhin supérieur** — pipeline ETL Python avec 16 sources hétérogènes, extraction OCR Gallica, géocodage multi-fournisseur et un explorateur web React interactif. Coordonnées internes en **Lambert-93 (EPSG:2154)**.
 
-### Interface Dash
+### Explorateur React (`web/`)
 
-![Interface Dash — carte, filtres, frise chronologique et statistiques](docs/images/dash-ui.jpg)
+Carte MapLibre GL JS + filtres (période, type, pays, coloration) + frise chronologique +
+tableau des sites + panneau de détail, adossé à une API Express/DuckDB en lecture seule.
+Thème sombre archéologique. Documentation complète : [docs/UI.md](docs/UI.md).
 
-### Kepler.gl (Node.js / React / DuckDB)
+```bash
+cd web && npm install && npm run dev    # → http://localhost:5177
+```
 
-![Kepler.gl — carte interactive des sites archéologiques](docs/images/kepler-map.jpg)
+### Audit qualité des données (`src/quality`)
+
+Audit des données exportées : valeurs manquantes, bornes de coordonnées, nettoyage des
+références de sources, vocabulaire des périodes. Rapports JSON + Markdown. Aucune donnée
+n'est inventée — seules réécritures sûres et signalements.
+
+```bash
+python -m src.quality           # audit en lecture seule
+python -m src.quality --fix     # applique les corrections sûres
+```
+
+> **Interfaces dépréciées** : Dash (`src/ui/`) et le viewer Kepler.gl (`src/keplergl/`)
+> sont conservés pour compatibilité mais remplacés par l'explorateur React.
+> `src/keplergl/scripts/build_duckdb.py` et `src/keplergl/data/sites.duckdb` sont
+> réutilisés par `web/` (chemin DuckDB partagé, variable `DUCKDB_PATH`).
 
 ## Périmètre
 
@@ -82,9 +100,15 @@ pip install -e ".[dev,rawdata]"
 Groupes optionnels :
 
 ```bash
-pip install -e ".[ui]"      # Interface web Dash
+pip install -e ".[ui]"      # Interface web Dash (dépréciée)
 pip install -e ".[viz]"     # Visualisation Kepler.gl (Jupyter)
 pip install -e ".[rawdata]" # Extraction RawData (dbfread, odfpy)
+```
+
+L'explorateur React principal (`web/`) ne dépend pas de Python — il s'installe avec npm :
+
+```bash
+cd web && npm install
 ```
 
 Prérequis système :
@@ -120,20 +144,62 @@ Reprise depuis une étape :
 python -m src --config config.yaml --start-from NORMALIZE
 ```
 
-### Interface Dash
+### Explorateur React (`web/`) — interface principale
 
 ```bash
-python -m src.ui
-# → http://127.0.0.1:8050
+cd web
+npm install
+npm run db:build    # Génère/mett à jour la base DuckDB (depuis EXPORT.json)
+npm run dev         # dev  → http://localhost:5177 (proxy /api → :3001)
+npm start           # prod → http://localhost:3001 (Express sert dist + API)
 ```
 
-### Kepler.gl (standalone React + DuckDB)
+Carte MapLibre GL JS + filtres + frise chronologique + tableau + panneau de détail.
+API Express/DuckDB en lecture seule. Voir [docs/UI.md](docs/UI.md).
+
+### Audit qualité des données
 
 ```bash
-cd src/keplergl
-python scripts/build_duckdb.py    # Convertit EXPORT.json → DuckDB
-npm start                          # → http://localhost:3001
+python -m src.quality           # audit en lecture seule → data/output/quality_report.*
+python -m src.quality --fix     # applique les corrections sûres (source_references)
 ```
+
+### Vérification croisée des points (`src/verify`)
+
+Recoupe chaque point stocké avec des références indépendantes (exports ArkeoGIS locaux,
+notices CAG 68/67, géocodeurs publics) et produit un verdict par site — sans jamais
+réécrire de coordonnée. Stratégie détaillée : [docs/VALIDATION.md](docs/VALIDATION.md).
+
+```bash
+python -m src.verify            # vérification → data/output/verification_report.*
+python -m src.verify --skip-geocode   # sans appel réseau (ArkeoGIS + CAG 68 seuls)
+python -m src.verify --ocr-cag67      # OCR reprenable du CAG 67 (tâche de fond)
+
+# Source ouverte ArkeOpen (arkeopen.org, CSV interopérable) :
+#   dépose un export dans RawData/GrosFichiers - Béhague/arkeopen.csv
+#   ou ARKEOPEN_CSV=<chemin|URL> python -m src.verify
+# Miroir géographique geo.api.gouv.fr (communes + centroïde) : intégré et caché
+#   dans data/processed/geo_api_cache.json.
+```
+
+### Revue & audit trail (React)
+
+```bash
+python -m src.quality --review  # revue unifiée → review_report.* + audit_trail.*
+```
+
+La vue « Qualité & vérification » de l'app React liste chaque question avec ses data
+sources et les lignes **avant → après**, plus l'audit trail des modifications et questions.
+
+### Interfaces dépréciées
+
+```bash
+python -m src.ui                # Dash (dépréciée) → http://127.0.0.1:8050
+cd src/keplergl && npm start    # Viewer Kepler.gl (déprécié) → http://localhost:3001
+```
+
+⚠️ `src/keplergl/scripts/build_duckdb.py` et `src/keplergl/data/sites.duckdb` sont
+réutilisés par `web/` — ne pas supprimer ce répertoire tant que `web/` en dépend.
 
 ## Exports
 
@@ -147,6 +213,7 @@ npm start                          # → http://localhost:3001
 ## Architecture
 
 ```
+web/                     Explorateur React (interface principale) — Vite + React 18 + MapLibre GL JS + Express/DuckDB
 src/
 ├── domain/              18 fichiers — modèles, normalisation, validation, filtres, déduplication
 │   ├── models/          Site, PhaseOccupation, Source, RawRecord, 7 enums
@@ -159,11 +226,13 @@ src/
 │   ├── geocoding/       BAN, Nominatim, GeoAdmin, multi-provider, reprojector, cache
 │   └── persistence/     Export CSV, GeoJSON, SQLite, stats Rich
 ├── application/         5 fichiers — pipeline ETL 8 étapes, config YAML, review queue
-├── keplergl/            React/Vite + Express/DuckDB + script build_duckdb.py
-└── ui/                  9 fichiers — Dash app, carte Plotly, frise chronologique, filtres
+├── quality/             Audit qualité des données — valeurs manquantes, bornes coordonnées, source_references, périodes + CLI
+├── verify/              Vérification croisée des points — ArkeoGIS, CAG 68/67, géocodeurs + verdicts + CLI
+├── keplergl/            (déprécié) Viewer Kepler.gl — build_duckdb.py + sites.duckdb réutilisés par web/
+└── ui/                  (déprécié) App Dash — remplacée par web/
 ```
 
-**86 fichiers Python** | **13 modules de test** | **Python ≥ 3.11** | **Hatchling**
+**~90 fichiers Python** | **14 modules de test** | **Python ≥ 3.11** | **Hatchling** | **React 18 / Vite 6 (web/)**
 
 ## Tests
 

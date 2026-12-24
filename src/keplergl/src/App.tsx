@@ -1,3 +1,11 @@
+/**
+ * ⚠️ DÉPRÉCIÉ — ce viewer Kepler.gl standalone est remplacé par l'explorateur
+ * React complet dans `web/` (Vite + React 18 + MapLibre GL JS).
+ *
+ * Il est conservé pour compatibilité. NOTE : `scripts/build_duckdb.py` et
+ * `data/sites.duckdb` (ce répertoire) sont réutilisés par `web/` et ne
+ * doivent pas être supprimés tant que `web/` dépend de ce chemin partagé.
+ */
 import React, {useEffect, useState} from 'react';
 import {useDispatch} from 'react-redux';
 import KeplerGl from '@kepler.gl/components';

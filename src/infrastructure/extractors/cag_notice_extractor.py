@@ -66,6 +66,8 @@ class CAGNoticeExtractor:
                 }
                 if lieu_dit:
                     extra["lieu_dit"] = lieu_dit
+                # Full (untruncated) sub-notice text, for the review UI.
+                extra["full_text"] = sub_text
                 if biblio:
                     extra["bibliographie"] = biblio
                 if datation_matches:

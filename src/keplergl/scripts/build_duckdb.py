@@ -20,7 +20,24 @@ _L93_TO_WGS = Transformer.from_crs("EPSG:2154", "EPSG:4326", always_xy=True)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+# Shared database consumed by the React explorer (web/server) and the
+# Kepler.gl viewer. Override the explorer's path with the DUCKDB_PATH env var.
 OUTPUT_DB = PROJECT_ROOT / "src" / "keplergl" / "data" / "sites.duckdb"
+
+
+def _relativize_reference(ref):
+    """Rewrite an absolute source reference to a project-relative path.
+
+    Deterministic safe correction (same principle as ``src.quality`` audit):
+    paths under the project root become relative; anything else is kept.
+    """
+    if not ref or not isinstance(ref, str):
+        return ref
+    root = str(PROJECT_ROOT)
+    if ref.startswith(root):
+        rel = ref[len(root):].lstrip("/\\").replace("\\", "/")
+        return rel if rel else ref
+    return ref
 
 
 def load_pipeline_state() -> dict:
@@ -171,7 +188,7 @@ def build_database(state: dict) -> None:
                 [
                     source["source_id"],
                     source["site_id"],
-                    source.get("reference"),
+                    _relativize_reference(source.get("reference")),
                     source.get("type_source"),
                     source.get("url"),
                     source.get("ark_gallica"),

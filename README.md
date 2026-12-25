@@ -6,11 +6,12 @@ Inventaire normalisé des sites de l'**âge du Fer** du **Rhin supérieur** — 
 
 Carte MapLibre GL JS + filtres (période, type, pays, coloration) + frise chronologique +
 tableau des sites + panneau de détail, adossé à une API Express/DuckDB en lecture seule.
-Cinq onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
+Six onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
 nouvelles données ou corrections, import/export — voir ci-dessous), **Analyse spatiale**
 (heatmap/densité, altitude, proxy hydrologique, voisinage — voir ci-dessous),
 **Statistiques** (répartitions, frise d'occupation, richesse en sources, indicateurs de
-qualité — voir ci-dessous), plus un panneau **Assistant** (Ollama + Neo4j). Thème sombre
+qualité — voir ci-dessous), **Graphe** (sous-graphe Neo4j force-directed, navigation du
+voisinage — voir ci-dessous), plus un panneau **Assistant** (Ollama + Neo4j). Thème sombre
 archéologique. Documentation complète : [docs/UI.md](docs/UI.md).
 
 ```bash
@@ -81,6 +82,34 @@ Vue d'ensemble de la base — **DuckDB en lecture seule**, graphiques en **SVG m
 
 Tests : `cd web && node --test tests/dashboard.test.js` (instance isolée, port 3097,
 invariant « DuckDB inchangé — 503 sites » revérifié).
+
+### Explorateur de graphe (onglet « Graphe »)
+
+Explorer les relations du **graphe Neo4j dédié** (`data/neo4j`, ports 7476/7689 —
+jamais l'instance Homebrew ni celle de UniversalCdisc) — **LECTURE SEULE**, aucune
+écriture, aucune donnée inventée :
+
+- **Sous-graphe force-directed en SVG maison** (répulsion + ressorts, aucune
+  dépendance lourde) — on n'affiche **jamais** les 5 004 nœuds d'un coup, seulement
+  le sous-graphe d'un site + ses voisins ; nœuds colorés par type
+  (Site / Phase / Source / Ref / vocabulaires), relations tracées ;
+- **Navigation du voisinage** — `GET /api/graph/subgraph?site_id=&depth=1|2`
+  (phases, sources, références, vocabulaires) et `GET
+  /api/graph/neighbors?site_id=&n=` (voisins directs) ;
+- **Clic sur un nœud Site** → ouvre la fiche du site (`SiteDetailPanel` réutilisé) ;
+- **Filtres** — type de nœud, site, profondeur (1–2) ;
+- **Dégradation propre** — `GET /api/graph/health` ; si Neo4j est arrêté, message
+  « Graphe indisponible » (comme l'assistant), sans erreur bloquante ;
+- **Garde lecture seule** — uniquement `MATCH`/`RETURN` (CREATE/MERGE/SET/DELETE/
+  REMOVE refusés) ; **pas de Cypher libre** exposé au front, seulement la navigation
+  par voisinage.
+
+Prérequis : `python -m src.graph start` (instance dédiée). Le graphe reflète l'**état
+figé** reconstruit (les corrections non appliquées n'y sont pas reflétées).
+
+Tests : `cd web && node --test tests/graph.test.js` (instance isolée, port 3096 ;
+**conditionnels** — sautent proprement si Neo4j est arrêté ; invariant « graphe
+inchangé (comptages identiques) » revérifié).
 
 ### Audit qualité des données (`src/quality`)
 
@@ -319,7 +348,10 @@ en lecture seule (invariant 503 sites). Les tests de l'analyse spatiale
 même instance isolée et revérifient l'invariant « DuckDB inchangé (503 sites) ». Le
 tableau de bord statistique (`web/tests/dashboard.test.js`, port 3097) valide les routes
 d'agrégation (`/api/stats` + `by_region`, `/api/stats/sources`, `/api/stats/quality`)
-avec le même invariant.
+avec le même invariant. L'explorateur de graphe (`web/tests/graph.test.js`, port 3096)
+valide les routes `/api/graph/*` + la garde lecture seule ; **conditionnel** : il saute
+proprement si Neo4j est arrêté et revérifie l'invariant « graphe inchangé (comptages
+identiques) ».
 
 | Module | Couverture |
 |---|---|

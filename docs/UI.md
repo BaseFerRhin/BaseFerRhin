@@ -54,16 +54,22 @@ web/
 │       ├── StatisticsDashboard.tsx Vue « Statistiques » (répartitions, frise
 │       │                        d'occupation, richesse en sources, indicateurs
 │       │                        de qualité — lecture seule)
+│       ├── GraphExplorer.tsx    Vue « Graphe » (sous-graphe Neo4j force-directed
+│       │                        en SVG maison, navigation du voisinage — lecture
+│       │                        seule)
 │       └── Assistant.tsx        Panneau latéral assistant (Ollama + Neo4j)
 ├── server/
 │   ├── index.js                 API Express sur DuckDB (lecture seule)
 │   ├── saisie.js                Saisie : dépôt de propositions, validation, import, export
 │   ├── assistant.js             Flux de conversation assistant (AI SDK + Ollama)
+│   ├── graph.js                 Routes graphe Neo4j (lecture seule, garde MATCH/RETURN)
 │   └── neo4j.js                 Client HTTP Neo4j (lecture seule) pour l'assistant
 ├── tests/
 │   ├── e2e.test.js              Tests de bout en bout (toutes les fonctionnalités Saisie)
 │   ├── spatial.test.js          Tests analyse spatiale (instance isolée, port 3098)
 │   ├── dashboard.test.js        Tests tableau de bord statistique (instance isolée, port 3097)
+│   ├── graph.test.js            Tests explorateur graphe (instance isolée, port 3096 ;
+│   │                            conditionnels — sautent proprement si Neo4j est arrêté)
 │   └── assistant.test.js        Tests assistant (Neo4j + chat llama)
 ├── package.json
 ├── vite.config.ts               Proxy /api → :3001, port dev 5177
@@ -92,6 +98,9 @@ web/
 | `/api/spatial/altitude` | GET | Répartition par tranche d'altitude + sites **sans altitude signalés** (aucune valeur inventée) |
 | `/api/spatial/hydro` | GET | Distance de chaque site au Rhin — **proxy documenté** (la base ne contient aucune donnée hydro) |
 | `/api/spatial/neighbors` | GET | N sites les plus proches d'un site + distance (Lambert-93 ou haversine) |
+| `/api/graph/health` | GET | Disponibilité Neo4j + comptages (nœuds par label, relations par type) — dégradation propre si l'instance est arrêtée |
+| `/api/graph/subgraph` | GET | Sous-graphe d'un site + voisins (`site_id`, `depth=1\|2`) : phases, sources, références, vocabulaires — lecture seule |
+| `/api/graph/neighbors` | GET | N nœuds voisins directs d'un site (`site_id`, `n`) — lecture seule |
 
 ### Composants
 
@@ -246,6 +255,41 @@ spatiale ») :
   sources par site (buckets 0–5 exacts puis 6–10, 11–20, 21+), avec médiane,
   maximum et compte des sites avec au moins une source.
 
+#### Vue « Graphe » (`GraphExplorer.tsx`)
+
+Sixième onglet du header (Explorateur / Qualité & vérification / Saisie /
+Analyse spatiale / Statistiques / **Graphe**). Exploration interactive du
+**graphe Neo4j dédié** (`data/neo4j`, ports 7476/7689 — jamais l'instance
+Homebrew ni celle de UniversalCdisc) — **LECTURE SEULE**, aucune écriture,
+aucune donnée inventée :
+
+- **Sous-graphe force-directed en SVG maison** (layout de forces simple :
+  répulsion + ressorts + gravité, aucune dépendance lourde — pas vis.js /
+  cytoscape). On n'affiche **jamais** les 5 004 nœuds d'un coup : uniquement le
+  sous-graphe d'un site + ses voisins. Nœuds colorés par type
+  (Site / Phase / Source / Ref / vocabulaires), relations tracées.
+- **Navigation du voisinage** — sélection d'un site → `GET
+  /api/graph/subgraph?site_id=&depth=` (profondeur **1–2 sauts**) : phases,
+  sources, références, puis vocabulaires des références (nature, période,
+  auteurs, méthode, années, occupation). `GET /api/graph/neighbors?site_id=&n=`
+  renvoie les N voisins directs.
+- **Clic sur un nœud Site** → ouvre la fiche du site (`SiteDetailPanel`
+  réutilisé) ; clic sur un nœud Source/Ref/vocabulaire → affiche ses
+  métadonnées.
+- **Filtres** — type de nœud (cases à cocher), site (sélecteur + recherche),
+  profondeur (1–2).
+- **Santé & dégradation** — `GET /api/graph/health` (disponibilité + comptages) ;
+  si Neo4j est arrêté, message **« Graphe indisponible »** (dégradation propre,
+  comme l'assistant) — sans erreur bloquante.
+- **Garde lecture seule** — seules des requêtes `MATCH`/`RETURN` sont exécutées ;
+  toute requête d'écriture (CREATE/MERGE/SET/DELETE/REMOVE/DROP) est refusée
+  (`server/graph.js`). **Pas de champ « Cypher libre »** côté UI : uniquement la
+  navigation par voisinage (routes paramétrées — aucune injection possible).
+
+Le graphe est reconstruit par `python -m src.graph` ; il reflète l'**état figé**
+des données (les corrections proposées mais non appliquées n'y sont pas
+reflétées). Prérequis : `python -m src.graph start` (ou `all`).
+
 ### Palettes de couleurs (`theme.ts`)
 
 Alignées avec `src/ui/archaeo_palettes.py` pour la cohérence inter-interfaces.
@@ -296,6 +340,11 @@ cd web && npm test    # node --test tests/ — assistant + bout en bout
   (`/api/stats` avec `by_region`, `/api/stats/sources`, `/api/stats/quality`) contre
   une instance **isolée** (port 3097 + `DATA_OUTPUT` temporaire), et revérifie
   l'invariant « DuckDB inchangé (503 sites) ».
+- `tests/graph.test.js` — valide les routes `/api/graph/*` (santé, sous-graphe,
+  voisinage) + la garde lecture seule contre une instance **isolée** (port 3096 +
+  `DATA_OUTPUT` temporaire). **Tests conditionnels** : Neo4j est vérifié (port
+  7689) ; s'il est arrêté, les tests HTTP sautent proprement sans faire échouer.
+  Revérifie l'invariant « graphe inchangé (comptages identiques) ».
 - `tests/assistant.test.js` — outils Neo4j + un échange réel avec `llama3.2:3b` (Ollama).
 
 ## 2. Audit qualité des données (`src/quality`)

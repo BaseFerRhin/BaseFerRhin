@@ -11,9 +11,10 @@ import Assistant from './components/Assistant';
 import Saisie from './components/Saisie';
 import SpatialAnalysis from './components/SpatialAnalysis';
 import StatisticsDashboard from './components/StatisticsDashboard';
+import GraphExplorer from './components/GraphExplorer';
 import type {FiltersState, GeoFeature, Stats} from './types';
 
-type View = 'explorer' | 'quality' | 'saisie' | 'spatial' | 'stats';
+type View = 'explorer' | 'quality' | 'saisie' | 'spatial' | 'stats' | 'graph';
 
 function matchesFilters(f: GeoFeature, filters: FiltersState): boolean {
   const p = f.properties;
@@ -133,6 +134,12 @@ function ExplorerLayout() {
           >
             Statistiques
           </button>
+          <button
+            className={view === 'graph' ? 'active' : ''}
+            onClick={() => setView('graph')}
+          >
+            Graphe
+          </button>
 
         </nav>
         <div className="spacer" />
@@ -170,6 +177,10 @@ function ExplorerLayout() {
       ) : view === 'stats' ? (
         <main className="app-main review-main">
           <StatisticsDashboard />
+        </main>
+      ) : view === 'graph' ? (
+        <main className="app-main review-main">
+          <GraphExplorer />
         </main>
       ) : view === 'quality' ? (
         <main className="app-main review-main">

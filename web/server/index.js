@@ -5,6 +5,7 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import {DuckDBInstance} from '@duckdb/node-api';
 import {chat as assistantChat, health as assistantHealth} from './assistant.js';
+import {graphHealth, graphSubgraph, graphNeighbors} from './graph.js';
 import {
   submitSaisie,
   runImport,
@@ -850,6 +851,51 @@ app.get('/api/stats/quality', async (_req, res) => {
         },
       ],
     });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// ── Explorateur de graphe (Neo4j — LECTURE SEULE) ──────────────────────
+// Navigation du voisinage (sites ↔ phases ↔ sources ↔ références ↔ vocabulaires)
+// du graphe dédié data/neo4j. Aucune écriture : seules des requêtes
+// MATCH/RETURN sont exécutées (garde dans server/graph.js). Pas de Cypher
+// libre exposé au front — uniquement la navigation par voisinage.
+app.get('/api/graph/health', async (_req, res) => {
+  try {
+    res.json(await graphHealth());
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/graph/subgraph?site_id=&depth= — sous-graphe d'un site + voisins
+// (profondeur 1–2), en lecture seule.
+app.get('/api/graph/subgraph', async (req, res) => {
+  try {
+    const id = String(req.query.site_id || '');
+    if (!id) return res.status(400).json({error: 'site_id requis'});
+    const result = await graphSubgraph(id, req.query.depth);
+    if (!result.found) {
+      return res.status(404).json({error: 'Site non trouvé dans le graphe'});
+    }
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/graph/neighbors?site_id=&n= — N nœuds voisins d'un site, en
+// lecture seule.
+app.get('/api/graph/neighbors', async (req, res) => {
+  try {
+    const id = String(req.query.site_id || '');
+    if (!id) return res.status(400).json({error: 'site_id requis'});
+    const result = await graphNeighbors(id, req.query.n);
+    if (!result.found) {
+      return res.status(404).json({error: 'Site non trouvé dans le graphe'});
+    }
+    res.json(result);
   } catch (err) {
     res.status(500).json({error: err.message});
   }

@@ -1474,3 +1474,245 @@ body {
   border-radius: 4px;
   color: var(--text);
 }
+
+/* ── Analyse spatiale (onglet « Analyse spatiale ») ─────────────────── */
+
+.spatial {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.spatial-head h1 {
+  font-size: 21px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.spatial-head p {
+  color: var(--text-muted);
+  font-size: 13px;
+  margin: 3px 0 0;
+  max-width: 760px;
+}
+
+.spatial-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.spatial-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+/* Carte MapLibre de la heatmap */
+.spatial-map {
+  height: 420px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Barre de contrôle (bascule, curseurs, légende) */
+.spatial-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.spatial-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.spatial-check input {
+  accent-color: var(--accent);
+}
+
+.spatial-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spatial-slider input[type='range'] {
+  accent-color: var(--accent);
+  width: 120px;
+}
+
+.spatial-slider-value {
+  color: var(--text);
+  min-width: 44px;
+}
+
+/* Légende de la heatmap */
+.spatial-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 11.5px;
+}
+
+.spatial-legend-scale {
+  width: 160px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(
+    90deg,
+    rgba(60, 60, 140, 0.45),
+    rgba(27, 158, 119, 0.55),
+    rgba(196, 125, 59, 0.7),
+    rgba(217, 95, 2, 0.85),
+    rgba(227, 26, 28, 0.95)
+  );
+}
+
+/* Sélecteurs / boutons du bloc voisinage + bascule de groupe densité */
+.spatial-select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 13px;
+  max-width: 260px;
+}
+
+.spatial-group-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-left: auto;
+}
+
+.spatial-group-switch button {
+  background: transparent;
+  color: var(--text-muted);
+  border: 0;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+
+.spatial-group-switch button.on {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* Barres (densité, altitude) */
+.spatial-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spatial-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.spatial-bar-label {
+  width: 150px;
+  flex-shrink: 0;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.spatial-bar-track {
+  flex: 1;
+  height: 14px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.spatial-bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: 4px;
+}
+
+.spatial-bar-count {
+  width: 56px;
+  flex-shrink: 0;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+/* Table du proxy hydrologique */
+.spatial-scroll {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.spatial-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.spatial-table th {
+  text-align: left;
+  padding: 7px 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+
+.spatial-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.spatial-table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+/* Encadrés (proxy, absences) + états */
+.spatial-callout {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.spatial-hint {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.spatial-error {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e05252;
+}

@@ -377,6 +377,339 @@ function sqlList(arr) {
   return arr.map((s) => `'${s.replace(/'/g, "''")}'`).join(', ');
 }
 
+// ── Analyse spatiale (LECTURE SEULE) ─────────────────────────────────
+// Agrégations spatiales sur DuckDB : densité, altitude, proxy hydrologique,
+// voisinage. Aucune écriture dans la base (règle du projet) ; les valeurs
+// absentes sont signalées, jamais inventées.
+
+/**
+ * Proxy hydrologique DOCUMENTÉ : la base ne contient aucune couche rivières.
+ * RHIN_PROXY_LINE est une approximation grossière du tracé du Rhin supérieur
+ * (Bâle → Mannheim), sommets WGS84 [longitude, latitude] issus de connaissances
+ * géographiques publiques. Ce n'est PAS une donnée hydro mesurée : les distances
+ * calculées sont des approximations, affichées comme telles dans l'UI.
+ */
+const RHIN_PROXY_LINE = [
+  [7.59, 47.56], // Bâle
+  [7.5, 47.69], // Kembs
+  [7.53, 48.02], // Neuf-Brisach
+  [7.54, 48.12], // Marckolsheim
+  [7.75, 48.58], // Strasbourg (rive est)
+  [7.95, 48.75],
+  [8.15, 48.97], // Lauterbourg
+  [8.28, 49.03], // Wörth am Rhein
+  [8.36, 49.22], // Germersheim
+  [8.44, 49.32], // Spire
+  [8.47, 49.49], // Mannheim
+];
+
+/** Distance haversine (m) entre deux points WGS84 [longitude, latitude]. */
+function haversineM(lon1, lat1, lon2, lat2) {
+  const R = 6371008.8;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/**
+ * Distance (m) d'un point WGS84 au tracé proxy du Rhin (RHIN_PROXY_LINE).
+ * Approximation équirectangulaire — suffisante pour un proxy documenté.
+ */
+function distanceAuRhinM(lon, lat) {
+  const mPerLat = 110540;
+  const k = 111320 * Math.cos((lat * Math.PI) / 180); // m par degré de longitude
+  const px = lon * k;
+  const py = lat * mPerLat;
+  let best = Infinity;
+  for (let i = 0; i < RHIN_PROXY_LINE.length - 1; i += 1) {
+    const [x1, y1] = RHIN_PROXY_LINE[i];
+    const [x2, y2] = RHIN_PROXY_LINE[i + 1];
+    const ax = x1 * k;
+    const ay = y1 * mPerLat;
+    const bx = x2 * k;
+    const by = y2 * mPerLat;
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const cx = ax + t * dx;
+    const cy = ay + t * dy;
+    best = Math.min(best, Math.hypot(px - cx, py - cy));
+  }
+  return best;
+}
+
+// GET /api/spatial/density?group=region|periode|type[&periodes=&types=&pays=]
+// Comptage de sites par région administrative (region_admin/pays), période ou
+// type, trié par densité décroissante. Lecture seule ; filtres optionnels
+// (période/type/pays) pour croiser avec les filtres actifs de l'explorateur.
+app.get('/api/spatial/density', async (req, res) => {
+  try {
+    const group = String(req.query.group || 'region').toLowerCase();
+    if (!['region', 'periode', 'type'].includes(group)) {
+      return res.status(400).json({
+        error: "group doit valoir « region », « periode » ou « type »",
+      });
+    }
+    const periodes = splitList(req.query.periodes);
+    const types = splitList(req.query.types);
+    const pays = splitList(req.query.pays);
+
+    const where = [];
+    if (group === 'periode') {
+      if (periodes.length) where.push(`p.periode IN (${sqlList(periodes)})`);
+    } else if (periodes.length) {
+      where.push(
+        `EXISTS (SELECT 1 FROM phases ph WHERE ph.site_id = s.site_id AND ph.periode IN (${sqlList(periodes)}))`
+      );
+    }
+    if (types.length) where.push(`s.type_site IN (${sqlList(types)})`);
+    if (pays.length) where.push(`s.pays IN (${sqlList(pays)})`);
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const join =
+      group === 'periode' ? 'JOIN phases p ON p.site_id = s.site_id' : '';
+
+    let rows;
+    if (group === 'region') {
+      rows = await query(`
+        SELECT s.region_admin AS label, s.pays, COUNT(*) AS n
+        FROM sites s
+        ${clause}
+        GROUP BY s.region_admin, s.pays
+        ORDER BY n DESC, label
+      `);
+    } else if (group === 'periode') {
+      rows = await query(`
+        SELECT p.periode AS label, COUNT(DISTINCT s.site_id) AS n
+        FROM sites s
+        ${join}
+        ${clause}
+        GROUP BY p.periode
+        ORDER BY n DESC, label
+      `);
+    } else {
+      rows = await query(`
+        SELECT s.type_site AS label, COUNT(*) AS n
+        FROM sites s
+        ${clause}
+        GROUP BY s.type_site
+        ORDER BY n DESC, label
+      `);
+    }
+
+    const totals = await query(`
+      SELECT COUNT(DISTINCT s.site_id) AS n
+      FROM sites s
+      ${join}
+      ${clause}
+    `);
+
+    res.json({
+      group,
+      total_sites: Number(totals[0].n),
+      filters: {periodes, types, pays},
+      rows: rows.map((r) => ({
+        label: r.label,
+        pays: r.pays ?? null,
+        count: Number(r.n),
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/spatial/altitude
+// Répartition des sites par tranche d'altitude (pas de 100 m). Les sites sans
+// altitude sont EXPLICITEMENT signalés (compte dédié) — aucune valeur inventée.
+app.get('/api/spatial/altitude', async (_req, res) => {
+  try {
+    const rows = await query(
+      'SELECT altitude_m FROM sites WHERE altitude_m IS NOT NULL'
+    );
+    const totals = await query('SELECT COUNT(*) AS n FROM sites');
+    const total = Number(totals[0].n);
+    const avec = rows.length;
+
+    const bins = [];
+    const push = (label, min, max) => bins.push({label, min, max, count: 0});
+    if (rows.some((r) => Number(r.altitude_m) < 0)) push('< 0 m', null, 0);
+    for (let min = 0; min < 1000; min += 100) {
+      push(`${min}–${min + 100} m`, min, min + 100);
+    }
+    push('≥ 1 000 m', 1000, null);
+    for (const r of rows) {
+      const a = Number(r.altitude_m);
+      const bin = bins.find(
+        (b) =>
+          (b.min === null || a >= b.min) && (b.max === null || a < b.max)
+      );
+      if (bin) bin.count += 1;
+    }
+
+    res.json({
+      total_sites: total,
+      avec_altitude: avec,
+      sans_altitude: total - avec,
+      bins,
+      note:
+        avec === 0
+          ? "Aucun site de la base ne dispose d'une altitude renseignée — les absences sont signalées, aucune valeur n'est inventée."
+          : null,
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/spatial/hydro
+// Distance de chaque site au Rhin — PROXY documenté (voir RHIN_PROXY_LINE) :
+// la base ne contient aucune donnée hydrologique ; aucune n'est inventée.
+// Les sites sans coordonnées sont explicitement signalés.
+app.get('/api/spatial/hydro', async (_req, res) => {
+  try {
+    const rows = await query(`
+      SELECT site_id, nom_site, latitude, longitude
+      FROM sites
+      WHERE latitude IS NOT NULL AND longitude IS NOT NULL
+    `);
+    const sites = rows.map((r) => ({
+      site_id: r.site_id,
+      nom_site: r.nom_site,
+      distance_m: Math.round(
+        distanceAuRhinM(Number(r.longitude), Number(r.latitude))
+      ),
+    }));
+    sites.sort((a, b) => a.distance_m - b.distance_m);
+
+    const sans = await query(`
+      SELECT site_id, nom_site
+      FROM sites
+      WHERE latitude IS NULL OR longitude IS NULL
+    `);
+
+    const distances = sites.map((s) => s.distance_m);
+    const median = distances.length
+      ? distances.length % 2
+        ? distances[(distances.length - 1) / 2]
+        : Math.round(
+            (distances[distances.length / 2 - 1] +
+              distances[distances.length / 2]) /
+              2
+          )
+      : null;
+
+    res.json({
+      proxy:
+        "Distance au Rhin — proxy documenté : la base ne contient aucune couche hydrologique. " +
+        "La distance est calculée vis-à-vis d'une approximation grossière du tracé du Rhin supérieur " +
+        "(Bâle → Mannheim, sommets WGS84 documentés dans server/index.js). " +
+        "Ce n'est pas une donnée hydro mesurée.",
+      total_sites: sites.length + sans.length,
+      avec_coordonnees: sites.length,
+      sans_coordonnees: sans.length,
+      sites,
+      sites_sans_coordonnees: sans.map((r) => ({
+        site_id: r.site_id,
+        nom_site: r.nom_site,
+      })),
+      stats: {
+        min_m: distances.length ? Math.min(...distances) : null,
+        median_m: median,
+        max_m: distances.length ? Math.max(...distances) : null,
+      },
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/spatial/neighbors?site_id=&n=
+// N sites les plus proches d'un site + distance. Distance en Lambert-93
+// (x_l93/y_l93, projection métrique) si disponible, sinon haversine WGS84.
+// Lecture seule ; le site lui-même est exclu.
+app.get('/api/spatial/neighbors', async (req, res) => {
+  try {
+    const id = String(req.query.site_id || '').replace(/'/g, "''");
+    if (!id) return res.status(400).json({error: 'site_id requis'});
+    const nRaw = parseInt(req.query.n, 10);
+    const n = Number.isFinite(nRaw) ? Math.min(Math.max(nRaw, 1), 50) : 5;
+
+    const target = await query(`
+      SELECT site_id, nom_site, x_l93, y_l93, latitude, longitude
+      FROM sites
+      WHERE site_id = '${id}'
+    `);
+    if (!target.length) {
+      return res.status(404).json({error: 'Site non trouvé'});
+    }
+    const t = target[0];
+
+    const candidates = await query(`
+      SELECT site_id, nom_site, x_l93, y_l93, latitude, longitude
+      FROM sites
+      WHERE site_id <> '${id}'
+    `);
+
+    const useL93 = t.x_l93 != null && t.y_l93 != null;
+    const useWgs = t.latitude != null && t.longitude != null;
+    let neighbors = [];
+    let method = null;
+    if (useL93 || useWgs) {
+      method = useL93
+        ? 'Lambert-93 (EPSG:2154) — distance euclidienne en mètres'
+        : 'haversine WGS84';
+      neighbors = candidates
+        .map((r) => {
+          let d = null;
+          if (useL93 && r.x_l93 != null && r.y_l93 != null) {
+            d = Math.hypot(
+              Number(t.x_l93) - Number(r.x_l93),
+              Number(t.y_l93) - Number(r.y_l93)
+            );
+          } else if (
+            useWgs &&
+            r.latitude != null &&
+            r.longitude != null
+          ) {
+            d = haversineM(
+              Number(t.longitude),
+              Number(t.latitude),
+              Number(r.longitude),
+              Number(r.latitude)
+            );
+          }
+          return {
+            site_id: r.site_id,
+            nom_site: r.nom_site,
+            distance_m: d == null ? null : Math.round(d),
+          };
+        })
+        .filter((r) => r.distance_m != null)
+        .sort((a, b) => a.distance_m - b.distance_m)
+        .slice(0, n);
+    }
+
+    res.json({
+      site: {site_id: t.site_id, nom_site: t.nom_site},
+      n,
+      method,
+      neighbors,
+      note:
+        method == null
+          ? "Ce site ne dispose d'aucune coordonnée : aucune distance n'est calculée (rien n'est inventé)."
+          : null,
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
 // ── Serve static frontend in production ──────────────────────────────
 if (isProduction) {
   const distPath = path.resolve(__dirname, '../dist');

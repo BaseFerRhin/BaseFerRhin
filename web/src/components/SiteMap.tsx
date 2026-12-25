@@ -77,10 +77,10 @@ function buildMapStyle(): maplibregl.StyleSpecification {
   };
 }
 
-const MAP_STYLE = buildMapStyle();
+export const MAP_STYLE = buildMapStyle();
 // [longitude, latitude] — Upper Rhine centre.
-const CENTER: [number, number] = [7.7, 48.25];
-const ZOOM = 7.5;
+export const CENTER: [number, number] = [7.7, 48.25];
+export const ZOOM = 7.5;
 
 interface SiteMapProps {
   features: GeoFeature[];

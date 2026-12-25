@@ -6,10 +6,11 @@ Inventaire normalisé des sites de l'**âge du Fer** du **Rhin supérieur** — 
 
 Carte MapLibre GL JS + filtres (période, type, pays, coloration) + frise chronologique +
 tableau des sites + panneau de détail, adossé à une API Express/DuckDB en lecture seule.
-Trois onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
-nouvelles données ou corrections, import/export — voir ci-dessous), plus un panneau
-**Assistant** (Ollama + Neo4j). Thème sombre archéologique. Documentation complète :
-[docs/UI.md](docs/UI.md).
+Quatre onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
+nouvelles données ou corrections, import/export — voir ci-dessous), **Analyse spatiale**
+(heatmap/densité, altitude, proxy hydrologique, voisinage — voir ci-dessous), plus un
+panneau **Assistant** (Ollama + Neo4j). Thème sombre archéologique. Documentation
+complète : [docs/UI.md](docs/UI.md).
 
 ```bash
 cd web && npm install && npm run dev    # → http://localhost:5177
@@ -33,6 +34,27 @@ une étape déterministe distincte. L'onglet propose :
 Les propositions vont dans `data/output/site_proposals.json` / `corrections.json` +
 `data/output/audit_trail.json`. Maquette : `docs/saisie-mockup.png`. Tests de bout en bout :
 `cd web && npm test` (instance isolée, données réelles jamais écrites).
+
+### Analyse spatiale (onglet « Analyse spatiale »)
+
+Comprendre la distribution des sites — **DuckDB en lecture seule**, aucune écriture,
+aucune donnée inventée (les absences sont signalées) :
+
+- **Heatmap de densité** — couche `heatmap` MapLibre superposable aux points, rayon et
+  intensité ajustables, légende, points colorés par type et filtrés par `FiltersContext` ;
+- **Densité par région** — `GET /api/spatial/density?group=region|periode|type` (tri
+  décroissant), croisée avec les filtres actifs (période/type/pays) ;
+- **Altitude** — `GET /api/spatial/altitude` : tranches de 100 m ; les sites **sans
+  altitude sont explicitement signalés** (à ce jour : aucun site renseigné) ;
+- **Hydrologie (proxy)** — `GET /api/spatial/hydro` : distance de chaque site au Rhin.
+  **Limite** : la base ne contient aucune donnée hydrologique ; la distance est un
+  **proxy documenté** (approximation grossière du tracé du Rhin supérieur, Bâle →
+  Mannheim) — ce n'est pas une donnée mesurée ;
+- **Voisinage** — `GET /api/spatial/neighbors?site_id=&n=` : N sites les plus proches +
+  distance (Lambert-93 ou haversine WGS84).
+
+Tests : `cd web && node --test tests/spatial.test.js` (instance isolée, port 3098,
+invariant « DuckDB inchangé — 503 sites » revérifié).
 
 ### Audit qualité des données (`src/quality`)
 
@@ -260,13 +282,15 @@ src/
 
 ```bash
 pytest                    # 140 tests Python, ~4s
-cd web && npm test        # tests JS : assistant (Neo4j + llama) + bout en bout Saisie
+cd web && npm test        # tests JS : assistant (Neo4j + llama) + bout en bout Saisie + analyse spatiale
 ```
 
 Les tests de bout en bout (`web/tests/e2e.test.js`) valident toutes les fonctionnalités de
 l'onglet Saisie (saisie, provenance obligatoire, correction, import, export) contre une
 instance de serveur **isolée** — les données réelles ne sont jamais écrites, DuckDB reste
-en lecture seule (invariant 503 sites).
+en lecture seule (invariant 503 sites). Les tests de l'analyse spatiale
+(`web/tests/spatial.test.js`, port 3098) valident les 4 routes `/api/spatial/*` sur la
+même instance isolée et revérifient l'invariant « DuckDB inchangé (503 sites) ».
 
 | Module | Couverture |
 |---|---|

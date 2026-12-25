@@ -49,6 +49,8 @@ web/
 │       ├── SiteDetailPanel.tsx  Panneau de détail offcanvas (~380px)
 │       ├── QualityReview.tsx    Vue « Qualité & vérification » (revue + audit trail)
 │       ├── Saisie.tsx           Vue « Saisie » (formulaire + import/export + provenance)
+│       ├── SpatialAnalysis.tsx  Vue « Analyse spatiale » (heatmap, densité, altitude,
+│       │                        proxy hydrologique, voisinage — lecture seule)
 │       └── Assistant.tsx        Panneau latéral assistant (Ollama + Neo4j)
 ├── server/
 │   ├── index.js                 API Express sur DuckDB (lecture seule)
@@ -57,6 +59,7 @@ web/
 │   └── neo4j.js                 Client HTTP Neo4j (lecture seule) pour l'assistant
 ├── tests/
 │   ├── e2e.test.js              Tests de bout en bout (toutes les fonctionnalités Saisie)
+│   ├── spatial.test.js          Tests analyse spatiale (instance isolée, port 3098)
 │   └── assistant.test.js        Tests assistant (Neo4j + chat llama)
 ├── package.json
 ├── vite.config.ts               Proxy /api → :3001, port dev 5177
@@ -79,6 +82,10 @@ web/
 | `/api/saisie` | POST | Propose un **nouveau site** (provenance obligatoire) — statut « proposée » |
 | `/api/import` | POST | Importe un fichier CSV / GeoJSON / JSON → propositions auditées (lignes valides / rejetées) |
 | `/api/export` | GET | Exporte les sites en GeoJSON / CSV / JSON (lecture seule, périmètre `all`/`filtered`) |
+| `/api/spatial/density` | GET | Densité de sites par `group=region\|periode\|type` (tri décroissant), filtres optionnels `periodes`/`types`/`pays` — lecture seule |
+| `/api/spatial/altitude` | GET | Répartition par tranche d'altitude + sites **sans altitude signalés** (aucune valeur inventée) |
+| `/api/spatial/hydro` | GET | Distance de chaque site au Rhin — **proxy documenté** (la base ne contient aucune donnée hydro) |
+| `/api/spatial/neighbors` | GET | N sites les plus proches d'un site + distance (Lambert-93 ou haversine) |
 
 ### Composants
 
@@ -175,6 +182,35 @@ Règles respectées : **provenance obligatoire** (refus sans source), **aucune d
 inventée** (valeurs absentes laissées vides), **DuckDB en lecture seule** (les propositions
 vont dans `data/output/site_proposals.json` / `corrections.json` + `data/output/audit_trail.json`).
 
+#### Vue « Analyse spatiale » (`SpatialAnalysis.tsx`)
+
+Quatrième onglet du header (Explorateur / Qualité & vérification / Saisie /
+**Analyse spatiale**). Comprend la distribution des sites — **DuckDB en lecture
+seule**, aucune écriture, aucune donnée inventée :
+
+- **Heatmap de densité** — couche `heatmap` native MapLibre superposable aux points
+  (coloration par type conservée), avec bascule, **rayon et intensité ajustables**
+  (recalcul immédiat, sans requête) et légende. Les points affichés suivent les
+  filtres actifs de l'explorateur (`FiltersContext`).
+- **Densité par région** — `GET /api/spatial/density?group=region|periode|type` :
+  comptage par région administrative (`region_admin`/`pays`), période ou type, trié
+  par densité décroissante. **Croisé avec les filtres actifs** (période/type/pays) :
+  sans filtre, la base entière est comptée.
+- **Répartition par altitude** — `GET /api/spatial/altitude` : tranches de 100 m.
+  Les sites **sans altitude sont explicitement signalés** (compte dédié) ; à ce jour
+  aucun site de la base ne dispose d'une altitude renseignée — les absences sont
+  signalées, jamais inventées.
+- **Hydrologie (proxy)** — `GET /api/spatial/hydro` : distance de chaque site au
+  Rhin. **Limite du proxy** : la base ne contient aucune couche rivières ni donnée
+  hydrologique ; la distance est calculée vis-à-vis d'une approximation grossière du
+  tracé du Rhin supérieur (Bâle → Mannheim, sommets WGS84 documentés dans
+  `server/index.js`). Ce n'est **pas** une donnée hydro mesurée. Les sites sans
+  coordonnées sont explicitement signalés.
+- **Voisinage** — `GET /api/spatial/neighbors?site_id=&n=` : N sites les plus proches
+  d'un site sélectionné avec leur distance (Lambert-93 via `x_l93`/`y_l93` si
+  disponible, sinon haversine WGS84). Le site lui-même est exclu ; un site sans
+  coordonnées renvoie une note explicite (rien n'est calculé).
+
 ### Palettes de couleurs (`theme.ts`)
 
 Alignées avec `src/ui/archaeo_palettes.py` pour la cohérence inter-interfaces.
@@ -218,6 +254,9 @@ cd web && npm test    # node --test tests/ — assistant + bout en bout
   nouveau site, provenance obligatoire, correction, import (lignes valides / rejetées avec
   motif), export (GeoJSON / CSV / JSON, périmètres `all`/`filtered`), et l'invariant
   « DuckDB inchangé (503 sites) ». Les données réelles ne sont jamais écrites.
+- `tests/spatial.test.js` — valide les 4 routes `/api/spatial/*` (densité, altitude,
+  proxy hydrologique, voisinage) contre une instance **isolée** (port 3098 +
+  `DATA_OUTPUT` temporaire), et revérifie l'invariant « DuckDB inchangé (503 sites) ».
 - `tests/assistant.test.js` — outils Neo4j + un échange réel avec `llama3.2:3b` (Ollama).
 
 ## 2. Audit qualité des données (`src/quality`)

@@ -51,6 +51,9 @@ web/
 │       ├── Saisie.tsx           Vue « Saisie » (formulaire + import/export + provenance)
 │       ├── SpatialAnalysis.tsx  Vue « Analyse spatiale » (heatmap, densité, altitude,
 │       │                        proxy hydrologique, voisinage — lecture seule)
+│       ├── StatisticsDashboard.tsx Vue « Statistiques » (répartitions, frise
+│       │                        d'occupation, richesse en sources, indicateurs
+│       │                        de qualité — lecture seule)
 │       └── Assistant.tsx        Panneau latéral assistant (Ollama + Neo4j)
 ├── server/
 │   ├── index.js                 API Express sur DuckDB (lecture seule)
@@ -60,6 +63,7 @@ web/
 ├── tests/
 │   ├── e2e.test.js              Tests de bout en bout (toutes les fonctionnalités Saisie)
 │   ├── spatial.test.js          Tests analyse spatiale (instance isolée, port 3098)
+│   ├── dashboard.test.js        Tests tableau de bord statistique (instance isolée, port 3097)
 │   └── assistant.test.js        Tests assistant (Neo4j + chat llama)
 ├── package.json
 ├── vite.config.ts               Proxy /api → :3001, port dev 5177
@@ -74,7 +78,9 @@ web/
 | `/api/sites/geojson` | GET | GeoJSON FeatureCollection (WGS84) |
 | `/api/phases` | GET | Toutes les phases |
 | `/api/sources` | GET | Toutes les sources bibliographiques |
-| `/api/stats` | GET | Statistiques agrégées (total, par type / période / pays) |
+| `/api/stats` | GET | Statistiques agrégées (total, par type / période / pays / région administrative) |
+| `/api/stats/sources` | GET | Richesse en sources : distribution du nombre de sources par site (lecture seule) |
+| `/api/stats/quality` | GET | Indicateurs de qualité dérivés (% géolocalisé, % daté, % avec source) avec dénombrements — état figé de DuckDB |
 | `/api/site/:siteId` | GET | Détail d'un site + phases + sources |
 | `/api/review` | GET | Revue unifiée qualité/vérification (questions + sources + avant/après) |
 | `/api/audit-trail` | GET | Audit trail (modifications + questions) |
@@ -211,6 +217,35 @@ seule**, aucune écriture, aucune donnée inventée :
   disponible, sinon haversine WGS84). Le site lui-même est exclu ; un site sans
   coordonnées renvoie une note explicite (rien n'est calculé).
 
+#### Vue « Statistiques » (`StatisticsDashboard.tsx`)
+
+Cinquième onglet du header (Explorateur / Qualité & vérification / Saisie /
+Analyse spatiale / **Statistiques**). Tableau de bord de la base — **DuckDB en
+lecture seule**, graphiques en **SVG maison** (aucune dépendance lourde), thème
+sombre existant. Toutes les vues décrivent la **base entière** (pas de
+croisement avec les filtres actifs — le croisement existe déjà dans « Analyse
+spatiale ») :
+
+- **Indicateurs de qualité** — `GET /api/stats/quality` : chaque métrique porte
+  son **dénombrement** (numérateur / dénominateur) et sa formule :
+  - *Sites géolocalisés* = sites avec latitude **et** longitude non nulles / total ;
+  - *Sites datés* = sites avec au moins une phase dont `datation_debut` ou
+    `datation_fin` est non nulle / total ;
+  - *Sites avec au moins une source* = sites avec ≥ 1 référence dans `sources` / total.
+
+  Ces indicateurs reflètent l'**état figé de DuckDB** : les corrections proposées
+  mais non appliquées (`corrections.json`) n'y sont pas reflétées.
+- **Répartitions** — `GET /api/stats` (enrichi de `by_region`) : barres SVG par
+  **période** (couleurs `colorForPeriode`), **type** (`colorForType`), **pays**
+  et **région administrative** (`region_admin`/`pays`).
+- **Frise d'occupation chronologique** (Ha C → LT D) — sites distincts par
+  sous-période dans l'ordre chronologique (`SUB_PERIODS` de `theme.ts`,
+  couleurs Hallstatt / La Tène) ; les sites sans sous-période ou en transition
+  (« Ha D3 / LT A ») ne sont rattachés à aucune catégorie (signalé, jamais inventé).
+- **Richesse en sources** — `GET /api/stats/sources` : distribution du nombre de
+  sources par site (buckets 0–5 exacts puis 6–10, 11–20, 21+), avec médiane,
+  maximum et compte des sites avec au moins une source.
+
 ### Palettes de couleurs (`theme.ts`)
 
 Alignées avec `src/ui/archaeo_palettes.py` pour la cohérence inter-interfaces.
@@ -257,6 +292,10 @@ cd web && npm test    # node --test tests/ — assistant + bout en bout
 - `tests/spatial.test.js` — valide les 4 routes `/api/spatial/*` (densité, altitude,
   proxy hydrologique, voisinage) contre une instance **isolée** (port 3098 +
   `DATA_OUTPUT` temporaire), et revérifie l'invariant « DuckDB inchangé (503 sites) ».
+- `tests/dashboard.test.js` — valide les routes d'agrégation du tableau de bord
+  (`/api/stats` avec `by_region`, `/api/stats/sources`, `/api/stats/quality`) contre
+  une instance **isolée** (port 3097 + `DATA_OUTPUT` temporaire), et revérifie
+  l'invariant « DuckDB inchangé (503 sites) ».
 - `tests/assistant.test.js` — outils Neo4j + un échange réel avec `llama3.2:3b` (Ollama).
 
 ## 2. Audit qualité des données (`src/quality`)

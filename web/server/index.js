@@ -146,11 +146,19 @@ app.get('/api/stats', async (_req, res) => {
     const pays = await query(
       'SELECT pays, COUNT(*) as n FROM sites GROUP BY pays ORDER BY n DESC'
     );
+    const regions = await query(
+      'SELECT region_admin, pays, COUNT(*) as n FROM sites GROUP BY region_admin, pays ORDER BY n DESC, region_admin'
+    );
     res.json({
       total_sites: Number(totals[0].n),
       by_type: types.map((r) => ({type_site: r.type_site, count: Number(r.n)})),
       by_periode: periodes.map((r) => ({periode: r.periode, count: Number(r.n)})),
       by_pays: pays.map((r) => ({pays: r.pays, count: Number(r.n)})),
+      by_region: regions.map((r) => ({
+        region_admin: r.region_admin,
+        pays: r.pays,
+        count: Number(r.n),
+      })),
     });
   } catch (err) {
     res.status(500).json({error: err.message});
@@ -704,6 +712,143 @@ app.get('/api/spatial/neighbors', async (req, res) => {
         method == null
           ? "Ce site ne dispose d'aucune coordonnée : aucune distance n'est calculée (rien n'est inventé)."
           : null,
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// ── Tableau de bord statistique (LECTURE SEULE) ───────────────────────
+// Agrégations additionnelles pour l'onglet « Statistiques ». DuckDB n'est
+// jamais muté ; les valeurs absentes sont comptées et signalées, jamais
+// inventées.
+
+// GET /api/stats/sources
+// Richesse en sources : distribution du nombre de sources bibliographiques
+// par site (table sources). Lecture seule.
+app.get('/api/stats/sources', async (_req, res) => {
+  try {
+    const totals = await query(`
+      SELECT
+        (SELECT COUNT(*) FROM sites)  AS total_sites,
+        (SELECT COUNT(*) FROM sources) AS total_sources
+    `);
+    const perSite = await query(`
+      SELECT s.site_id, s.nom_site,
+             (SELECT COUNT(*) FROM sources src WHERE src.site_id = s.site_id) AS n
+      FROM sites s
+      ORDER BY s.nom_site
+    `);
+
+    // Histogramme : « 0 », « 1 », … comptes exacts jusqu'à 5, puis tranches.
+    const counts = perSite.map((r) => Number(r.n));
+    const exact = [0, 1, 2, 3, 4, 5].map((k) => ({
+      label: String(k),
+      min: k,
+      max: k,
+      count: counts.filter((c) => c === k).length,
+    }));
+    const buckets = [
+      {label: '6–10', min: 6, max: 10},
+      {label: '11–20', min: 11, max: 20},
+      {label: '21 et plus', min: 21, max: null},
+    ];
+    const grouped = buckets.map((b) => ({
+      ...b,
+      count: counts.filter(
+        (c) => c >= b.min && (b.max === null || c <= b.max)
+      ).length,
+    }));
+
+    const sorted = [...counts].sort((a, b) => a - b);
+    const median = sorted.length
+      ? sorted.length % 2
+        ? sorted[(sorted.length - 1) / 2]
+        : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2
+      : null;
+
+    res.json({
+      total_sites: Number(totals[0].total_sites),
+      total_sources: Number(totals[0].total_sources),
+      sites_avec_source: counts.filter((c) => c >= 1).length,
+      distribution: [...exact, ...grouped],
+      stats: {
+        min: sorted.length ? sorted[0] : null,
+        median,
+        max: sorted.length ? sorted[sorted.length - 1] : null,
+        moyenne: sorted.length
+          ? Math.round((sorted.reduce((a, b) => a + b, 0) / sorted.length) * 10) /
+            10
+          : null,
+      },
+      sites: perSite.map((r) => ({
+        site_id: r.site_id,
+        nom_site: r.nom_site,
+        sources_count: Number(r.n),
+      })),
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/stats/quality
+// Indicateurs de qualité dérivés — calculés sur l'état FIGÉ de DuckDB (les
+// corrections proposées mais non appliquées n'y sont PAS reflétées). Chaque
+// métrique porte son dénombrement : numérateur / dénominateur.
+//   • géolocalisé : sites avec latitude ET longitude non nulles ;
+//   • daté        : sites avec au moins une phase dont datation_debut ou
+//                   datation_fin est non nulle ;
+//   • avec source : sites avec au moins une source bibliographique.
+app.get('/api/stats/quality', async (_req, res) => {
+  try {
+    const totals = await query(`
+      SELECT
+        (SELECT COUNT(*) FROM sites) AS total_sites,
+        (SELECT COUNT(*) FROM sites
+          WHERE latitude IS NOT NULL AND longitude IS NOT NULL) AS geolocalises,
+        (SELECT COUNT(DISTINCT site_id) FROM phases
+          WHERE datation_debut IS NOT NULL OR datation_fin IS NOT NULL) AS dates,
+        (SELECT COUNT(DISTINCT site_id) FROM sources) AS avec_source
+    `);
+    const t = totals[0];
+    const total = Number(t.total_sites);
+    const pct = (n) =>
+      total > 0 ? Math.round((Number(n) / total) * 1000) / 10 : null;
+
+    res.json({
+      total_sites: total,
+      note:
+        'Indicateurs calculés sur l’état figé de DuckDB — les corrections ' +
+        'proposées mais non appliquées n’y sont pas reflétées.',
+      indicateurs: [
+        {
+          cle: 'geolocalise',
+          label: 'Sites géolocalisés',
+          formule:
+            'sites avec latitude ET longitude non nulles / total des sites',
+          numerateur: Number(t.geolocalises),
+          denominateur: total,
+          pourcentage: pct(t.geolocalises),
+        },
+        {
+          cle: 'date',
+          label: 'Sites datés',
+          formule:
+            'sites avec au moins une phase dont datation_debut ou datation_fin est non nulle / total des sites',
+          numerateur: Number(t.dates),
+          denominateur: total,
+          pourcentage: pct(t.dates),
+        },
+        {
+          cle: 'avec_source',
+          label: 'Sites avec au moins une source',
+          formule: 'sites avec ≥ 1 source bibliographique / total des sites',
+          numerateur: Number(t.avec_source),
+          denominateur: total,
+          pourcentage: pct(t.avec_source),
+        },
+      ],
     });
   } catch (err) {
     res.status(500).json({error: err.message});

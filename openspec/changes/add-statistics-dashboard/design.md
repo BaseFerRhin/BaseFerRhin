@@ -38,3 +38,16 @@ L'explorateur React (`web/`) expose `/api/stats` (comptes par type / période / 
 
 - Faut-il croiser les graphiques avec les filtres actifs (période/type) ou toujours afficher la base entière ?
 - Les indicateurs de qualité doivent-ils refléter l'état courant (après corrections proposées) ou l'état figé de DuckDB ?
+
+## Décisions (Open Questions tranchées)
+
+- **Répartitions : base entière.** Les répartitions du tableau de bord décrivent la
+  base entière (état figé de DuckDB), sans croisement avec les filtres actifs.
+  *Pourquoi : les routes d'agrégation (`/api/stats*`) sont côté serveur et sans
+  paramètres de filtre ; le croisement avec les filtres existe déjà dans
+  « Analyse spatiale » (densité) — le dupliquer n'apporte rien.*
+- **Indicateurs de qualité : état figé de DuckDB.** Les indicateurs reflètent
+  l'état figé de DuckDB (lecture seule), PAS les corrections proposées mais non
+  appliquées (`corrections.json`). *Pourquoi : la base fait foi ; une correction
+  « proposée » n'est appliquée que par une étape déterministe distincte — les
+  indicateurs ne doivent pas anticiper des modifications non validées.*

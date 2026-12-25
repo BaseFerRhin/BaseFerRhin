@@ -6,11 +6,12 @@ Inventaire normalisé des sites de l'**âge du Fer** du **Rhin supérieur** — 
 
 Carte MapLibre GL JS + filtres (période, type, pays, coloration) + frise chronologique +
 tableau des sites + panneau de détail, adossé à une API Express/DuckDB en lecture seule.
-Quatre onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
+Cinq onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
 nouvelles données ou corrections, import/export — voir ci-dessous), **Analyse spatiale**
-(heatmap/densité, altitude, proxy hydrologique, voisinage — voir ci-dessous), plus un
-panneau **Assistant** (Ollama + Neo4j). Thème sombre archéologique. Documentation
-complète : [docs/UI.md](docs/UI.md).
+(heatmap/densité, altitude, proxy hydrologique, voisinage — voir ci-dessous),
+**Statistiques** (répartitions, frise d'occupation, richesse en sources, indicateurs de
+qualité — voir ci-dessous), plus un panneau **Assistant** (Ollama + Neo4j). Thème sombre
+archéologique. Documentation complète : [docs/UI.md](docs/UI.md).
 
 ```bash
 cd web && npm install && npm run dev    # → http://localhost:5177
@@ -54,6 +55,31 @@ aucune donnée inventée (les absences sont signalées) :
   distance (Lambert-93 ou haversine WGS84).
 
 Tests : `cd web && node --test tests/spatial.test.js` (instance isolée, port 3098,
+invariant « DuckDB inchangé — 503 sites » revérifié).
+
+### Tableau de bord statistique (onglet « Statistiques »)
+
+Vue d'ensemble de la base — **DuckDB en lecture seule**, graphiques en **SVG maison**
+(aucune dépendance lourde), aucune donnée inventée :
+
+- **Répartitions** — `GET /api/stats` (enrichi de `by_region`) : barres par
+  **période / type / pays / région administrative** (`region_admin`/`pays`),
+  couleurs réutilisées de `theme.ts` ;
+- **Frise d'occupation** — sites distincts par sous-période, ordre chronologique
+  Ha C → LT D (`SUB_PERIODS`) ;
+- **Richesse en sources** — `GET /api/stats/sources` : distribution du nombre de
+  sources par site (0–5 exacts, puis 6–10, 11–20, 21+), médiane et maximum ;
+- **Indicateurs de qualité** — `GET /api/stats/quality`, avec **dénombrements**
+  (numérateur / dénominateur) et formules :
+  - *géolocalisé* = sites avec latitude **et** longitude non nulles / total ;
+  - *daté* = sites avec ≥ 1 phase dont `datation_debut` ou `datation_fin` est non nulle / total ;
+  - *avec source* = sites avec ≥ 1 référence dans `sources` / total.
+
+  Ces indicateurs reflètent l'**état figé de DuckDB** : les corrections proposées
+  mais non appliquées n'y sont pas reflétées. Les répartitions décrivent la base
+  entière (le croisement avec les filtres actifs existe dans « Analyse spatiale »).
+
+Tests : `cd web && node --test tests/dashboard.test.js` (instance isolée, port 3097,
 invariant « DuckDB inchangé — 503 sites » revérifié).
 
 ### Audit qualité des données (`src/quality`)
@@ -290,7 +316,10 @@ l'onglet Saisie (saisie, provenance obligatoire, correction, import, export) con
 instance de serveur **isolée** — les données réelles ne sont jamais écrites, DuckDB reste
 en lecture seule (invariant 503 sites). Les tests de l'analyse spatiale
 (`web/tests/spatial.test.js`, port 3098) valident les 4 routes `/api/spatial/*` sur la
-même instance isolée et revérifient l'invariant « DuckDB inchangé (503 sites) ».
+même instance isolée et revérifient l'invariant « DuckDB inchangé (503 sites) ». Le
+tableau de bord statistique (`web/tests/dashboard.test.js`, port 3097) valide les routes
+d'agrégation (`/api/stats` + `by_region`, `/api/stats/sources`, `/api/stats/quality`)
+avec le même invariant.
 
 | Module | Couverture |
 |---|---|

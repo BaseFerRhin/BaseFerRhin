@@ -5,6 +5,13 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import {DuckDBInstance} from '@duckdb/node-api';
 import {chat as assistantChat, health as assistantHealth} from './assistant.js';
+import {
+  submitSaisie,
+  runImport,
+  toGeoJson,
+  toCsv,
+  toJson,
+} from './saisie.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -294,6 +301,81 @@ app.get('/api/assistant/health', async (_req, res) => {
     res.status(500).json({error: err.message});
   }
 });
+
+// ── Saisie de données (propositions auditées, DuckDB en lecture seule) ──
+// Nouvelle fiche de site : proposition dans site_proposals.json + piste d'audit.
+app.post('/api/saisie', (req, res) => {
+  try {
+    const {site, phases, sources, provenance} = req.body || {};
+    const result = submitSaisie({site, phases, sources, provenance});
+    if (!result.ok) return res.status(400).json({error: result.errors.join(' ; ')});
+    res.json({ok: true, proposal_id: result.proposal_id});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Import d'un fichier (CSV / GeoJSON / JSON) : validation puis propositions.
+app.post('/api/import', (req, res) => {
+  try {
+    const {content, filename, provenance} = req.body || {};
+    if (!content) return res.status(400).json({error: 'content requis'});
+    const result = runImport({content, filename, provenance});
+    if (!result.ok) return res.status(400).json({error: result.error});
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Export en lecture seule des sites (GeoJSON / CSV / JSON), périmètre all ou filtered.
+app.get('/api/export', async (req, res) => {
+  try {
+    const format = (req.query.format || 'geojson').toLowerCase();
+    const scope = (req.query.scope || 'all').toLowerCase();
+    const periodes = splitList(req.query.periodes);
+    const types = splitList(req.query.types);
+    const pays = splitList(req.query.pays);
+
+    const where = [];
+    if (scope === 'filtered') {
+      if (periodes.length) where.push(`p.periode IN (${sqlList(periodes)})`);
+      if (types.length) where.push(`s.type_site IN (${sqlList(types)})`);
+      if (pays.length) where.push(`s.pays IN (${sqlList(pays)})`);
+    }
+    const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const rows = await query(`
+      SELECT s.site_id, s.nom_site, s.commune, s.pays, s.region_admin,
+             s.type_site, s.latitude, s.longitude, p.periode
+      FROM sites s
+      LEFT JOIN phases p ON s.site_id = p.site_id
+      ${clause}
+      ORDER BY s.nom_site
+    `);
+
+    if (format === 'csv') {
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="sites.csv"');
+      return res.send(toCsv(rows));
+    }
+    if (format === 'json') {
+      res.setHeader('Content-Disposition', 'attachment; filename="sites.json"');
+      return res.json(toJson(rows));
+    }
+    res.setHeader('Content-Disposition', 'attachment; filename="sites.geojson"');
+    res.json(toGeoJson(rows));
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+function splitList(v) {
+  if (!v) return [];
+  return String(v).split(',').map((s) => s.trim()).filter(Boolean);
+}
+function sqlList(arr) {
+  return arr.map((s) => `'${s.replace(/'/g, "''")}'`).join(', ');
+}
 
 // ── Serve static frontend in production ──────────────────────────────
 if (isProduction) {

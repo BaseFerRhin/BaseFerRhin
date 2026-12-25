@@ -35,7 +35,7 @@ La base DuckDB est partagée avec l'ancien viewer : chemin par défaut
 web/
 ├── src/
 │   ├── main.tsx                 Point d'entrée React
-│   ├── App.tsx                  Layout : header + sidebar + carte + frise + tableau + détail
+│   ├── App.tsx                  Layout : header (onglets) + sidebar + carte + frise + tableau + détail
 │   ├── theme.ts                 Thème + palettes TypeSite / Période + sous-périodes
 │   ├── types.ts                 Types TypeScript partagés (Site, Phase, Source, Stats…)
 │   ├── index.css                Thème sombre (variables CSS)
@@ -47,9 +47,17 @@ web/
 │       ├── ChronologyStrip.tsx  Frise chronologique (Ha C → LT D)
 │       ├── SitesTable.tsx       Tableau triable / filtrable / paginé (12 lignes)
 │       ├── SiteDetailPanel.tsx  Panneau de détail offcanvas (~380px)
-│       └── QualityReview.tsx    Vue « Qualité & vérification » (revue + audit trail)
+│       ├── QualityReview.tsx    Vue « Qualité & vérification » (revue + audit trail)
+│       ├── Saisie.tsx           Vue « Saisie » (formulaire + import/export + provenance)
+│       └── Assistant.tsx        Panneau latéral assistant (Ollama + Neo4j)
 ├── server/
-│   └── index.js                 API Express sur DuckDB (lecture seule)
+│   ├── index.js                 API Express sur DuckDB (lecture seule)
+│   ├── saisie.js                Saisie : dépôt de propositions, validation, import, export
+│   ├── assistant.js             Flux de conversation assistant (AI SDK + Ollama)
+│   └── neo4j.js                 Client HTTP Neo4j (lecture seule) pour l'assistant
+├── tests/
+│   ├── e2e.test.js              Tests de bout en bout (toutes les fonctionnalités Saisie)
+│   └── assistant.test.js        Tests assistant (Neo4j + chat llama)
 ├── package.json
 ├── vite.config.ts               Proxy /api → :3001, port dev 5177
 └── tsconfig.json
@@ -67,6 +75,10 @@ web/
 | `/api/site/:siteId` | GET | Détail d'un site + phases + sources |
 | `/api/review` | GET | Revue unifiée qualité/vérification (questions + sources + avant/après) |
 | `/api/audit-trail` | GET | Audit trail (modifications + questions) |
+| `/api/correction` | POST | Propose une correction de champ (avant/après) — journalisée, sans écrire dans DuckDB |
+| `/api/saisie` | POST | Propose un **nouveau site** (provenance obligatoire) — statut « proposée » |
+| `/api/import` | POST | Importe un fichier CSV / GeoJSON / JSON → propositions auditées (lignes valides / rejetées) |
+| `/api/export` | GET | Exporte les sites en GeoJSON / CSV / JSON (lecture seule, périmètre `all`/`filtered`) |
 
 ### Composants
 
@@ -129,6 +141,40 @@ Lecture seule : aucune donnée n'est réécrite depuis cette vue. Fetch `/api/re
 Le panneau de détail de l'explorateur affiche aussi une section « Vérification &
 métadonnées » (verdict, références et badges) via `/api/site/:siteId`.
 
+#### Vue « Saisie » (`Saisie.tsx`)
+
+Troisième onglet du header (Explorateur / Qualité & vérification / **Saisie**). Permet
+d'enrichir la base **sans jamais écrire dans DuckDB** : chaque saisie ou import produit
+une **proposition auditée** (statut « proposée »), validable ensuite par une étape
+déterministe distincte. Maquette de référence : `docs/saisie-mockup.png`.
+
+Deux modes via une bascule :
+
+- **Nouveau site** — formulaire en 5 sections : *Identification* (nom, variantes, commune,
+  pays, région, type), *Localisation* (latitude / longitude / précision / altitude +
+  **mini-carte MapLibre** — clic pour positionner le point), *Description & état*
+  (description, surface, statut de fouille, commentaire qualité), *Phases d'occupation*
+  (liste dynamique : période, sous-période, datation début/fin, méthode), *Sources*
+  (liste dynamique : référence, type, URL, confiance). Enregistrement via `POST /api/saisie`.
+- **Corriger un site** — recherche d'un site existant (nom ou commune), fiche chargée via
+  `GET /api/site/:siteId`, champs modifiables ; chaque modification est proposée avec ses
+  valeurs avant/après via `POST /api/correction`.
+
+Colonne droite :
+
+- **Import & export** — export en lecture seule (format GeoJSON / CSV / JSON, périmètre
+  « tous les sites » ou « sélection filtrée » des filtres de l'explorateur) via
+  `GET /api/export` ; import d'un fichier CSV / GeoJSON / JSON qui valide chaque ligne
+  (champs requis, coordonnées dans la zone du Rhin supérieur) puis crée une proposition
+  par ligne valide via `POST /api/import`. Les lignes rejetées sont listées avec motif.
+- **Provenance & audit** — badge « Statut : proposée », rappel que DuckDB n'est pas modifié,
+  champ **provenance obligatoire** (« Source de la saisie »), boutons « Enregistrer la
+  proposition » / « Annuler ».
+
+Règles respectées : **provenance obligatoire** (refus sans source), **aucune donnée
+inventée** (valeurs absentes laissées vides), **DuckDB en lecture seule** (les propositions
+vont dans `data/output/site_proposals.json` / `corrections.json` + `data/output/audit_trail.json`).
+
 ### Palettes de couleurs (`theme.ts`)
 
 Alignées avec `src/ui/archaeo_palettes.py` pour la cohérence inter-interfaces.
@@ -160,6 +206,19 @@ Alignées avec `src/ui/archaeo_palettes.py` pour la cohérence inter-interfaces.
 
 Thème sombre : background `#0f0f1a`, surface `#16182d`, bordures `#2a2d50`,
 accent bronze `#C47D3B`, police Inter (défini dans `web/src/index.css`).
+
+### Tests
+
+```bash
+cd web && npm test    # node --test tests/ — assistant + bout en bout
+```
+
+- `tests/e2e.test.js` — valide **toutes les fonctionnalités** de l'onglet Saisie contre une
+  instance de serveur **isolée** (port dédié + `DATA_OUTPUT` temporaire) : saisie d'un
+  nouveau site, provenance obligatoire, correction, import (lignes valides / rejetées avec
+  motif), export (GeoJSON / CSV / JSON, périmètres `all`/`filtered`), et l'invariant
+  « DuckDB inchangé (503 sites) ». Les données réelles ne sont jamais écrites.
+- `tests/assistant.test.js` — outils Neo4j + un échange réel avec `llama3.2:3b` (Ollama).
 
 ## 2. Audit qualité des données (`src/quality`)
 

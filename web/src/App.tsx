@@ -8,9 +8,10 @@ import SitesTable from './components/SitesTable';
 import SiteDetailPanel from './components/SiteDetailPanel';
 import QualityReview from './components/QualityReview';
 import Assistant from './components/Assistant';
+import Saisie from './components/Saisie';
 import type {FiltersState, GeoFeature, Stats} from './types';
 
-type View = 'explorer' | 'quality';
+type View = 'explorer' | 'quality' | 'saisie';
 
 function matchesFilters(f: GeoFeature, filters: FiltersState): boolean {
   const p = f.properties;
@@ -112,6 +113,12 @@ function ExplorerLayout() {
           >
             Qualité &amp; vérification
           </button>
+          <button
+            className={view === 'saisie' ? 'active' : ''}
+            onClick={() => setView('saisie')}
+          >
+            Saisie
+          </button>
 
         </nav>
         <div className="spacer" />
@@ -138,7 +145,11 @@ function ExplorerLayout() {
         )}
       </header>
 
-      {view === 'quality' ? (
+      {view === 'saisie' ? (
+        <main className="app-main review-main">
+          <Saisie />
+        </main>
+      ) : view === 'quality' ? (
         <main className="app-main review-main">
           <QualityReview />
         </main>

@@ -6,11 +6,33 @@ Inventaire normalisé des sites de l'**âge du Fer** du **Rhin supérieur** — 
 
 Carte MapLibre GL JS + filtres (période, type, pays, coloration) + frise chronologique +
 tableau des sites + panneau de détail, adossé à une API Express/DuckDB en lecture seule.
-Thème sombre archéologique. Documentation complète : [docs/UI.md](docs/UI.md).
+Trois onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (propositions de
+nouvelles données ou corrections, import/export — voir ci-dessous), plus un panneau
+**Assistant** (Ollama + Neo4j). Thème sombre archéologique. Documentation complète :
+[docs/UI.md](docs/UI.md).
 
 ```bash
 cd web && npm install && npm run dev    # → http://localhost:5177
 ```
+
+### Saisie de données (onglet « Saisie »)
+
+Enrichir la base **sans jamais écrire dans DuckDB** : chaque saisie ou import produit une
+**proposition auditée** (statut « proposée », provenance obligatoire), validable ensuite par
+une étape déterministe distincte. L'onglet propose :
+
+- **Nouveau site** — formulaire (identification, localisation avec mini-carte MapLibre,
+  description, phases, sources) → `POST /api/saisie` ;
+- **Corriger un site** — modification d'un site existant avec valeurs avant/après →
+  `POST /api/correction` ;
+- **Import** — fichier CSV / GeoJSON / JSON validé ligne à ligne (zone du Rhin supérieur),
+  propositions créées pour les lignes valides, rejetées listées avec motif → `POST /api/import` ;
+- **Export** — lecture seule en GeoJSON / CSV / JSON, périmètre « tous » ou « sélection
+  filtrée » → `GET /api/export`.
+
+Les propositions vont dans `data/output/site_proposals.json` / `corrections.json` +
+`data/output/audit_trail.json`. Maquette : `docs/saisie-mockup.png`. Tests de bout en bout :
+`cd web && npm test` (instance isolée, données réelles jamais écrites).
 
 ### Audit qualité des données (`src/quality`)
 
@@ -237,8 +259,14 @@ src/
 ## Tests
 
 ```bash
-pytest                    # 140 tests, ~4s
+pytest                    # 140 tests Python, ~4s
+cd web && npm test        # tests JS : assistant (Neo4j + llama) + bout en bout Saisie
 ```
+
+Les tests de bout en bout (`web/tests/e2e.test.js`) valident toutes les fonctionnalités de
+l'onglet Saisie (saisie, provenance obligatoire, correction, import, export) contre une
+instance de serveur **isolée** — les données réelles ne sont jamais écrites, DuckDB reste
+en lecture seule (invariant 503 sites).
 
 | Module | Couverture |
 |---|---|

@@ -17,7 +17,7 @@
 ## 3. Confiance (assistant-confidence-badges)
 
 - [x] 3.1 Créer `web/server/confidence.js` avec règles datation large, probable, doublon fusionné et seuil configurable
-- [ ] 3.2 Valider avec l'équipe le proxy « probable » / « doublon fusionné » (voir questions ouvertes de `design.md`)
+- [x] 3.2 Valider avec l'équipe le proxy « probable » / « doublon fusionné » (voir questions ouvertes de `design.md`)
 - [x] 3.3 Joindre `confiance` aux sorties de `fiche_site`, `sites_par_*`, `sites_dans_rayon`, `recherche_sites`
 - [x] 3.4 Tests unitaires de chaque règle, y compris le cas sans réserve
 - [x] 3.5 Composant badge dans `web/src/components/Assistant.tsx` (libellé texte, infobulle clavier, dérivé des résultats d'outils)

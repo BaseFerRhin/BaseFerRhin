@@ -74,8 +74,29 @@ Les nouveaux tests unitaires (outils, grounding, confiance) tournent avec `node 
 4. Établir la baseline d'évaluation et la consigner dans `web/tests/eval/BASELINE.md`.
 Retour arrière : réintroduire `cypher_lecture` (une entrée dans `tools`) ; aucune donnée n'est modifiée.
 
-## Open Questions
+## Décisions retenues (valeurs par défaut recommandées)
 
-- Où le graphe porte-t-il l'information « probable » et « doublon fusionné » ? Aucune propriété explicite dans `load_graph.py`. Valider le proxy (`variantes_nom`, `verdict`, `precision_loc`, `niveau_confiance`) ou ajouter un champ côté chargement (hors périmètre ici).
-- Seuil de « datation large » : 150 ans convient-il aux archéologues (Hallstatt/La Tène ont des sous-périodes d'environ 50 à 100 ans) ?
-- Les nombres attendus doivent-ils compter des sites ou des phases ? À trancher par catégorie lors de la rédaction des questions.
+Les trois questions ouvertes sont tranchées par les valeurs par défaut
+recommandées, déjà en place dans `web/server/confidence.js` :
+
+1. **« probable » / « doublon fusionné » — proxy conservé.** Le graphe ne porte
+   pas de champ explicite ; on garde le proxy déterministe déjà utilisé :
+   `verdict` douteux (`à_vérifier`, `incohérent`, `non_recoupé`,
+   `non_géolocalisé`) ou `precision_loc = 'centroïde'` → « probable » ;
+   `variantes_nom` non vides ou identifiants de phases/sources dérivés d'un
+   autre `site_id` (fusion) → « doublon fusionné ». Ajouter un champ côté
+   chargement est hors périmètre (exigerait un rechargement du graphe).
+
+2. **Seuil « datation large » — 150 ans.** Une phase datée est jugée imprécise
+   si ses bornes chiffrées dépassent 150 ans. Valeur qui dépasse un cycle
+   complet de sous-périodes Hallstatt/La Tène (50–100 ans) : au-delà de 150 ans
+   le datage est sans ambiguïté large, tandis qu'une occupation longue mais
+   bien placée (Ha D → LT A) n'est pas signalée. Une sous-période nommée
+   (Ha D, LT C…) suffit toujours à elle seule. Seuil configurable via
+   `CONFIANCE_SEUIL_DATATION_ANS`.
+
+3. **Comptages attendus — nombre de sites.** Les questions comptent des
+   **sites** (dédupliqués par `site_id`), pas des phases : « Combien de sites
+   ont au moins une phase Hallstatt ? » compte chaque site une fois, quel que
+   soit le nombre de ses phases hallstattiennes. C'est cohérent avec l'oracle
+   (`sites_par_periode`, `sites_par_type`) et avec la lecture archéologique.

@@ -286,6 +286,19 @@ body {
   color: var(--text-muted);
 }
 
+/* MapLibre dessine par défaut une boîte blanche avec pointe : on la neutralise
+   pour que la boîte sombre .map-tooltip soit tout le popup (lisible en thème
+   sombre). Seul SiteMap utilise un Popup, l'override global est sans risque. */
+.maplibregl-popup-content {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+.maplibregl-popup-tip {
+  display: none;
+}
+
 /* ── Chronology strip ───────────────────────────────────── */
 .chrono {
   padding: 14px;

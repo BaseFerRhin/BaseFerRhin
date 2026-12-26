@@ -125,9 +125,11 @@ function tooltipHtml(props: Record<string, unknown>): string {
   const commune = (props.commune as string) ?? '—';
   const pays = (props.pays as string) ?? '—';
   return (
+    `<div class="map-tooltip">` +
     `<div class="tt-name">${name}</div>` +
     `<div class="tt-row">${type} · ${periode}</div>` +
-    `<div class="tt-row">${commune} (${pays})</div>`
+    `<div class="tt-row">${commune} (${pays})</div>` +
+    `</div>`
   );
 }
 

@@ -54,9 +54,9 @@ web/
 │       ├── StatisticsDashboard.tsx Vue « Statistiques » (répartitions, frise
 │       │                        d'occupation, richesse en sources, indicateurs
 │       │                        de qualité — lecture seule)
-│       ├── GraphExplorer.tsx    Vue « Graphe » (sous-graphe Neo4j force-directed
-│       │                        en SVG maison, navigation du voisinage — lecture
-│       │                        seule)
+│       ├── GraphExplorer.tsx    Vue « Graphe » (graphe complet Neo4j sur canvas
+│       │                        « Tous les sites » + sous-graphe force-directed
+│       │                        en SVG, navigation du voisinage — lecture seule)
 │       └── Assistant.tsx        Panneau latéral assistant (Ollama + Neo4j)
 ├── server/
 │   ├── index.js                 API Express sur DuckDB (lecture seule)
@@ -101,6 +101,7 @@ web/
 | `/api/graph/health` | GET | Disponibilité Neo4j + comptages (nœuds par label, relations par type) — dégradation propre si l'instance est arrêtée |
 | `/api/graph/subgraph` | GET | Sous-graphe d'un site + voisins (`site_id`, `depth=1\|2`) : phases, sources, références, vocabulaires — lecture seule |
 | `/api/graph/neighbors` | GET | N nœuds voisins directs d'un site (`site_id`, `n`) — lecture seule |
+| `/api/graph/all` | GET | Graphe complet (tous les nœuds + toutes les relations) pour la vue « Tous les sites » — lecture seule |
 
 ### Composants
 
@@ -263,16 +264,21 @@ Analyse spatiale / Statistiques / **Graphe**). Exploration interactive du
 Homebrew ni celle de UniversalCdisc) — **LECTURE SEULE**, aucune écriture,
 aucune donnée inventée :
 
-- **Sous-graphe force-directed en SVG maison** (layout de forces simple :
-  répulsion + ressorts + gravité, aucune dépendance lourde — pas vis.js /
-  cytoscape). On n'affiche **jamais** les 5 004 nœuds d'un coup : uniquement le
-  sous-graphe d'un site + ses voisins. Nœuds colorés par type
-  (Site / Phase / Source / Ref / vocabulaires), relations tracées.
+- **Deux vues** — « **Tous les sites** » (défaut) : le graphe **complet**
+  (tous les nœuds + toutes les relations, ~5 004 / ~14 212) rendu sur
+  **canvas** avec un layout en grappes déterministe (sites en grille, voisins
+  de chaque site en spirale autour), pan/zoom à la molette — là où un SVG
+  force-directed O(n²) fige l'interface ; « **Sous-graphe (1 site)** » :
+  layout de forces simple maison (répulsion + ressorts + gravité, aucune
+  dépendance lourde — pas vis.js / cytoscape) pour un site + ses voisins.
+  Nœuds colorés par type (Site / Phase / Source / Ref / vocabulaires),
+  relations tracées.
 - **Navigation du voisinage** — sélection d'un site → `GET
   /api/graph/subgraph?site_id=&depth=` (profondeur **1–2 sauts**) : phases,
   sources, références, puis vocabulaires des références (nature, période,
   auteurs, méthode, années, occupation). `GET /api/graph/neighbors?site_id=&n=`
-  renvoie les N voisins directs.
+  renvoie les N voisins directs. `GET /api/graph/all` renvoie le graphe
+  complet (vue « Tous les sites »).
 - **Clic sur un nœud Site** → ouvre la fiche du site (`SiteDetailPanel`
   réutilisé) ; clic sur un nœud Source/Ref/vocabulaire → affiche ses
   métadonnées.
@@ -341,10 +347,11 @@ cd web && npm test    # node --test tests/ — assistant + bout en bout
   une instance **isolée** (port 3097 + `DATA_OUTPUT` temporaire), et revérifie
   l'invariant « DuckDB inchangé (503 sites) ».
 - `tests/graph.test.js` — valide les routes `/api/graph/*` (santé, sous-graphe,
-  voisinage) + la garde lecture seule contre une instance **isolée** (port 3096 +
-  `DATA_OUTPUT` temporaire). **Tests conditionnels** : Neo4j est vérifié (port
-  7689) ; s'il est arrêté, les tests HTTP sautent proprement sans faire échouer.
-  Revérifie l'invariant « graphe inchangé (comptages identiques) ».
+  voisinage, **graphe complet `/api/graph/all`**) + la garde lecture seule contre
+  une instance **isolée** (port 3096 + `DATA_OUTPUT` temporaire). **Tests
+  conditionnels** : Neo4j est vérifié (port 7689) ; s'il est arrêté, les tests
+  HTTP sautent proprement sans faire échouer. Revérifie l'invariant « graphe
+  inchangé (comptages identiques) ».
 - `tests/assistant.test.js` — outils Neo4j + un échange réel avec `llama3.2:3b` (Ollama).
 
 ## 2. Audit qualité des données (`src/quality`)

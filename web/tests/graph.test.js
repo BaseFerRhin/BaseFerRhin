@@ -229,13 +229,39 @@ test('neighbors : site_id manquant → 400', {skip: skipNeo}, async () => {
   assert.equal(status, 400);
 });
 
+// ── Graphe complet (/api/graph/all) ────────────────────────────────────────
+
+test('all : graphe complet — tous les sites et toutes les relations (lecture seule)', {skip: skipNeo}, async () => {
+  const {status, data} = await getJSON('/api/graph/all');
+  assert.equal(status, 200);
+  assert.ok(Array.isArray(data.nodes) && data.nodes.length > 0);
+  assert.ok(Array.isArray(data.edges) && data.edges.length > 0);
+  // Tous les sites de DuckDB (503) figurent dans le graphe.
+  const sites = data.nodes.filter((n) => n.label === 'Site');
+  assert.ok(sites.length >= 500, `attendu ≥ 500 nœuds Site, obtenu ${sites.length}`);
+  // Intégrité référentielle : chaque relation relie deux nœuds présents.
+  const ids = new Set(data.nodes.map((n) => n.id));
+  assert.equal(ids.size, data.nodes.length, 'ids de nœuds dupliqués');
+  for (const e of data.edges) {
+    assert.ok(ids.has(e.source), `source ${e.source} absente du graphe`);
+    assert.ok(ids.has(e.target), `cible ${e.target} absente du graphe`);
+  }
+  // Cohérence interne : somme par label = total_nodes ; par type = total_relations.
+  const sumNodes = Object.values(data.counts.nodes).reduce((a, b) => a + b, 0);
+  const sumRels = Object.values(data.counts.relations).reduce((a, b) => a + b, 0);
+  assert.equal(sumNodes, data.counts.total_nodes);
+  assert.equal(sumRels, data.counts.total_relations);
+  assert.equal(data.counts.total_nodes, data.nodes.length);
+  assert.equal(data.counts.total_relations, data.edges.length);
+});
+
 // ── Invariant : le graphe reste inchangé (lecture seule) ───────────────────
 
-test('invariant : graphe inchangé après sous-graphe + voisinage (comptages identiques)', {skip: skipNeo}, async () => {
+test('invariant : graphe inchangé après sous-graphe + voisinage + graphe complet (comptages identiques)', {skip: skipNeo}, async () => {
   const before = await getJSON('/api/graph/health');
   assert.equal(before.status, 200);
 
-  // Déclenche des requêtes de lecture (sous-graphe + voisinage).
+  // Déclenche des requêtes de lecture (sous-graphe + voisinage + graphe complet).
   if (testSiteId) {
     await getJSON(
       `/api/graph/subgraph?site_id=${encodeURIComponent(testSiteId)}&depth=2`
@@ -244,6 +270,7 @@ test('invariant : graphe inchangé après sous-graphe + voisinage (comptages ide
       `/api/graph/neighbors?site_id=${encodeURIComponent(testSiteId)}&n=5`
     );
   }
+  await getJSON('/api/graph/all');
 
   const after = await getJSON('/api/graph/health');
   assert.equal(after.status, 200);

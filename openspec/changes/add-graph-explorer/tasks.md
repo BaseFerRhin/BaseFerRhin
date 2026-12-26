@@ -18,3 +18,10 @@
 - [x] 3.1 Tester les requêtes graphe (sous-graphe, voisinage, santé) via une instance isolée, avec Neo4j démarré.
 - [x] 3.2 Vérifier que le graphe reste inchangé après les requêtes (non-régression lecture seule).
 - [x] 3.3 Mettre à jour `docs/UI.md` et `README.md` (onglet « Graphe », routes, prérequis Neo4j).
+
+## 4. Vue complète — tous les sites et toutes les relations
+
+- [x] 4.1 Ajouter `GET /api/graph/all` : graphe complet (tous les nœuds + toutes les relations), en lecture seule (garde MATCH/RETURN, aucune troncature).
+- [x] 4.2 Ajouter le mode « Tous les sites » dans `GraphExplorer.tsx` : rendu **canvas** (~5 004 nœuds / ~14 212 relations — trop lourd pour un SVG force-directed O(n²)), layout en grappes **déterministe** (sites en grille, voisins de chaque site en spirale autour), pan/zoom à la molette.
+- [x] 4.3 Conserver le clic sur un nœud Site → `SiteDetailPanel` en vue complète ; les filtres par type de nœud s'appliquent aux deux vues.
+- [x] 4.4 Tester `/api/graph/all` sur instance isolée (intégrité référentielle + invariant lecture seule) et mettre à jour la documentation.

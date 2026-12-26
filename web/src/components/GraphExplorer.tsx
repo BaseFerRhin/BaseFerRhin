@@ -12,13 +12,20 @@ import SiteDetailPanel from './SiteDetailPanel';
  *  - Le graphe reflète l'état figé reconstruit par « python -m src.graph » ;
  *    les corrections proposées mais non appliquées n'y sont pas reflétées.
  *
- * Visualisation : layout de forces simple maison (répulsion + ressorts +
- * gravité) en SVG — aucune dépendance lourde (pas vis.js / cytoscape). On
- * n'affiche JAMAIS les 5 004 nœuds d'un coup : uniquement le sous-graphe
- * d'un site + ses voisins (profondeur 1–2).
+ * Deux vues :
+ *  - « Tous les sites » (défaut) : le graphe COMPLET (tous les nœuds + toutes
+ *    les relations) rendu sur CANVAS avec un layout en grappes déterministe
+ *    (sites en grille, voisins de chaque site en spirale autour) — ~5 004
+ *    nœuds et ~14 212 relations sont trop lourds pour un SVG force-directed ;
+ *    pan/zoom à la molette, clic sur un Site → fiche.
+ *  - « Sous-graphe » : layout de forces simple maison (répulsion + ressorts +
+ *    gravité) en SVG pour un site + ses voisins (profondeur 1–2) — aucune
+ *    dépendance lourde (pas vis.js / cytoscape).
  */
 
 // ── Types du graphe ────────────────────────────────────────────────────
+
+type GraphMode = 'all' | 'subgraph';
 
 interface GraphNode {
   id: string;
@@ -63,6 +70,52 @@ interface SiteOption {
   nom_site: string;
 }
 
+// Nœud du graphe complet (pas de profondeur : tout le graphe est renvoyé).
+interface FullNode {
+  id: string;
+  label: string;
+  props: Record<string, unknown>;
+}
+
+interface FullGraph {
+  nodes: FullNode[];
+  edges: GraphEdge[];
+  counts?: {
+    nodes: Record<string, number>;
+    relations: Record<string, number>;
+    total_nodes: number;
+    total_relations: number;
+  };
+  note?: string;
+  error?: string;
+}
+
+// Nœud positionné par le layout en grappes de la vue complète.
+interface PositionedNode {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  r: number;
+  props: Record<string, unknown>;
+}
+
+interface LayoutEdge {
+  source: string;
+  target: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+interface FullLayout {
+  nodes: PositionedNode[];
+  edges: LayoutEdge[];
+  worldW: number;
+  worldH: number;
+}
+
 // Couleur par type de nœud (thème sombre existant ; vocabulaires en gris discret).
 const NODE_COLORS: Record<string, string> = {
   Site: '#c47d3b', // accent bronze
@@ -91,7 +144,7 @@ function radiusFor(label: string): number {
 }
 
 // Étiquette courte d'un nœud selon son type (rien d'inventé : valeurs du graphe).
-function labelFor(node: GraphNode): string {
+function labelFor(node: {id: string; label: string; props: Record<string, unknown>}): string {
   const p = node.props ?? {};
   switch (node.label) {
     case 'Site':
@@ -107,7 +160,7 @@ function labelFor(node: GraphNode): string {
   }
 }
 
-// ── Layout de forces (SVG maison, déterministe) ───────────────────────
+// ── Layout de forces (SVG maison, déterministe) — vue sous-graphe ──────
 // Répulsion (Coulomb) entre tous les nœuds + ressorts (Hooke) le long des
 // relations + gravité vers le centre. Intégration eulérienne amortie.
 
@@ -219,6 +272,326 @@ function computeLayout(
   });
 }
 
+// ── Layout en grappes (déterministe) — vue « Tous les sites » ──────────
+// Le graphe est une étoile par site (Site → phases/sources/références →
+// vocabulaires) : on regroupe les voisins de chaque site autour de lui (BFS
+// dans un ordre déterministe ; un nœud partagé va au premier site qui l'atteint),
+// puis les sites eux-mêmes en grille. Aucune simulation : positions stables
+// et reproductibles — le canvas encaisse ~5 004 nœuds / ~14 212 relations.
+function computeFullLayout(nodes: FullNode[], edges: GraphEdge[]): FullLayout {
+  // Dédoublonnage défensif par id (le graphe figé ne devrait pas en contenir).
+  const uniq: FullNode[] = [];
+  const seenIds = new Set<string>();
+  for (const n of nodes) {
+    if (seenIds.has(n.id)) continue;
+    seenIds.add(n.id);
+    uniq.push(n);
+  }
+  const byId = new Map(uniq.map((n) => [n.id, n]));
+
+  // Adjacence non dirigée (voisins triés par id — déterministe).
+  const adj = new Map<string, string[]>();
+  for (const e of edges) {
+    if (!byId.has(e.source) || !byId.has(e.target)) continue;
+    if (!adj.has(e.source)) adj.set(e.source, []);
+    if (!adj.has(e.target)) adj.set(e.target, []);
+    adj.get(e.source)!.push(e.target);
+    adj.get(e.target)!.push(e.source);
+  }
+  for (const list of adj.values()) list.sort((a, b) => a.localeCompare(b));
+
+  // Sites triés par id : ordre déterministe d'affectation des grappes.
+  const siteIds = uniq
+    .filter((n) => n.label === 'Site')
+    .map((n) => n.id)
+    .sort((a, b) => a.localeCompare(b));
+
+  // BFS depuis chaque site : les nœuds non affectés sont rattachés au premier
+  // site qui les atteint (un nœud partagé reste rattaché au premier site).
+  const owner = new Map<string, string>();
+  for (const sid of siteIds) owner.set(sid, sid);
+  for (const sid of siteIds) {
+    const queue = [sid];
+    const seen = new Set([sid]);
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      for (const nb of adj.get(cur) ?? []) {
+        if (seen.has(nb)) continue;
+        seen.add(nb);
+        if (!owner.has(nb)) owner.set(nb, sid);
+        queue.push(nb);
+      }
+    }
+  }
+
+  // Grappes (site + voisins affectés) et orphelins (non rattachés à un site).
+  const clusters = new Map<string, string[]>();
+  const orphans: string[] = [];
+  for (const n of uniq) {
+    if (n.label === 'Site') continue;
+    const own = owner.get(n.id);
+    if (own && own !== n.id) {
+      const list = clusters.get(own) ?? [];
+      list.push(n.id);
+      clusters.set(own, list);
+    } else {
+      orphans.push(n.id);
+    }
+  }
+  const memberSort = (ids: string[]) =>
+    [...ids].sort((a, b) => {
+      const la = byId.get(a)?.label ?? '';
+      const lb = byId.get(b)?.label ?? '';
+      if (la !== lb) return la.localeCompare(lb);
+      return a.localeCompare(b);
+    });
+
+  // Rayon de spirale : assez grand pour que la plus grande grappe tienne.
+  let maxCluster = 1;
+  for (const list of clusters.values()) {
+    maxCluster = Math.max(maxCluster, list.length);
+  }
+  const spiralRadius = (i: number) => 16 + 9.5 * Math.sqrt(i);
+  const cell = 2 * spiralRadius(maxCluster) + 44;
+
+  // Grille de sites : cols ≈ sqrt(nb sites), lignes adaptées.
+  const cols = Math.max(1, Math.ceil(Math.sqrt(siteIds.length)));
+  const rows = Math.max(1, Math.ceil(siteIds.length / cols));
+  const worldW = cols * cell;
+  const worldH = rows * cell + (orphans.length > 0 ? cell * 0.9 : 0);
+
+  const pos = new Map<string, {x: number; y: number}>();
+  siteIds.forEach((sid, idx) => {
+    const col = idx % cols;
+    const row = Math.floor(idx / cols);
+    const cx = col * cell + cell / 2;
+    const cy = row * cell + cell / 2;
+    pos.set(sid, {x: cx, y: cy});
+    const members = clusters.get(sid);
+    if (!members) return;
+    memberSort(members).forEach((mid, i) => {
+      const angle = i * 2.399963; // angle d'or — répartition régulière
+      const r = spiralRadius(i);
+      pos.set(mid, {x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle)});
+    });
+  });
+  // Orphelins : bande sous la grille (cas dégénéré, normalement vide).
+  orphans.sort((a, b) => a.localeCompare(b)).forEach((oid, i) => {
+    pos.set(oid, {
+      x: (i % 40) * (cell * 0.35) + cell * 0.2,
+      y: rows * cell + cell * 0.45 + Math.floor(i / 40) * 26,
+    });
+  });
+
+  const outNodes: PositionedNode[] = [];
+  for (const n of uniq) {
+    const p = pos.get(n.id);
+    if (!p) continue;
+    outNodes.push({
+      id: n.id,
+      label: n.label,
+      x: p.x,
+      y: p.y,
+      r: radiusFor(n.label),
+      props: n.props ?? {},
+    });
+  }
+  const outEdges: LayoutEdge[] = edges
+    .filter((e) => pos.has(e.source) && pos.has(e.target))
+    .map((e) => ({
+      source: e.source,
+      target: e.target,
+      x1: pos.get(e.source)!.x,
+      y1: pos.get(e.source)!.y,
+      x2: pos.get(e.target)!.x,
+      y2: pos.get(e.target)!.y,
+    }));
+
+  return {nodes: outNodes, edges: outEdges, worldW, worldH};
+}
+
+// ── Canvas de la vue complète (pan / zoom / clic) ──────────────────────
+// Rendu canvas (et non SVG) : ~14 212 relations tracées en UN seul chemin
+// groupé + ~5 004 cercles — fluide à l'affichage comme au pan/zoom, là où un
+// SVG force-directed O(n²) fige l'interface.
+
+const CANVAS_W = 1200;
+const CANVAS_H = 760;
+
+interface CanvasView {
+  scale: number;
+  tx: number;
+  ty: number;
+}
+
+function FullGraphCanvas({
+  layout,
+  visibleNodeIds,
+  selectedId,
+  onSelect,
+}: {
+  layout: FullLayout;
+  visibleNodeIds: Set<string>;
+  selectedId: string | null;
+  onSelect: (node: PositionedNode) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [view, setView] = useState<CanvasView | null>(null);
+  const drag = useRef<{x: number; y: number; moved: boolean} | null>(null);
+
+  // Ajuste le monde entier au cadre au premier rendu (déterministe).
+  useEffect(() => {
+    const scale =
+      Math.min(CANVAS_W / layout.worldW, CANVAS_H / layout.worldH) * 0.96;
+    setView({
+      scale,
+      tx: (CANVAS_W - layout.worldW * scale) / 2,
+      ty: (CANVAS_H - layout.worldH * scale) / 2,
+    });
+  }, [layout]);
+
+  // Redessin : relations en chemin groupé, puis nœuds, puis étiquettes
+  // (uniquement quand le zoom est suffisant — sinon illisible).
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !view) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.save();
+    ctx.translate(view.tx, view.ty);
+    ctx.scale(view.scale, view.scale);
+
+    // Relations : un seul path groupé (performance — ~14 212 segments).
+    ctx.strokeStyle = 'rgba(138, 143, 168, 0.30)';
+    ctx.lineWidth = Math.max(0.5 / view.scale, 0.35);
+    ctx.beginPath();
+    for (const e of layout.edges) {
+      if (!visibleNodeIds.has(e.source) || !visibleNodeIds.has(e.target)) {
+        continue;
+      }
+      ctx.moveTo(e.x1, e.y1);
+      ctx.lineTo(e.x2, e.y2);
+    }
+    ctx.stroke();
+
+    // Nœuds.
+    for (const n of layout.nodes) {
+      if (!visibleNodeIds.has(n.id)) continue;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = NODE_COLORS[n.label] ?? '#888888';
+      ctx.fill();
+      if (n.label === 'Site') {
+        ctx.strokeStyle = '#e8e8f0';
+        ctx.lineWidth = 1.2 / view.scale;
+        ctx.stroke();
+      }
+      if (n.id === selectedId) {
+        ctx.strokeStyle = '#f0c060';
+        ctx.lineWidth = 2 / view.scale;
+        ctx.stroke();
+      }
+    }
+
+    // Étiquettes : Sites (+ nœud sélectionné) seulement quand zoomé.
+    if (view.scale > 0.45) {
+      ctx.font = `${11 / view.scale}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#cdd3e0';
+      for (const n of layout.nodes) {
+        if (!visibleNodeIds.has(n.id)) continue;
+        if (n.label !== 'Site' && n.id !== selectedId) continue;
+        ctx.fillText(labelFor(n), n.x, n.y - n.r - 4 / view.scale);
+      }
+    }
+    ctx.restore();
+  }, [layout, view, visibleNodeIds, selectedId]);
+
+  // Zoom molette centré sur le curseur (listener natif : passive=false).
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (ev: WheelEvent) => {
+      ev.preventDefault();
+      setView((v) => {
+        if (!v) return v;
+        const rect = canvas.getBoundingClientRect();
+        const mx = ((ev.clientX - rect.left) / rect.width) * CANVAS_W;
+        const my = ((ev.clientY - rect.top) / rect.height) * CANVAS_H;
+        const factor = ev.deltaY < 0 ? 1.18 : 1 / 1.18;
+        const scale = Math.min(Math.max(v.scale * factor, 0.02), 12);
+        const wx = (mx - v.tx) / v.scale;
+        const wy = (my - v.ty) / v.scale;
+        return {scale, tx: mx - wx * scale, ty: my - wy * scale};
+      });
+    };
+    canvas.addEventListener('wheel', onWheel, {passive: false});
+    return () => canvas.removeEventListener('wheel', onWheel);
+  }, []);
+
+  function onPointerDown(ev: React.PointerEvent<HTMLCanvasElement>) {
+    canvasRef.current?.setPointerCapture(ev.pointerId);
+    drag.current = {x: ev.clientX, y: ev.clientY, moved: false};
+  }
+
+  function onPointerMove(ev: React.PointerEvent<HTMLCanvasElement>) {
+    if (!drag.current) return;
+    const dx = ev.clientX - drag.current.x;
+    const dy = ev.clientY - drag.current.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.current.moved = true;
+    if (!drag.current.moved) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = (dx / rect.width) * CANVAS_W;
+    const sy = (dy / rect.height) * CANVAS_H;
+    drag.current.x = ev.clientX;
+    drag.current.y = ev.clientY;
+    setView((v) => (v ? {...v, tx: v.tx + sx, ty: v.ty + sy} : v));
+  }
+
+  function onPointerUp(ev: React.PointerEvent<HTMLCanvasElement>) {
+    const wasDrag = drag.current?.moved;
+    drag.current = null;
+    if (wasDrag || !view) return;
+    // Clic (sans déplacement) : hit-test du nœud le plus proche.
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = ((ev.clientX - rect.left) / rect.width) * CANVAS_W;
+    const my = ((ev.clientY - rect.top) / rect.height) * CANVAS_H;
+    const wx = (mx - view.tx) / view.scale;
+    const wy = (my - view.ty) / view.scale;
+    let best: PositionedNode | null = null;
+    let bestD = Infinity;
+    for (const n of layout.nodes) {
+      if (!visibleNodeIds.has(n.id)) continue;
+      const d = Math.hypot(n.x - wx, n.y - wy);
+      const hit = Math.max(n.r + 2 / view.scale, 6 / view.scale);
+      if (d < hit && d < bestD) {
+        bestD = d;
+        best = n;
+      }
+    }
+    if (best) onSelect(best);
+  }
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="graph-canvas"
+      width={CANVAS_W}
+      height={CANVAS_H}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      role="img"
+      aria-label="Graphe complet — tous les sites et toutes les relations"
+    />
+  );
+}
+
 // ── Composant ──────────────────────────────────────────────────────────
 
 export default function GraphExplorer() {
@@ -228,6 +601,7 @@ export default function GraphExplorer() {
   const [siteId, setSiteId] = useState<string | null>(null);
   const [siteQuery, setSiteQuery] = useState('');
   const [depth, setDepth] = useState<number>(1);
+  const [mode, setMode] = useState<GraphMode>('all');
   const [showTypes, setShowTypes] = useState({
     Site: true,
     Phase: true,
@@ -238,7 +612,14 @@ export default function GraphExplorer() {
   const [subgraph, setSubgraph] = useState<Subgraph | null>(null);
   const [loading, setLoading] = useState(false);
   const [graphError, setGraphError] = useState<string | null>(null);
-  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
+  const [full, setFull] = useState<FullGraph | null>(null);
+  const [fullLoading, setFullLoading] = useState(false);
+  const [fullError, setFullError] = useState<string | null>(null);
+  const [selectedNode, setSelectedNode] = useState<{
+    id: string;
+    label: string;
+    props: Record<string, unknown>;
+  } | null>(null);
   const [detailSiteId, setDetailSiteId] = useState<string | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
@@ -290,6 +671,38 @@ export default function GraphExplorer() {
     };
   }, [health]);
 
+  // Graphe COMPLET (tous les sites + toutes les relations) en mode « Tous
+  // les sites ». Lecture seule ; dégradation propre si la requête échoue.
+  useEffect(() => {
+    if (mode !== 'all' || !health?.ok) return;
+    let cancelled = false;
+    setFullLoading(true);
+    setFullError(null);
+    setSelectedNode(null);
+    fetch('/api/graph/all')
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+        return d as FullGraph;
+      })
+      .then((d: FullGraph) => {
+        if (!cancelled) {
+          setFull(d);
+          setFullLoading(false);
+        }
+      })
+      .catch((e: Error) => {
+        if (!cancelled) {
+          setFullError(e.message);
+          setFull(null);
+          setFullLoading(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, health]);
+
   // Sous-graphe du site sélectionné (profondeur 1–2), en lecture seule.
   useEffect(() => {
     if (!siteId || !health?.ok) {
@@ -337,7 +750,7 @@ export default function GraphExplorer() {
     return s;
   }, [showTypes]);
 
-  // Nœuds / relations affichés après filtre par type.
+  // Nœuds / relations affichés après filtre par type (vue sous-graphe).
   const {visibleNodes, visibleEdges} = useMemo(() => {
     const nodes = (subgraph?.nodes ?? []).filter((n) => enabledLabels.has(n.label));
     const ids = new Set(nodes.map((n) => n.id));
@@ -358,6 +771,21 @@ export default function GraphExplorer() {
     return m;
   }, [layout]);
 
+  // Vue complète : layout en grappes + ids des nœuds visibles (filtre types).
+  const fullLayout = useMemo(
+    () => (full ? computeFullLayout(full.nodes, full.edges) : null),
+    [full]
+  );
+
+  const visibleFullNodeIds = useMemo(() => {
+    if (!fullLayout) return new Set<string>();
+    return new Set(
+      fullLayout.nodes
+        .filter((n) => enabledLabels.has(n.label))
+        .map((n) => n.id)
+    );
+  }, [fullLayout, enabledLabels]);
+
   const filteredSites = useMemo(() => {
     const q = siteQuery.trim().toLowerCase();
     if (!q) return sites;
@@ -367,12 +795,26 @@ export default function GraphExplorer() {
   }, [sites, siteQuery]);
 
   function handleNodeClick(node: GraphNode) {
-    setSelectedNode(node);
+    setSelectedNode({id: node.id, label: node.label, props: node.props});
     // Clic sur un nœud Site → ouvre la fiche du site (SiteDetailPanel réutilisé).
     if (node.label === 'Site') {
       const sid = (node.props.site_id as string) ?? node.id.replace(/^Site:/, '');
       setDetailSiteId(sid);
     }
+  }
+
+  function handleFullNodeClick(node: PositionedNode) {
+    setSelectedNode({id: node.id, label: node.label, props: node.props});
+    if (node.label === 'Site') {
+      const sid = (node.props.site_id as string) ?? node.id.replace(/^Site:/, '');
+      setDetailSiteId(sid);
+    }
+  }
+
+  function switchMode(next: GraphMode) {
+    if (next === mode) return;
+    setMode(next);
+    setSelectedNode(null);
   }
 
   const neoUp = health?.ok === true;
@@ -408,43 +850,66 @@ export default function GraphExplorer() {
 
       {neoUp && (
         <>
-          {/* Contrôles : site, profondeur, types de nœuds */}
+          {/* Contrôles : mode, site, profondeur, types de nœuds */}
           <div className="card graph-controls">
             <div className="graph-control-row">
-              <label className="graph-control">
-                <span>Site</span>
-                <input
-                  type="search"
-                  className="graph-search"
-                  placeholder="Rechercher un site…"
-                  value={siteQuery}
-                  onChange={(e) => setSiteQuery(e.target.value)}
-                />
-                <select
-                  className="graph-select"
-                  value={siteId ?? ''}
-                  onChange={(e) => setSiteId(e.target.value || null)}
+              <span className="graph-control-label">Vue</span>
+              <div className="graph-mode-toggle" role="group" aria-label="Mode d'affichage">
+                <button
+                  type="button"
+                  className={mode === 'all' ? 'graph-mode-btn active' : 'graph-mode-btn'}
+                  onClick={() => switchMode('all')}
                 >
-                  <option value="">— Choisir un site —</option>
-                  {filteredSites.map((s) => (
-                    <option key={s.site_id} value={s.site_id}>
-                      {s.nom_site} ({s.site_id})
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="graph-control">
-                <span>Profondeur</span>
-                <select
-                  className="graph-select"
-                  value={depth}
-                  onChange={(e) => setDepth(Number(e.target.value))}
+                  Tous les sites
+                </button>
+                <button
+                  type="button"
+                  className={
+                    mode === 'subgraph' ? 'graph-mode-btn active' : 'graph-mode-btn'
+                  }
+                  onClick={() => switchMode('subgraph')}
                 >
-                  <option value={1}>1 saut (voisins directs)</option>
-                  <option value={2}>2 sauts (+ vocabulaires)</option>
-                </select>
-              </label>
+                  Sous-graphe (1 site)
+                </button>
+              </div>
             </div>
+            {mode === 'subgraph' && (
+              <div className="graph-control-row">
+                <label className="graph-control">
+                  <span>Site</span>
+                  <input
+                    type="search"
+                    className="graph-search"
+                    placeholder="Rechercher un site…"
+                    value={siteQuery}
+                    onChange={(e) => setSiteQuery(e.target.value)}
+                  />
+                  <select
+                    className="graph-select"
+                    value={siteId ?? ''}
+                    onChange={(e) => setSiteId(e.target.value || null)}
+                  >
+                    <option value="">— Choisir un site —</option>
+                    {filteredSites.map((s) => (
+                      <option key={s.site_id} value={s.site_id}>
+                        {s.nom_site} ({s.site_id})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="graph-control">
+                  <span>Profondeur</span>
+                  <select
+                    className="graph-select"
+                    value={depth}
+                    onChange={(e) => setDepth(Number(e.target.value))}
+                  >
+                    <option value={1}>1 saut (voisins directs)</option>
+                    <option value={2}>2 sauts (+ vocabulaires)</option>
+                  </select>
+                </label>
+              </div>
+            )}
             <div className="graph-control-row">
               <span className="graph-control-label">Types de nœuds</span>
               {(
@@ -475,7 +940,7 @@ export default function GraphExplorer() {
                   {label}
                 </label>
               ))}
-              {subgraph?.truncated && (
+              {mode === 'subgraph' && subgraph?.truncated && (
                 <span className="graph-truncated">
                   sous-graphe tronqué (limite de densité)
                 </span>
@@ -483,84 +948,115 @@ export default function GraphExplorer() {
             </div>
           </div>
 
-          {/* Visualisation force-directed SVG */}
+          {/* Visualisation */}
           <div className="card graph-viz">
-            {!siteId && (
-              <p className="graph-hint">
-                Sélectionnez un site pour afficher son sous-graphe (sites ↔
-                phases ↔ sources ↔ références).
-              </p>
-            )}
-            {siteId && loading && <p className="graph-hint">Chargement…</p>}
-            {siteId && graphError && (
-              <p className="graph-error">Erreur : {graphError}</p>
-            )}
-            {siteId && !loading && !graphError && subgraph && (
+            {mode === 'all' && (
               <>
-                <svg
-                  ref={svgRef}
-                  className="graph-svg"
-                  viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-                  role="img"
-                  aria-label="Sous-graphe Neo4j d'un site"
-                >
-                  {/* Relations */}
-                  {visibleEdges.map((e, i) => {
-                    const a = positions.get(e.source);
-                    const b = positions.get(e.target);
-                    if (!a || !b) return null;
-                    return (
-                      <line
-                        key={`${e.source}-${e.target}-${i}`}
-                        className="graph-edge"
-                        x1={a.x}
-                        y1={a.y}
-                        x2={b.x}
-                        y2={b.y}
-                      />
-                    );
-                  })}
-                  {/* Nœuds */}
-                  {visibleNodes.map((n) => {
-                    const p = positions.get(n.id);
-                    if (!p) return null;
-                    const r = radiusFor(n.label);
-                    const isSite = n.label === 'Site';
-                    return (
-                      <g
-                        key={n.id}
-                        className="graph-node-group"
-                        onClick={() => handleNodeClick(n)}
-                      >
-                        <circle
-                          className="graph-node"
-                          cx={p.x}
-                          cy={p.y}
-                          r={r}
-                          fill={NODE_COLORS[n.label] ?? '#888888'}
-                          stroke={isSite ? '#e8e8f0' : 'none'}
-                          strokeWidth={isSite ? 1.5 : 0}
-                        />
-                        <text
-                          className="graph-node-label"
-                          x={p.x}
-                          y={p.y - r - 4}
-                          textAnchor="middle"
-                        >
-                          {labelFor(n)}
-                        </text>
-                        <title>
-                          {`${n.label} — ${labelFor(n)}`}
-                          {isSite ? ' (clic : ouvrir la fiche)' : ''}
-                        </title>
-                      </g>
-                    );
-                  })}
-                </svg>
-                <p className="graph-legend-note">
-                  {visibleNodes.length} nœuds · {visibleEdges.length} relations
-                  {subgraph.site ? ` — ${subgraph.site.nom_site}` : ''}
-                </p>
+                {fullLoading && (
+                  <p className="graph-hint">
+                    Chargement du graphe complet (tous les sites)…
+                  </p>
+                )}
+                {fullError && (
+                  <p className="graph-error">Erreur : {fullError}</p>
+                )}
+                {!fullLoading && !fullError && fullLayout && (
+                  <>
+                    <FullGraphCanvas
+                      layout={fullLayout}
+                      visibleNodeIds={visibleFullNodeIds}
+                      selectedId={selectedNode?.id ?? null}
+                      onSelect={handleFullNodeClick}
+                    />
+                    <p className="graph-legend-note">
+                      {visibleFullNodeIds.size} nœuds · {fullLayout.edges.length}{' '}
+                      relations — tous les sites (graphe figé). Molette : zoom ·
+                      glisser : déplacer · clic sur un Site : ouvrir la fiche.
+                    </p>
+                  </>
+                )}
+              </>
+            )}
+            {mode === 'subgraph' && (
+              <>
+                {!siteId && (
+                  <p className="graph-hint">
+                    Sélectionnez un site pour afficher son sous-graphe (sites ↔
+                    phases ↔ sources ↔ références).
+                  </p>
+                )}
+                {siteId && loading && <p className="graph-hint">Chargement…</p>}
+                {siteId && graphError && (
+                  <p className="graph-error">Erreur : {graphError}</p>
+                )}
+                {siteId && !loading && !graphError && subgraph && (
+                  <>
+                    <svg
+                      ref={svgRef}
+                      className="graph-svg"
+                      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+                      role="img"
+                      aria-label="Sous-graphe Neo4j d'un site"
+                    >
+                      {/* Relations */}
+                      {visibleEdges.map((e, i) => {
+                        const a = positions.get(e.source);
+                        const b = positions.get(e.target);
+                        if (!a || !b) return null;
+                        return (
+                          <line
+                            key={`${e.source}-${e.target}-${i}`}
+                            className="graph-edge"
+                            x1={a.x}
+                            y1={a.y}
+                            x2={b.x}
+                            y2={b.y}
+                          />
+                        );
+                      })}
+                      {/* Nœuds */}
+                      {visibleNodes.map((n) => {
+                        const p = positions.get(n.id);
+                        if (!p) return null;
+                        const r = radiusFor(n.label);
+                        const isSite = n.label === 'Site';
+                        return (
+                          <g
+                            key={n.id}
+                            className="graph-node-group"
+                            onClick={() => handleNodeClick(n)}
+                          >
+                            <circle
+                              className="graph-node"
+                              cx={p.x}
+                              cy={p.y}
+                              r={r}
+                              fill={NODE_COLORS[n.label] ?? '#888888'}
+                              stroke={isSite ? '#e8e8f0' : 'none'}
+                              strokeWidth={isSite ? 1.5 : 0}
+                            />
+                            <text
+                              className="graph-node-label"
+                              x={p.x}
+                              y={p.y - r - 4}
+                              textAnchor="middle"
+                            >
+                              {labelFor(n)}
+                            </text>
+                            <title>
+                              {`${n.label} — ${labelFor(n)}`}
+                              {isSite ? ' (clic : ouvrir la fiche)' : ''}
+                            </title>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                    <p className="graph-legend-note">
+                      {visibleNodes.length} nœuds · {visibleEdges.length} relations
+                      {subgraph.site ? ` — ${subgraph.site.nom_site}` : ''}
+                    </p>
+                  </>
+                )}
               </>
             )}
           </div>

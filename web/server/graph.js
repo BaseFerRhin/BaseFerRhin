@@ -196,6 +196,44 @@ export async function graphSubgraph(siteId, depth) {
   };
 }
 
+// ── Graphe complet (tous les sites + toutes les relations) ─────────────
+// Renvoie l'intégralité des nœuds et relations du graphe dédié, pour la vue
+// « Tous les sites ». LECTURE SEULE (MATCH/RETURN). Le graphe étant un artefact
+// figé reconstruit par « python -m src.graph » (~5 004 nœuds / 14 212
+// relations), aucune troncature n'est nécessaire ici : la vue canvas du front
+// encaisse la densité (layout en grappes déterministe, pan/zoom).
+export async function graphAll() {
+  const nodes = await readCypher(
+    `MATCH (n)
+     RETURN ${nodeIdExpr('n')} AS id, labels(n)[0] AS label,
+            {${NODE_PROPS}} AS props
+     ORDER BY label, id`
+  );
+  const edges = await readCypher(
+    `MATCH (a)-[r]->(b)
+     RETURN ${nodeIdExpr('startNode(r)')} AS source,
+            ${nodeIdExpr('endNode(r)')} AS target, type(r) AS type
+     ORDER BY source, target, type`
+  );
+  const byLabel = {};
+  const byType = {};
+  for (const n of nodes) byLabel[n.label] = (byLabel[n.label] ?? 0) + 1;
+  for (const e of edges) byType[e.type] = (byType[e.type] ?? 0) + 1;
+  return {
+    nodes,
+    edges,
+    counts: {
+      nodes: byLabel,
+      relations: byType,
+      total_nodes: nodes.length,
+      total_relations: edges.length,
+    },
+    note:
+      'Graphe complet en lecture seule — le graphe reflète l’état figé ' +
+      'reconstruit (corrections non appliquées exclues).',
+  };
+}
+
 // ── Voisins d'un site ──────────────────────────────────────────────────
 // N nœuds voisins directs d'un site (phases, sources, références), en lecture
 // seule. Renvoie {found:false} si le site est inconnu.

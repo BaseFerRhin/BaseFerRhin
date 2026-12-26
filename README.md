@@ -10,8 +10,9 @@ Six onglets : **Explorateur**, **Qualité & vérification**, **Saisie** (proposi
 nouvelles données ou corrections, import/export — voir ci-dessous), **Analyse spatiale**
 (heatmap/densité, altitude, proxy hydrologique, voisinage — voir ci-dessous),
 **Statistiques** (répartitions, frise d'occupation, richesse en sources, indicateurs de
-qualité — voir ci-dessous), **Graphe** (sous-graphe Neo4j force-directed, navigation du
-voisinage — voir ci-dessous), plus un panneau **Assistant** (Ollama + Neo4j). Thème sombre
+qualité — voir ci-dessous), **Graphe** (graphe Neo4j complet « Tous les sites » sur
+canvas + sous-graphe force-directed, navigation du voisinage — voir ci-dessous), plus
+un panneau **Assistant** (Ollama + Neo4j). Thème sombre
 archéologique. Documentation complète : [docs/UI.md](docs/UI.md).
 
 ```bash
@@ -89,13 +90,18 @@ Explorer les relations du **graphe Neo4j dédié** (`data/neo4j`, ports 7476/768
 jamais l'instance Homebrew ni celle de UniversalCdisc) — **LECTURE SEULE**, aucune
 écriture, aucune donnée inventée :
 
-- **Sous-graphe force-directed en SVG maison** (répulsion + ressorts, aucune
-  dépendance lourde) — on n'affiche **jamais** les 5 004 nœuds d'un coup, seulement
-  le sous-graphe d'un site + ses voisins ; nœuds colorés par type
-  (Site / Phase / Source / Ref / vocabulaires), relations tracées ;
+- **Deux vues** — « **Tous les sites** » (défaut) : le graphe **complet**
+  (tous les nœuds + toutes les relations, ~5 004 / ~14 212) sur **canvas** avec
+  un layout en grappes déterministe (sites en grille, voisins en spirale autour
+  de chaque site), pan/zoom à la molette — là où un SVG force-directed O(n²)
+  fige l'interface ; « **Sous-graphe (1 site)** » : layout de forces simple
+  maison (répulsion + ressorts, aucune dépendance lourde) pour un site + ses
+  voisins ; nœuds colorés par type (Site / Phase / Source / Ref / vocabulaires),
+  relations tracées ;
 - **Navigation du voisinage** — `GET /api/graph/subgraph?site_id=&depth=1|2`
-  (phases, sources, références, vocabulaires) et `GET
-  /api/graph/neighbors?site_id=&n=` (voisins directs) ;
+  (phases, sources, références, vocabulaires), `GET
+  /api/graph/neighbors?site_id=&n=` (voisins directs) et `GET /api/graph/all`
+  (graphe complet — vue « Tous les sites ») ;
 - **Clic sur un nœud Site** → ouvre la fiche du site (`SiteDetailPanel` réutilisé) ;
 - **Filtres** — type de nœud, site, profondeur (1–2) ;
 - **Dégradation propre** — `GET /api/graph/health` ; si Neo4j est arrêté, message
@@ -349,7 +355,8 @@ même instance isolée et revérifient l'invariant « DuckDB inchangé (503 site
 tableau de bord statistique (`web/tests/dashboard.test.js`, port 3097) valide les routes
 d'agrégation (`/api/stats` + `by_region`, `/api/stats/sources`, `/api/stats/quality`)
 avec le même invariant. L'explorateur de graphe (`web/tests/graph.test.js`, port 3096)
-valide les routes `/api/graph/*` + la garde lecture seule ; **conditionnel** : il saute
+valide les routes `/api/graph/*` (dont le graphe complet `/api/graph/all`) + la garde
+lecture seule ; **conditionnel** : il saute
 proprement si Neo4j est arrêté et revérifie l'invariant « graphe inchangé (comptages
 identiques) ».
 

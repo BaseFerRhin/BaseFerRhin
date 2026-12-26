@@ -41,6 +41,20 @@ Le système SHALL permettre de filtrer le graphe par type de nœud, par site et 
 - **WHEN** l'utilisateur filtre par type de nœud (ex. Source uniquement)
 - **THEN** le système n'affiche que les nœuds et relations correspondants
 
+### Requirement: Afficher tous les sites et toutes les relations
+
+Le système SHALL afficher la vue complète du graphe — tous les sites et toutes leurs relations — en lecture seule, sans troncature des nœuds ni des relations.
+
+#### Scenario: vue complète
+
+- **WHEN** l'utilisateur choisit « Tous les sites » dans l'onglet « Graphe »
+- **THEN** le système affiche tous les nœuds et toutes les relations du graphe, sans écrire dans le graphe
+
+#### Scenario: navigation en vue complète
+
+- **WHEN** l'utilisateur zoome, se déplace ou clique sur un nœud Site en vue complète
+- **THEN** le système permet le pan/zoom et ouvre la fiche du site, les filtres par type de nœud s'appliquant aux deux vues
+
 ### Requirement: Aucune écriture dans le graphe
 
 Le système MUST NOT écrire ni modifier le graphe Neo4j depuis l'interface ; seules des requêtes de lecture sont effectuées.

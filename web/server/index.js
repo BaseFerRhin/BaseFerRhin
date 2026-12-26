@@ -5,7 +5,7 @@ import path from 'path';
 import {fileURLToPath} from 'url';
 import {DuckDBInstance} from '@duckdb/node-api';
 import {chat as assistantChat, health as assistantHealth} from './assistant.js';
-import {graphHealth, graphSubgraph, graphNeighbors} from './graph.js';
+import {graphHealth, graphSubgraph, graphNeighbors, graphAll} from './graph.js';
 import {
   submitSaisie,
   runImport,
@@ -896,6 +896,17 @@ app.get('/api/graph/neighbors', async (req, res) => {
       return res.status(404).json({error: 'Site non trouvé dans le graphe'});
     }
     res.json(result);
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// GET /api/graph/all — graphe COMPLET (tous les sites + toutes les relations),
+// en lecture seule. La vue « Tous les sites » du front encaisse la densité
+// (~5 004 nœuds / 14 212 relations) via un layout en grappes sur canvas.
+app.get('/api/graph/all', async (_req, res) => {
+  try {
+    res.json(await graphAll());
   } catch (err) {
     res.status(500).json({error: err.message});
   }

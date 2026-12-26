@@ -13,11 +13,12 @@ import SiteDetailPanel from './SiteDetailPanel';
  *    les corrections proposées mais non appliquées n'y sont pas reflétées.
  *
  * Deux vues :
- *  - « Tous les sites » (défaut) : le graphe COMPLET (tous les nœuds + toutes
- *    les relations) rendu sur CANVAS avec un layout en grappes déterministe
- *    (sites en grille, voisins de chaque site en spirale autour) — ~5 004
- *    nœuds et ~14 212 relations sont trop lourds pour un SVG force-directed ;
- *    pan/zoom à la molette, clic sur un Site → fiche.
+ *  - « Carte graphe » (défaut) : le graphe COMPLET rendu sur CANVAS — les sites
+ *    à leur position GÉOGRAPHIQUE réelle (le corridor du Rhin émerge), taille
+ *    du point ∝ nombre de relations ; vue d'ensemble propre (seuls les sites),
+ *    clic sur un Site → sa « fleur » (voisins) s'ouvre + zoom dessus + fiche ;
+ *    fondu « Toutes les relations » pour tout tracer ; pan/zoom à la molette.
+ *    Un SVG force-directed O(n²) fige l'interface à cette densité.
  *  - « Sous-graphe » : layout de forces simple maison (répulsion + ressorts +
  *    gravité) en SVG pour un site + ses voisins (profondeur 1–2) — aucune
  *    dépendance lourde (pas vis.js / cytoscape).
@@ -68,6 +69,8 @@ interface Subgraph {
 interface SiteOption {
   site_id: string;
   nom_site: string;
+  lat: number | null;
+  lon: number | null;
 }
 
 // Nœud du graphe complet (pas de profondeur : tout le graphe est renvoyé).
@@ -114,6 +117,7 @@ interface FullLayout {
   edges: LayoutEdge[];
   worldW: number;
   worldH: number;
+  noGeo: number;
 }
 
 // Couleur par type de nœud (thème sombre existant ; vocabulaires en gris discret).
@@ -272,13 +276,18 @@ function computeLayout(
   });
 }
 
-// ── Layout en grappes (déterministe) — vue « Tous les sites » ──────────
+// ── Layout en grappes (déterministe) — vue « Carte graphe » ─────────────
 // Le graphe est une étoile par site (Site → phases/sources/références →
 // vocabulaires) : on regroupe les voisins de chaque site autour de lui (BFS
-// dans un ordre déterministe ; un nœud partagé va au premier site qui l'atteint),
-// puis les sites eux-mêmes en grille. Aucune simulation : positions stables
-// et reproductibles — le canvas encaisse ~5 004 nœuds / ~14 212 relations.
-function computeFullLayout(nodes: FullNode[], edges: GraphEdge[]): FullLayout {
+// dans un ordre déterministe ; un nœud partagé va au premier site qui l'atteint).
+// Les SITES sont placés à leur position géographique réelle (lon/lat projetées,
+// le corridor du Rhin émerge) ; sans coordonnées (ou si le GeoJSON échoue),
+// repli en grille — rien n'est inventé, les absents sont signalés (noGeo).
+function computeFullLayout(
+  nodes: FullNode[],
+  edges: GraphEdge[],
+  geo: Map<string, {lat: number; lon: number}>
+): FullLayout {
   // Dédoublonnage défensif par id (le graphe figé ne devrait pas en contenir).
   const uniq: FullNode[] = [];
   const seenIds = new Set<string>();
@@ -351,35 +360,80 @@ function computeFullLayout(nodes: FullNode[], edges: GraphEdge[]): FullLayout {
   for (const list of clusters.values()) {
     maxCluster = Math.max(maxCluster, list.length);
   }
-  const spiralRadius = (i: number) => 16 + 9.5 * Math.sqrt(i);
-  const cell = 2 * spiralRadius(maxCluster) + 44;
-
-  // Grille de sites : cols ≈ sqrt(nb sites), lignes adaptées.
-  const cols = Math.max(1, Math.ceil(Math.sqrt(siteIds.length)));
-  const rows = Math.max(1, Math.ceil(siteIds.length / cols));
-  const worldW = cols * cell;
-  const worldH = rows * cell + (orphans.length > 0 ? cell * 0.9 : 0);
+  const spiralRadius = (i: number) => 14 + 7 * Math.sqrt(i);
 
   const pos = new Map<string, {x: number; y: number}>();
-  siteIds.forEach((sid, idx) => {
-    const col = idx % cols;
-    const row = Math.floor(idx / cols);
-    const cx = col * cell + cell / 2;
-    const cy = row * cell + cell / 2;
-    pos.set(sid, {x: cx, y: cy});
+
+  // Positions des sites : projection géographique (lon/lat → monde), ou repli
+  // en grille si aucune coordonnée n'est disponible. Les ids de nœuds sont
+  // « Site:<site_id> » — on strip le préfixe pour croiser avec le GeoJSON.
+  const geoKey = (id: string) => (id.startsWith('Site:') ? id.slice(5) : id);
+  const geoSites = siteIds.filter((sid) => geo.has(geoKey(sid)));
+  const noGeoSites = siteIds.filter((sid) => !geo.has(geoKey(sid)));
+  let worldW: number;
+  let worldH: number;
+  if (geoSites.length > 0) {
+    const WORLD_W = 4600;
+    const WORLD_H = 1500;
+    let minLon = Infinity;
+    let maxLon = -Infinity;
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    for (const sid of geoSites) {
+      const g = geo.get(geoKey(sid))!;
+      minLon = Math.min(minLon, g.lon);
+      maxLon = Math.max(maxLon, g.lon);
+      minLat = Math.min(minLat, g.lat);
+      maxLat = Math.max(maxLat, g.lat);
+    }
+    const sx = WORLD_W / Math.max(maxLon - minLon, 1e-6);
+    const sy = WORLD_H / Math.max(maxLat - minLat, 1e-6);
+    for (const sid of geoSites) {
+      const g = geo.get(geoKey(sid))!;
+      pos.set(sid, {x: (g.lon - minLon) * sx, y: (maxLat - g.lat) * sy});
+    }
+    worldW = WORLD_W + 80;
+    worldH = WORLD_H + 120;
+  } else {
+    // Repli déterministe : grille.
+    const cols = Math.max(1, Math.ceil(Math.sqrt(siteIds.length)));
+    const rows = Math.max(1, Math.ceil(siteIds.length / cols));
+    const cell = 2 * spiralRadius(maxCluster) + 44;
+    worldW = cols * cell;
+    worldH = rows * cell + 120;
+    siteIds.forEach((sid, idx) => {
+      pos.set(sid, {
+        x: (idx % cols) * cell + cell / 2,
+        y: Math.floor(idx / cols) * cell + cell / 2,
+      });
+    });
+  }
+
+  // Sites sans coordonnées : bande sous la carte (signalés, jamais inventés —
+  // leurs coordonnées sont absentes des données). PLACÉS AVANT les voisins,
+  // sinon les membres de ces grappes resteraient sans position.
+  const bandY = worldH - 70;
+  noGeoSites.forEach((sid, i) => {
+    pos.set(sid, {x: 40 + (i % 60) * 40, y: bandY + Math.floor(i / 60) * 26});
+  });
+
+  // Voisins de chaque site : spirale autour de sa position.
+  for (const sid of siteIds) {
+    const c = pos.get(sid);
+    if (!c) continue;
     const members = clusters.get(sid);
-    if (!members) return;
+    if (!members) continue;
     memberSort(members).forEach((mid, i) => {
       const angle = i * 2.399963; // angle d'or — répartition régulière
       const r = spiralRadius(i);
-      pos.set(mid, {x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle)});
+      pos.set(mid, {x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle)});
     });
-  });
-  // Orphelins : bande sous la grille (cas dégénéré, normalement vide).
+  }
+  // Orphelins : bande sous la carte (cas dégénéré, normalement vide).
   orphans.sort((a, b) => a.localeCompare(b)).forEach((oid, i) => {
     pos.set(oid, {
-      x: (i % 40) * (cell * 0.35) + cell * 0.2,
-      y: rows * cell + cell * 0.45 + Math.floor(i / 40) * 26,
+      x: 40 + (i % 60) * 40,
+      y: bandY + 30 + Math.floor(i / 60) * 26,
     });
   });
 
@@ -407,7 +461,7 @@ function computeFullLayout(nodes: FullNode[], edges: GraphEdge[]): FullLayout {
       y2: pos.get(e.target)!.y,
     }));
 
-  return {nodes: outNodes, edges: outEdges, worldW, worldH};
+  return {nodes: outNodes, edges: outEdges, worldW, worldH, noGeo: noGeoSites.length};
 }
 
 // ── Canvas de la vue complète (pan / zoom / clic) ──────────────────────
@@ -428,16 +482,26 @@ function FullGraphCanvas({
   layout,
   visibleNodeIds,
   selectedId,
+  flowerIds,
+  showAllRelations,
   onSelect,
 }: {
   layout: FullLayout;
   visibleNodeIds: Set<string>;
   selectedId: string | null;
+  flowerIds: Set<string>;
+  showAllRelations: boolean;
   onSelect: (node: PositionedNode) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [view, setView] = useState<CanvasView | null>(null);
   const drag = useRef<{x: number; y: number; moved: boolean} | null>(null);
+  const focusedFor = useRef<string | null>(null);
+
+  const nodeById = useMemo(
+    () => new Map(layout.nodes.map((n) => [n.id, n])),
+    [layout]
+  );
 
   // Ajuste le monde entier au cadre au premier rendu (déterministe).
   useEffect(() => {
@@ -450,8 +514,24 @@ function FullGraphCanvas({
     });
   }, [layout]);
 
-  // Redessin : relations en chemin groupé, puis nœuds, puis étiquettes
-  // (uniquement quand le zoom est suffisant — sinon illisible).
+  // Sélection d'un site → zoome sur sa grappe (la « fleur » devient lisible).
+  useEffect(() => {
+    if (!selectedId) {
+      focusedFor.current = null;
+      return;
+    }
+    if (focusedFor.current === selectedId) return;
+    const n = layout.nodes.find((x) => x.id === selectedId);
+    if (!n || n.label !== 'Site') return;
+    focusedFor.current = selectedId;
+    const scale = 2.4;
+    setView({scale, tx: CANVAS_W / 2 - n.x * scale, ty: CANVAS_H / 2 - n.y * scale});
+  }, [selectedId, layout]);
+
+  // Redessin avec niveaux de détail : au zoom bas, seuls les SITES (vue
+  // d'ensemble propre — le corridor du Rhin) ; au zoom élevé ou avec le fondu
+  // « Toutes les relations », tous les nœuds + relations ; la « fleur » de la
+  // sélection (voisins du site) est toujours dessinée avec ses étiquettes.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !view) return;
@@ -462,14 +542,31 @@ function FullGraphCanvas({
     ctx.translate(view.tx, view.ty);
     ctx.scale(view.scale, view.scale);
 
+    const detail = showAllRelations || view.scale > 0.55;
+    const isDrawn = (id: string) => {
+      if (!visibleNodeIds.has(id)) return false;
+      const n = nodeById.get(id);
+      return n?.label === 'Site' || detail || flowerIds.has(id);
+    };
+
     // Relations : un seul path groupé (performance — ~14 212 segments).
-    ctx.strokeStyle = 'rgba(138, 143, 168, 0.30)';
+    ctx.strokeStyle = 'rgba(138, 143, 168, 0.25)';
     ctx.lineWidth = Math.max(0.5 / view.scale, 0.35);
     ctx.beginPath();
     for (const e of layout.edges) {
-      if (!visibleNodeIds.has(e.source) || !visibleNodeIds.has(e.target)) {
-        continue;
-      }
+      if (!detail) continue;
+      if (!isDrawn(e.source) || !isDrawn(e.target)) continue;
+      ctx.moveTo(e.x1, e.y1);
+      ctx.lineTo(e.x2, e.y2);
+    }
+    ctx.stroke();
+    // « Fleur » de la sélection : traits renforcés.
+    ctx.strokeStyle = 'rgba(240, 192, 96, 0.55)';
+    ctx.lineWidth = Math.max(1 / view.scale, 0.6);
+    ctx.beginPath();
+    for (const e of layout.edges) {
+      if (e.source !== selectedId && e.target !== selectedId) continue;
+      if (!isDrawn(e.source) || !isDrawn(e.target)) continue;
       ctx.moveTo(e.x1, e.y1);
       ctx.lineTo(e.x2, e.y2);
     }
@@ -477,7 +574,7 @@ function FullGraphCanvas({
 
     // Nœuds.
     for (const n of layout.nodes) {
-      if (!visibleNodeIds.has(n.id)) continue;
+      if (!isDrawn(n.id)) continue;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
       ctx.fillStyle = NODE_COLORS[n.label] ?? '#888888';
@@ -494,19 +591,19 @@ function FullGraphCanvas({
       }
     }
 
-    // Étiquettes : Sites (+ nœud sélectionné) seulement quand zoomé.
-    if (view.scale > 0.45) {
-      ctx.font = `${11 / view.scale}px system-ui, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#cdd3e0';
-      for (const n of layout.nodes) {
-        if (!visibleNodeIds.has(n.id)) continue;
-        if (n.label !== 'Site' && n.id !== selectedId) continue;
-        ctx.fillText(labelFor(n), n.x, n.y - n.r - 4 / view.scale);
-      }
+    // Étiquettes : sites au zoom suffisant ; fleur de la sélection toujours.
+    const showSiteLabels = view.scale > 0.9;
+    ctx.font = `${11 / view.scale}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#cdd3e0';
+    for (const n of layout.nodes) {
+      if (!isDrawn(n.id)) continue;
+      const inFlower = flowerIds.has(n.id) || n.id === selectedId;
+      if (!inFlower && !(n.label === 'Site' && showSiteLabels)) continue;
+      ctx.fillText(labelFor(n), n.x, n.y - n.r - 4 / view.scale);
     }
     ctx.restore();
-  }, [layout, view, visibleNodeIds, selectedId]);
+  }, [layout, view, visibleNodeIds, selectedId, flowerIds, showAllRelations, nodeById]);
 
   // Zoom molette centré sur le curseur (listener natif : passive=false).
   useEffect(() => {
@@ -615,6 +712,8 @@ export default function GraphExplorer() {
   const [full, setFull] = useState<FullGraph | null>(null);
   const [fullLoading, setFullLoading] = useState(false);
   const [fullError, setFullError] = useState<string | null>(null);
+  const [geoLoaded, setGeoLoaded] = useState(false);
+  const [showAllRelations, setShowAllRelations] = useState(false);
   const [selectedNode, setSelectedNode] = useState<{
     id: string;
     label: string;
@@ -642,37 +741,55 @@ export default function GraphExplorer() {
     };
   }, []);
 
-  // Liste des sites pour le sélecteur (GeoJSON DuckDB existant, dédupliqué).
+  // Liste des sites pour le sélecteur + coordonnées géographiques (GeoJSON
+  // DuckDB existant, dédupliqué) — la vue « Carte graphe » les projette.
   // Uniquement quand le graphe est disponible (sinon la vue dégrade proprement).
   useEffect(() => {
     if (!health || !health.ok) return;
     let cancelled = false;
     fetch('/api/sites/geojson')
       .then((r) => r.json())
-      .then((d: {features: {properties: Record<string, unknown>}[]}) => {
-        if (cancelled) return;
-        const seen = new Map<string, SiteOption>();
-        for (const f of d.features ?? []) {
-          const id = f.properties.site_id as string;
-          if (id && !seen.has(id)) {
-            seen.set(id, {site_id: id, nom_site: (f.properties.nom_site as string) ?? id});
+      .then(
+        (d: {
+          features: {
+            properties: Record<string, unknown>;
+            geometry?: {type?: string; coordinates?: number[]};
+          }[];
+        }) => {
+          if (cancelled) return;
+          const seen = new Map<string, SiteOption>();
+          for (const f of d.features ?? []) {
+            const id = f.properties.site_id as string;
+            if (id && !seen.has(id)) {
+              const g = f.geometry;
+              const lon = g?.type === 'Point' ? g.coordinates?.[0] : undefined;
+              const lat = g?.type === 'Point' ? g.coordinates?.[1] : undefined;
+              seen.set(id, {
+                site_id: id,
+                nom_site: (f.properties.nom_site as string) ?? id,
+                lat: typeof lat === 'number' ? lat : null,
+                lon: typeof lon === 'number' ? lon : null,
+              });
+            }
           }
+          const list = [...seen.values()].sort((a, b) =>
+            a.nom_site.localeCompare(b.nom_site, 'fr')
+          );
+          setSites(list);
+          setGeoLoaded(true);
         }
-        const list = [...seen.values()].sort((a, b) =>
-          a.nom_site.localeCompare(b.nom_site, 'fr')
-        );
-        setSites(list);
-      })
+      )
       .catch(() => {
         /* le sélecteur reste vide — dégradation silencieuse */
+        if (!cancelled) setGeoLoaded(true);
       });
     return () => {
       cancelled = true;
     };
   }, [health]);
 
-  // Graphe COMPLET (tous les sites + toutes les relations) en mode « Tous
-  // les sites ». Lecture seule ; dégradation propre si la requête échoue.
+  // Graphe COMPLET (tous les sites + toutes les relations) en mode « Carte
+  // graphe ». Lecture seule ; dégradation propre si la requête échoue.
   useEffect(() => {
     if (mode !== 'all' || !health?.ok) return;
     let cancelled = false;
@@ -771,11 +888,34 @@ export default function GraphExplorer() {
     return m;
   }, [layout]);
 
-  // Vue complète : layout en grappes + ids des nœuds visibles (filtre types).
+  // Carte graphe : projection géographique des sites + layout en grappes +
+  // ids des nœuds visibles (filtre types) + « fleur » de la sélection.
+  const geoMap = useMemo(() => {
+    const m = new Map<string, {lat: number; lon: number}>();
+    for (const s of sites) {
+      if (s.lat != null && s.lon != null) {
+        m.set(s.site_id, {lat: s.lat, lon: s.lon});
+      }
+    }
+    return m;
+  }, [sites]);
+
   const fullLayout = useMemo(
-    () => (full ? computeFullLayout(full.nodes, full.edges) : null),
-    [full]
+    () =>
+      full && geoLoaded ? computeFullLayout(full.nodes, full.edges, geoMap) : null,
+    [full, geoLoaded, geoMap]
   );
+
+  const flowerIds = useMemo(() => {
+    const s = new Set<string>();
+    if (!selectedNode || selectedNode.label !== 'Site' || !full) return s;
+    const sid = selectedNode.id;
+    for (const e of full.edges) {
+      if (e.source === sid) s.add(e.target);
+      if (e.target === sid) s.add(e.source);
+    }
+    return s;
+  }, [selectedNode, full]);
 
   const visibleFullNodeIds = useMemo(() => {
     if (!fullLayout) return new Set<string>();
@@ -860,7 +1000,7 @@ export default function GraphExplorer() {
                   className={mode === 'all' ? 'graph-mode-btn active' : 'graph-mode-btn'}
                   onClick={() => switchMode('all')}
                 >
-                  Tous les sites
+                  Carte graphe
                 </button>
                 <button
                   type="button"
@@ -873,6 +1013,21 @@ export default function GraphExplorer() {
                 </button>
               </div>
             </div>
+            {mode === 'all' && (
+              <div className="graph-control-row">
+                <label className="graph-check">
+                  <input
+                    type="checkbox"
+                    checked={showAllRelations}
+                    onChange={(e) => setShowAllRelations(e.target.checked)}
+                  />
+                  Toutes les relations
+                </label>
+                <span className="graph-truncated">
+                  zoom bas : seuls les sites · clic : la « fleur » du site
+                </span>
+              </div>
+            )}
             {mode === 'subgraph' && (
               <div className="graph-control-row">
                 <label className="graph-control">
@@ -966,12 +1121,17 @@ export default function GraphExplorer() {
                       layout={fullLayout}
                       visibleNodeIds={visibleFullNodeIds}
                       selectedId={selectedNode?.id ?? null}
+                      flowerIds={flowerIds}
+                      showAllRelations={showAllRelations}
                       onSelect={handleFullNodeClick}
                     />
                     <p className="graph-legend-note">
                       {visibleFullNodeIds.size} nœuds · {fullLayout.edges.length}{' '}
-                      relations — tous les sites (graphe figé). Molette : zoom ·
-                      glisser : déplacer · clic sur un Site : ouvrir la fiche.
+                      relations — tous les sites à leur position géographique
+                      (graphe figé). Molette : zoom · glisser : déplacer · clic
+                      sur un Site : fleur + fiche.
+                      {fullLayout.noGeo > 0 &&
+                        ` · ${fullLayout.noGeo} sites sans coordonnées : placés sous la carte.`}
                     </p>
                   </>
                 )}

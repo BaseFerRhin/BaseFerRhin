@@ -90,18 +90,20 @@ Explorer les relations du **graphe Neo4j dédié** (`data/neo4j`, ports 7476/768
 jamais l'instance Homebrew ni celle de UniversalCdisc) — **LECTURE SEULE**, aucune
 écriture, aucune donnée inventée :
 
-- **Deux vues** — « **Tous les sites** » (défaut) : le graphe **complet**
-  (tous les nœuds + toutes les relations, ~5 004 / ~14 212) sur **canvas** avec
-  un layout en grappes déterministe (sites en grille, voisins en spirale autour
-  de chaque site), pan/zoom à la molette — là où un SVG force-directed O(n²)
-  fige l'interface ; « **Sous-graphe (1 site)** » : layout de forces simple
-  maison (répulsion + ressorts, aucune dépendance lourde) pour un site + ses
-  voisins ; nœuds colorés par type (Site / Phase / Source / Ref / vocabulaires),
-  relations tracées ;
+- **Deux vues** — « **Carte graphe** » (défaut) : le graphe **complet**
+  (~5 004 nœuds / ~14 212 relations) sur **canvas** — les sites à leur
+  **position géographique réelle** (le corridor du Rhin émerge), taille du
+  point ∝ nombre de relations ; vue d'ensemble propre, clic sur un Site → sa
+  « fleur » (voisins) s'ouvre + zoom + fiche ; fondu « Toutes les relations » ;
+  pan/zoom à la molette — là où un SVG force-directed O(n²) fige l'interface ;
+  les sites sans coordonnées sont signalés, jamais inventés. « **Sous-graphe
+  (1 site)** » : layout de forces simple maison (répulsion + ressorts, aucune
+  dépendance lourde) pour un site + ses voisins ; nœuds colorés par type
+  (Site / Phase / Source / Ref / vocabulaires), relations tracées ;
 - **Navigation du voisinage** — `GET /api/graph/subgraph?site_id=&depth=1|2`
   (phases, sources, références, vocabulaires), `GET
   /api/graph/neighbors?site_id=&n=` (voisins directs) et `GET /api/graph/all`
-  (graphe complet — vue « Tous les sites ») ;
+  (graphe complet — vue « Carte graphe ») ;
 - **Clic sur un nœud Site** → ouvre la fiche du site (`SiteDetailPanel` réutilisé) ;
 - **Filtres** — type de nœud, site, profondeur (1–2) ;
 - **Dégradation propre** — `GET /api/graph/health` ; si Neo4j est arrêté, message

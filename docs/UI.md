@@ -264,11 +264,15 @@ Analyse spatiale / Statistiques / **Graphe**). Exploration interactive du
 Homebrew ni celle de UniversalCdisc) — **LECTURE SEULE**, aucune écriture,
 aucune donnée inventée :
 
-- **Deux vues** — « **Tous les sites** » (défaut) : le graphe **complet**
-  (tous les nœuds + toutes les relations, ~5 004 / ~14 212) rendu sur
-  **canvas** avec un layout en grappes déterministe (sites en grille, voisins
-  de chaque site en spirale autour), pan/zoom à la molette — là où un SVG
-  force-directed O(n²) fige l'interface ; « **Sous-graphe (1 site)** » :
+- **Deux vues** — « **Carte graphe** » (défaut) : le graphe **complet**
+  (~5 004 nœuds / ~14 212 relations) rendu sur **canvas** — les sites à leur
+  **position géographique réelle** (le corridor du Rhin émerge), taille du
+  point ∝ nombre de relations ; vue d'ensemble propre (au zoom bas, seuls les
+  sites), clic sur un Site → sa « **fleur** » (voisins : phases, sources,
+  références, vocabulaires) s'ouvre + zoom dessus + fiche ; fondu
+  « Toutes les relations » pour tout tracer ; pan/zoom à la molette — là où un
+  SVG force-directed O(n²) fige l'interface. Les sites sans coordonnées sont
+  signalés (placés sous la carte), jamais inventés. « **Sous-graphe (1 site)** » :
   layout de forces simple maison (répulsion + ressorts + gravité, aucune
   dépendance lourde — pas vis.js / cytoscape) pour un site + ses voisins.
   Nœuds colorés par type (Site / Phase / Source / Ref / vocabulaires),

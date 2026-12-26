@@ -43,17 +43,17 @@ Le système SHALL permettre de filtrer le graphe par type de nœud, par site et 
 
 ### Requirement: Afficher tous les sites et toutes les relations
 
-Le système SHALL afficher la vue complète du graphe — tous les sites et toutes leurs relations — en lecture seule, sans troncature des nœuds ni des relations.
+Le système SHALL afficher la vue complète du graphe — tous les sites à leur position géographique et toutes leurs relations — en lecture seule, sans troncature des nœuds ni des relations ; les sites sans coordonnées sont signalés, jamais inventés.
 
 #### Scenario: vue complète
 
-- **WHEN** l'utilisateur choisit « Tous les sites » dans l'onglet « Graphe »
-- **THEN** le système affiche tous les nœuds et toutes les relations du graphe, sans écrire dans le graphe
+- **WHEN** l'utilisateur choisit « Carte graphe » dans l'onglet « Graphe »
+- **THEN** le système affiche tous les sites à leur position géographique, sans écrire dans le graphe
 
 #### Scenario: navigation en vue complète
 
-- **WHEN** l'utilisateur zoome, se déplace ou clique sur un nœud Site en vue complète
-- **THEN** le système permet le pan/zoom et ouvre la fiche du site, les filtres par type de nœud s'appliquant aux deux vues
+- **WHEN** l'utilisateur zoome, se déplace, active « Toutes les relations » ou clique sur un nœud Site en vue complète
+- **THEN** le système permet le pan/zoom, trace les relations demandées et ouvre la « fleur » du site (voisins) + sa fiche, les filtres par type de nœud s'appliquant aux deux vues
 
 ### Requirement: Aucune écriture dans le graphe
 

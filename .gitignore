@@ -53,3 +53,6 @@ sub_projet/
 data/analysis/*/extracted_text.txt
 # Instance Neo4j locale (données et mot de passe)
 data/neo4j/
+
+# Rapports d'évaluation de l'assistant
+web/tests/eval/results/

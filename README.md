@@ -407,3 +407,23 @@ cd web && npm run dev        # bouton « Assistant » dans l'en-tête
 
 Variables : `OLLAMA_BASE_URL` (défaut `http://127.0.0.1:11434`), `OLLAMA_MODEL` (défaut `qwen4:35b-a3b-nvfp4`), `OLLAMA_MODELS`, `NEO4J_HTTP_URL`.
 Les tests (`cd web && npm test`, `pytest tests/test_graph.py`) utilisent `llama3.2:3b` (`ollama pull llama3.2:3b`) : rapide, contrairement aux qwen de 17 à 35 Go. Le graphe est en lecture seule pour l'assistant.
+
+### Fiabilité de l'assistant (outils paramétrés, citations, évaluation)
+
+L'assistant n'expose plus de Cypher libre : cinq outils paramétrés en lecture seule
+(`sites_par_periode`, `sites_par_type`, `sites_dans_rayon`, `sources_du_site`,
+`fiche_site`) + les outils d'interface (`recherche_sites`, `notice_text`,
+`apercu_graphe`, `sites_par_critere`, `ouvrir_site`, `filtrer_carte`), chacun avec un
+schéma Zod strict. Toute réponse factuelle doit citer un `site_id` ou une source issue
+des résultats d'outils du tour ; sinon l'assistant répond « non documenté ». Chaque
+site cité porte un badge de confiance (datation large, site « probable », doublon
+fusionné), calculé côté serveur par des règles déterministes.
+
+```bash
+cd web && npm run eval                  # évaluation bout en bout (llama3.2:3b)
+cd web && npm run eval -- --tools-only  # couche A : outils seuls, déterministe (oracle)
+```
+
+Baseline et lecture des scores : `web/tests/eval/BASELINE.md`. Le jeu de questions versionné (`web/tests/eval/questions.yaml`, 41 questions, 6
+catégories) fige les réponses attendues tirées du graphe ; le runner produit un score
+par catégorie et écrit un rapport JSON dans `web/tests/eval/results/` (ignoré par git).

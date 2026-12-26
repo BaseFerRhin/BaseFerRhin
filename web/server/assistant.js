@@ -10,8 +10,9 @@ import {
   toUIMessageStream,
   tool,
 } from 'ai';
-import {z} from 'zod';
-import {cypherObjects, health as neoHealth} from './neo4j.js';
+import {health as neoHealth} from './neo4j.js';
+import {definitions} from './assistant-tools.js';
+import {groundUIStream} from './grounding.js';
 
 const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen4:35b-a3b-nvfp4';
@@ -53,23 +54,25 @@ Tu réponds aux questions en t'appuyant sur un graphe Neo4j. Tu n'inventes JAMAI
 # Verdicts de vérification (cross-check point stocké vs références)
 ok (< 500 m), à_vérifier (500 m – 2 km), incohérent (> 2 km), non_géolocalisé, non_recoupé.
 
-# Outils
-- recherche_sites(q) : cherche des sites par nom ou commune ; ils sont aussi mis en évidence sur la carte.
+# Outils (aucun Cypher libre : n'utilise que ces outils)
+- sites_par_periode(periode, pays?, limite?) : sites ayant une phase Hallstatt, La Tène ou indéterminé ; renvoie « total » exact et les sites (affichés sur la carte).
+- sites_par_type(type_site, pays?, limite?) : sites d'un type (habitat, nécropole, oppidum, dépôt, sanctuaire, tumulus, atelier, indéterminé).
+- sites_dans_rayon(latitude, longitude, rayon_km ≤ 50, limite?) : sites proches d'un point, avec distance_m.
+- sources_du_site(site_id) : sources bibliographiques et références (CAG 67/68, ArkeoGIS, geo) d'un site.
 - fiche_site(site_id) : fiche complète (propriétés, phases, sources, références + métadonnées nature/période/auteurs/méthode/années/occupation).
-- notice_text(site_id, kind?) : texte intégral des notices CAG d'un site (cage à sortir en citation).
+- recherche_sites(q) : cherche des sites par nom ou commune ; ils sont aussi mis en évidence sur la carte.
+- notice_text(site_id, kind?) : texte intégral des notices CAG d'un site.
 - apercu_graphe() : comptages du graphe et vocabulaires distincts.
-- cypher_lecture(cypher) : Cypher en LECTURE SEULE (les écritures sont refusées).
-- sites_par_critere(nature?, methode?, periode_ref?, auteur?, verdict?, type_site?, pays?, periode?) : trouve les sites répondant aux critères ET les affiche sur la carte en une seule étape. À préférer pour « montre / où sont les sites qui… ».
-- ouvrir_site(site_id) : centre la carte sur un site et ouvre sa fiche dans l'explorateur.
-- filtrer_carte(periodes?, types?, pays?) : filtre la carte et le tableau. Valeurs : périodes Hallstatt, La Tène, indéterminé ; pays FR, DE, CH ; types = valeurs de Site.type_site (voir apercu_graphe).
+- sites_par_critere(nature?, methode?, periode_ref?, auteur?, verdict?, type_site?, pays?, periode?) : sites répondant à des critères croisés (références), affichés sur la carte.
+- ouvrir_site(site_id) : centre la carte sur un site et ouvre sa fiche.
+- filtrer_carte(periodes?, types?, pays?) : filtre la carte et le tableau. Valeurs : périodes Hallstatt, La Tène, indéterminé ; pays FR, DE.
 
 # Règles de réponse
 - Réponds en français, de façon concise et factuelle.
-- Cite le site_id et le fichier source (Ref.file) quand tu donnes une donnée.
-- Appelle d'abord un outil, puis réponds uniquement à partir de son résultat. Si une donnée n'est pas dans le graphe, dis-le clairement ; ne la devine pas.
-- Pour montrer ou localiser des sites selon un critère (méthode, nature, période…), utilise sites_par_critere, pas filtrer_carte.
+- CITATIONS OBLIGATOIRES : toute donnée que tu donnes renvoie à au moins un site_id (entre accents graves, \`SITE-…\`, tel que reçu d'un outil) ou à sa source (Ref.file / Source.reference). Pour un dénombrement, donne le « total » de l'outil et cite quelques site_id exemples.
+- Appelle d'abord un outil, puis réponds uniquement à partir de son résultat. Si l'outil ne renvoie rien ou ne couvre pas la question, réponds exactement « Non documenté » et explique en une phrase ce qui manque ; ne devine jamais.
+- Un site marqué avec une confiance « faible » ou « moyenne » (champ confiance.raisons : datation_large, probable, doublon_fusionne) : signale la réserve en une phrase. L'interface affiche aussi un badge.
 - Pour « où », donne latitude/longitude et la commune.
-- Désigne les sites par leur site_id entre accents graves (\`SITE-…\`) : l'interface en fait un lien vers la carte.
 - Le contexte de l'interface (site sélectionné, filtres actifs) est donné ci-dessous quand il existe : « ce site » désigne le site sélectionné.`;
 
 function contextBlock(ctx) {
@@ -85,220 +88,9 @@ function contextBlock(ctx) {
 }
 
 // ── Outils ────────────────────────────────────────────────────────────
+// Définis dans assistant-tools.js (schémas Zod, requêtes fixes en lecture seule).
 
-async function safeExecute(fn) {
-  try {
-    return await fn();
-  } catch (e) {
-    return {erreur: e.message};
-  }
-}
-
-const tools = {
-  recherche_sites: tool({
-    description:
-      'Recherche des sites par nom ou commune. Renvoie site_id, nom_site, commune, pays et verdict de vérification.',
-    inputSchema: z.object({
-      q: z.string().describe('Nom de site ou commune à chercher'),
-    }),
-    execute: ({q}) =>
-      safeExecute(() =>
-        cypherObjects(
-          `MATCH (s:Site)
-           WHERE toLower(s.nom_site) CONTAINS toLower($q) OR toLower(s.commune) CONTAINS toLower($q)
-           RETURN s.site_id AS site_id, s.nom_site AS nom_site, s.commune AS commune,
-                  s.pays AS pays, s.type_site AS type_site, s.verdict AS verdict
-           LIMIT 25`,
-          {q}
-        )
-      ),
-  }),
-
-  fiche_site: tool({
-    description:
-      "Fiche complète d'un site : propriétés, phases, sources, et références (CAG 67/68, ArkeoGIS, geo) avec leurs métadonnées (nature, période, auteurs, méthode, années, occupation).",
-    inputSchema: z.object({
-      site_id: z.string().describe("Identifiant du site (commence par « SITE- »)"),
-    }),
-    execute: ({site_id}) =>
-      safeExecute(async () => {
-        const site = await cypherObjects(
-          'MATCH (s:Site {site_id: $id}) RETURN s {.*} AS s LIMIT 1',
-          {id: site_id}
-        );
-        if (!site.length) return {erreur: `Site ${site_id} introuvable`};
-        const phases = await cypherObjects(
-          `MATCH (s:Site {site_id: $id})-[:HAS_PHASE]->(p:Phase)
-           RETURN p.phase_id AS phase_id, p.periode AS periode, p.sous_periode AS sous_periode,
-                  p.datation_debut AS datation_debut, p.datation_fin AS datation_fin,
-                  p.methode_datation AS methode_datation`,
-          {id: site_id}
-        );
-        const sources = await cypherObjects(
-          `MATCH (s:Site {site_id: $id})-[:HAS_SOURCE]->(src:Source)
-           RETURN src.source_id AS source_id, src.reference AS reference,
-                  src.type_source AS type_source, src.niveau_confiance AS niveau_confiance`,
-          {id: site_id}
-        );
-        const refs = await cypherObjects(
-          `MATCH (s:Site {site_id: $id})-[:HAS_REF]->(r:Ref)
-           OPTIONAL MATCH (r)-[:NATURE]->(n:Nature)
-           OPTIONAL MATCH (r)-[:PERIOD]->(p:Period)
-           OPTIONAL MATCH (r)-[:AUTHOR]->(a:Author)
-           OPTIONAL MATCH (r)-[:METHOD]->(m:Method)
-           OPTIONAL MATCH (r)-[:YEAR]->(y:Year)
-           OPTIONAL MATCH (r)-[:OCCUPATION]->(o:Occupation)
-           WITH r,
-                collect(DISTINCT n.name) AS natures,
-                collect(DISTINCT p.name) AS periodes,
-                collect(DISTINCT a.name) AS auteurs,
-                collect(DISTINCT m.name) AS methodes,
-                collect(DISTINCT y.label) AS annees,
-                collect(DISTINCT o.value) AS occupations
-           RETURN r.ref_id AS ref_id, r.kind AS kind, r.label AS label, r.file AS fichier,
-                  r.distance_m AS distance_m, r.code AS code, r.commune AS commune,
-                  r.text IS NOT NULL AS a_texte,
-                  natures, periodes, auteurs, methodes, annees, occupations`,
-          {id: site_id}
-        );
-        return {site: site[0].s, phases, sources, references: refs};
-      }),
-  }),
-
-  notice_text: tool({
-    description:
-      "Texte intégral des notices CAG (CAG 67 ou CAG 68) d'un site. Sert à citer la source sur laquelle repose une donnée ou une correction.",
-    inputSchema: z.object({
-      site_id: z.string(),
-      kind: z
-        .enum(['cag67', 'cag68', 'arkeogis', 'geo'])
-        .optional()
-        .describe('Restreindre à un type de référence'),
-    }),
-    execute: ({site_id, kind}) =>
-      safeExecute(async () => {
-        let q = `MATCH (s:Site {site_id: $id})-[:HAS_REF]->(r:Ref) WHERE r.text IS NOT NULL`;
-        const params = {id: site_id};
-        if (kind) {
-          q += ' AND r.kind = $kind';
-          params.kind = kind;
-        }
-        q += ' RETURN r.kind AS kind, r.label AS label, r.file AS fichier, r.text AS texte';
-        return cypherObjects(q, params);
-      }),
-  }),
-
-  apercu_graphe: tool({
-    description:
-      "Aperçu du graphe : nombre de nœuds par type, de relations par type, et vocabulaires distincts (natures, périodes, méthodes, occupations).",
-    inputSchema: z.object({}),
-    execute: () =>
-      safeExecute(async () => {
-        const nodes = await cypherObjects('MATCH (n) RETURN labels(n)[0] AS label, count(n) AS c');
-        const rels = await cypherObjects('MATCH ()-[r]->() RETURN type(r) AS t, count(r) AS c');
-        const natures = await cypherObjects('MATCH (n:Nature) RETURN n.name AS name');
-        const periodes = await cypherObjects('MATCH (p:Period) RETURN p.name AS name');
-        const methodes = await cypherObjects('MATCH (m:Method) RETURN m.name AS name');
-        const occupations = await cypherObjects('MATCH (o:Occupation) RETURN o.value AS value');
-        const types = await cypherObjects('MATCH (s:Site) RETURN DISTINCT s.type_site AS t ORDER BY t');
-        const pays = await cypherObjects('MATCH (s:Site) RETURN DISTINCT s.pays AS p ORDER BY p');
-        return {
-          noeuds: Object.fromEntries(nodes.map((r) => [r.label, r.c])),
-          relations: Object.fromEntries(rels.map((r) => [r.t, r.c])),
-          natures: natures.map((r) => r.name),
-          periodes: periodes.map((r) => r.name),
-          methodes: methodes.map((r) => r.name),
-          occupations: occupations.map((r) => r.value),
-          types_site: types.map((r) => r.t),
-          pays: pays.map((r) => r.p),
-        };
-      }),
-  }),
-
-  sites_par_critere: tool({
-    description:
-      "Trouve les sites selon des critères (tous optionnels, cumulables) et les met en évidence sur la carte. nature : habitat, nécropole, oppidum, tumulus, atelier, dépôt, sanctuaire, voie. methode : fouille, prospection, sondage, reconnaissance, littérature, prospection aérienne. periode_ref : Hallstatt, La Tène, Néolithique, Âge du Bronze, Protohistoire, Gallic/Romain (période citée par les références). verdict : ok, à_vérifier, incohérent, non_recoupé, non_géolocalisé.",
-    inputSchema: z.object({
-      nature: z.string().optional(),
-      methode: z.string().optional(),
-      periode_ref: z.string().optional(),
-      auteur: z.string().optional(),
-      verdict: z.string().optional(),
-      type_site: z.string().optional(),
-      pays: z.string().optional(),
-      periode: z.string().optional().describe('Période des phases du site : Hallstatt, La Tène, indéterminé'),
-    }),
-    execute: (c) =>
-      safeExecute(async () => {
-        const ref = (rel, label, key, param) =>
-          `($${param} IS NULL OR EXISTS { (s)-[:HAS_REF]->(:Ref)-[:${rel}]->(:${label} {${key}: $${param}}) })`;
-        const rows = await cypherObjects(
-          `MATCH (s:Site)
-           WHERE ($verdict IS NULL OR s.verdict = $verdict)
-             AND ($type_site IS NULL OR s.type_site = $type_site)
-             AND ($pays IS NULL OR s.pays = $pays)
-             AND ($periode IS NULL OR EXISTS { (s)-[:HAS_PHASE]->(p:Phase) WHERE p.periode = $periode })
-             AND ${ref('NATURE', 'Nature', 'name', 'nature')}
-             AND ${ref('METHOD', 'Method', 'name', 'methode')}
-             AND ${ref('PERIOD', 'Period', 'name', 'periode_ref')}
-             AND ${ref('AUTHOR', 'Author', 'name', 'auteur')}
-           RETURN s.site_id AS id, s.nom_site AS nom, s.commune AS commune
-           ORDER BY s.nom_site`,
-          {
-            nature: null, methode: null, periode_ref: null, auteur: null,
-            verdict: null, type_site: null, pays: null, periode: null, ...c,
-          }
-        );
-        return {
-          action: 'afficher',
-          site_ids: rows.map((r) => r.id),
-          total: rows.length,
-          exemples: rows.slice(0, 10).map((r) => ({site_id: r.id, nom: r.nom, commune: r.commune})),
-        };
-      }),
-  }),
-
-  ouvrir_site: tool({
-    description: "Centre la carte sur un site et ouvre sa fiche détaillée.",
-    inputSchema: z.object({site_id: z.string()}),
-    execute: ({site_id}) =>
-      safeExecute(async () => {
-        const r = await cypherObjects(
-          'MATCH (s:Site {site_id: $id}) RETURN s.nom_site AS nom',
-          {id: site_id}
-        );
-        if (!r.length) return {erreur: `Site ${site_id} introuvable`};
-        return {action: 'ouvrir', site_id, nom: r[0].nom};
-      }),
-  }),
-
-  filtrer_carte: tool({
-    description:
-      "Applique des filtres à la carte et au tableau. Une liste vide retire le filtre correspondant ; omettre un champ le laisse inchangé.",
-    inputSchema: z.object({
-      periodes: z.array(z.string()).optional(),
-      types: z.array(z.string()).optional(),
-      pays: z.array(z.string()).optional(),
-    }),
-    execute: (patch) => ({action: 'filtrer', ...patch}),
-  }),
-
-  cypher_lecture: tool({
-    description:
-      "Exécute une requête Cypher en LECTURE SEULE sur le graphe. CREATE/MERGE/SET/DELETE/REMOVE/DROP sont refusés.",
-    inputSchema: z.object({
-      cypher: z.string().describe('Requête Cypher en lecture'),
-    }),
-    execute: ({cypher}) =>
-      safeExecute(async () => {
-        const interdits = /\b(CREATE|MERGE|SET|DELETE|DETACH|REMOVE|DROP)\b/i;
-        if (interdits.test(cypher)) {
-          return {erreur: 'Requête en écriture refusée : le graphe est en lecture seule.'};
-        }
-        return cypherObjects(cypher);
-      }),
-  }),
-};
+const tools = Object.fromEntries(Object.entries(definitions).map(([name, def]) => [name, tool(def)]));
 
 // ── Flux de conversation ──────────────────────────────────────────────
 
@@ -313,35 +105,52 @@ function explainError(error) {
   return `Erreur de l'assistant : ${message.slice(0, 500)}`;
 }
 
+function choisirModele(requested) {
+  return typeof requested === 'string' && MODEL_LIST.some((m) => m.id === requested)
+    ? requested
+    : OLLAMA_MODEL;
+}
+
+// Lance un tour de conversation : renvoie une Response web (flux AI SDK) dont le texte
+// n'est émis qu'après vérification des citations (grounding.js).
+// `temperature` et `seed` servent à l'évaluation reproductible (npm run eval).
+export async function runChat({messages, model, context, temperature, seed, signal, onResult}) {
+  const modele = choisirModele(model);
+  const result = streamText({
+    model: provider(modele),
+    instructions: [{role: 'system', content: SYSTEM_PROMPT + contextBlock(context)}],
+    messages: await convertToModelMessages(messages, {tools}),
+    tools,
+    stopWhen: stepCountIs(10),
+    abortSignal: signal,
+    ...(Number.isFinite(temperature) ? {temperature} : {}),
+    ...(Number.isInteger(seed) ? {seed} : {}),
+  });
+  const brut = toUIMessageStream({
+    stream: result.stream,
+    tools,
+    onError: explainError,
+    messageMetadata: ({part}) => (part.type === 'start' ? {modele} : undefined),
+  });
+  return createUIMessageStreamResponse({
+    stream: groundUIStream(brut, {metadata: {modele}, onResult}),
+  });
+}
+
 export async function chat(req, res) {
   const {messages} = req.body || {};
   if (!Array.isArray(messages)) {
     return res.status(400).json({error: '« messages » (table) est requis'});
   }
-  const requested = req.body.model;
-  const model =
-    typeof requested === 'string' && MODEL_LIST.some((m) => m.id === requested)
-      ? requested
-      : OLLAMA_MODEL;
   try {
-    const result = streamText({
-      model: provider(model),
-      instructions: [{role: 'system', content: SYSTEM_PROMPT + contextBlock(req.body.context)}],
-      messages: await convertToModelMessages(messages, {tools}),
-      tools,
-      stopWhen: stepCountIs(10),
-      abortSignal: req.signal,
-    });
-    const response = createUIMessageStreamResponse({
-      stream: toUIMessageStream({
-        stream: result.stream,
-        tools,
-        onError: explainError,
-        messageMetadata: ({part}) => {
-          if (part.type === 'start') return {modele: model};
-          return undefined;
-        },
-      }),
+    const response = await runChat({
+      messages,
+      model: req.body.model,
+      context: req.body.context,
+      signal: req.signal,
+      onResult: (v) => {
+        if (!v.ok) console.warn(`[assistant] réponse rejetée (${v.raison})`);
+      },
     });
     // Express n'envoie pas un Response web : on recopie statut, en-têtes et flux.
     res.status(response.status);

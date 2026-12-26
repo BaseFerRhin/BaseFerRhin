@@ -177,27 +177,25 @@ export default function HelpGuide({
   if (!open) return null;
 
   return (
-    <div className="help-overlay" onClick={onClose}>
-      <div className="help-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="help-head">
-          <strong>Guide utilisateur — BaseFerRhin</strong>
-          <button
-            className="detail-close"
-            onClick={onClose}
-            aria-label="Fermer"
-          >
-            ×
-          </button>
-        </div>
-        <div className="help-body">
-          {error && (
-            <p className="review-error">
-              Guide indisponible : {error} — vérifiez que docs/guide.md existe.
-            </p>
-          )}
-          {!error && md == null && <p>Chargement du guide…</p>}
-          {md != null && renderMarkdown(md)}
-        </div>
+    <div className="help-panel" role="dialog" aria-label="Guide utilisateur">
+      <div className="help-head">
+        <strong>Guide utilisateur — BaseFerRhin</strong>
+        <button
+          className="detail-close"
+          onClick={onClose}
+          aria-label="Fermer"
+        >
+          ×
+        </button>
+      </div>
+      <div className="help-body">
+        {error && (
+          <p className="review-error">
+            Guide indisponible : {error} — vérifiez que docs/guide.md existe.
+          </p>
+        )}
+        {!error && md == null && <p>Chargement du guide…</p>}
+        {md != null && renderMarkdown(md)}
       </div>
     </div>
   );

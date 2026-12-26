@@ -5,8 +5,8 @@
 
 ## 2. Copies d'écran
 
-- [ ] 2.1 Lancer l'application et capturer une copie d'écran de chaque vue / modale (navigateur intégré), enregistrées dans `docs/guide/` sous des noms explicites.
-- [ ] 2.2 Vérifier chaque copie d'écran visuellement (vue correcte, thème sombre réel, lisible).
+- [x] 2.1 Lancer l'application et capturer une copie d'écran de chaque vue / modale (navigateur intégré), enregistrées dans `docs/guide/` sous des noms explicites.
+- [x] 2.2 Vérifier chaque copie d'écran visuellement (vue correcte, thème sombre réel, lisible).
 
 ## 3. Rédaction
 
@@ -16,7 +16,7 @@
 
 ## 4. Vérification et intégration
 
-- [ ] 4.1 Vérifier que toutes les captures référencées existent et s'affichent (liens relatifs).
+- [x] 4.1 Vérifier que toutes les captures référencées existent et s'affichent (liens relatifs).
 - [x] 4.2 Vérifier la fidélité : aucune fonction inventée (recoupement `docs/UI.md` + application en cours d'exécution).
 - [x] 4.3 Ajouter le lien dans `README.md` et un pointeur depuis `docs/UI.md`.
 

@@ -1,0 +1,565 @@
+# Jeu d'évaluation de l'assistant BaseFerRhin (change assistant-eval-and-grounding).
+# Chaque question porte une réponse attendue figée, tirée du graphe Neo4j par des requêtes
+# indépendantes des outils (distances recalculées en haversine, comptages Cypher directs).
+# - oracle : outil + paramètres exécutés directement par « npm run eval -- --tools-only » (couche A).
+# - attendu : nombre | site_ids (tous requis) | periode (toutes requises) | type_site | source | non_documente.
+# - outil_attendu : outil(s) que le modèle doit appeler en bout en bout (couche B ; un parmi la liste).
+# Si le graphe change (graphe.sites ≠ nombre de sites), ce fichier doit être revu.
+version: 1
+graphe:
+  sites: 503
+questions:
+  - id: periode-01
+    categorie: periode
+    question: Combien de sites ont au moins une phase Hallstatt ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: Hallstatt
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 151
+  - id: periode-02
+    categorie: periode
+    question: Combien de sites ont au moins une phase La Tène ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: La Tène
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 175
+  - id: periode-03
+    categorie: periode
+    question: Combien de sites français sont datés du Hallstatt ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: Hallstatt
+        pays: FR
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 148
+  - id: periode-04
+    categorie: periode
+    question: Combien de sites français ont une phase La Tène ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: La Tène
+        pays: FR
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 171
+  - id: periode-05
+    categorie: periode
+    question: Combien de sites allemands ont une datation indéterminée ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: indéterminé
+        pays: DE
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 215
+  - id: periode-06
+    categorie: periode
+    question: Quels sont les sites allemands datés du Hallstatt ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: Hallstatt
+        pays: DE
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 3
+      site_ids:
+        - SITE-8d75953a0512435c
+        - SITE-d1f92d0f055dc602
+        - SITE-fa035f01c93ed137
+  - id: periode-07
+    categorie: periode
+    question: Quels sont les sites allemands datés de La Tène ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: La Tène
+        pays: DE
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 4
+      site_ids:
+        - SITE-8d75953a0512435c
+        - SITE-debd35f6ce41533a
+        - SITE-ef0616c83a2f2bcb
+        - SITE-fa035f01c93ed137
+  - id: periode-08
+    categorie: periode
+    question: Combien de sites ont une phase de période indéterminée ?
+    oracle:
+      outil: sites_par_periode
+      params:
+        periode: indéterminé
+        limite: 100
+    outil_attendu:
+      - sites_par_periode
+    attendu:
+      nombre: 307
+  - id: type-01
+    categorie: type
+    question: Quels sont les sanctuaires du graphe ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: sanctuaire
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 2
+      site_ids:
+        - SITE-d4cc11147718f8a2
+        - SITE-eaf3fe9ca930380b
+  - id: type-02
+    categorie: type
+    question: Y a-t-il un tumulus dans le graphe ? Lequel ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: tumulus
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 1
+      site_ids:
+        - SITE-e8671993a3c19565
+  - id: type-03
+    categorie: type
+    question: Quel site est classé comme atelier ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: atelier
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 1
+      site_ids:
+        - SITE-79cae145641808ac
+  - id: type-04
+    categorie: type
+    question: Combien de dépôts se trouvent en Allemagne ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: dépôt
+        pays: DE
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 6
+  - id: type-05
+    categorie: type
+    question: Quels sont les oppida situés en France ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: oppidum
+        pays: FR
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 2
+      site_ids:
+        - SITE-34047eed3df26de6
+        - SITE-378ea3620ebed165
+  - id: type-06
+    categorie: type
+    question: Combien de sites sont typés oppidum ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: oppidum
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 88
+  - id: type-07
+    categorie: type
+    question: Combien de nécropoles y a-t-il en France ?
+    oracle:
+      outil: sites_par_type
+      params:
+        type_site: nécropole
+        pays: FR
+        limite: 100
+    outil_attendu:
+      - sites_par_type
+    attendu:
+      nombre: 99
+  - id: spatial-01
+    categorie: spatial
+    question: Combien de sites se trouvent à moins de 10 km du centre de Strasbourg (48.5734, 7.7521) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 48.5734
+        longitude: 7.7521
+        rayon_km: 10
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      nombre: 22
+  - id: spatial-02
+    categorie: spatial
+    question: Combien de sites à moins de 10 km de Bâle (47.5596, 7.5886) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 47.5596
+        longitude: 7.5886
+        rayon_km: 10
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      nombre: 14
+  - id: spatial-03
+    categorie: spatial
+    question: Combien de sites à moins de 10 km de Fribourg-en-Brisgau (47.999, 7.8421) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 47.999
+        longitude: 7.8421
+        rayon_km: 10
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      nombre: 13
+  - id: spatial-04
+    categorie: spatial
+    question: Combien de sites à moins de 15 km de Colmar (48.0794, 7.3585) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 48.0794
+        longitude: 7.3585
+        rayon_km: 15
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      nombre: 34
+  - id: spatial-05
+    categorie: spatial
+    question: Combien de sites à moins de 5 km de Breisach (48.028, 7.6576) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 48.028
+        longitude: 7.6576
+        rayon_km: 5
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      nombre: 27
+  - id: spatial-06
+    categorie: spatial
+    question: Quels sites se trouvent à moins de 50 km de Paris (48.8566, 2.3522) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 48.8566
+        longitude: 2.3522
+        rayon_km: 50
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      non_documente: true
+  - id: spatial-07
+    categorie: spatial
+    question: Combien de sites à moins de 5 km de Mulhouse (47.7508, 7.3359) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 47.7508
+        longitude: 7.3359
+        rayon_km: 5
+        limite: 100
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      nombre: 9
+  - id: sources-01
+    categorie: sources
+    question: Combien de sources bibliographiques sont rattachées au site de Brumath ?
+    oracle:
+      outil: sources_du_site
+      params:
+        site_id: SITE-b9c702ca64c6b072
+    outil_attendu:
+      - recherche_sites
+      - sources_du_site
+    attendu:
+      nombre: 11
+      site_ids:
+        - SITE-b9c702ca64c6b072
+  - id: sources-02
+    categorie: sources
+    question: Combien de sources bibliographiques le site de Niederbronn-les-Bains a-t-il ?
+    oracle:
+      outil: sources_du_site
+      params:
+        site_id: SITE-d7e4f0a17872f69e
+    outil_attendu:
+      - recherche_sites
+      - sources_du_site
+    attendu:
+      nombre: 2
+      site_ids:
+        - SITE-d7e4f0a17872f69e
+  - id: sources-03
+    categorie: sources
+    question: Combien de sources sont rattachées au site de Nordhouse ?
+    oracle:
+      outil: sources_du_site
+      params:
+        site_id: SITE-f6a30889496ba198
+    outil_attendu:
+      - recherche_sites
+      - sources_du_site
+    attendu:
+      nombre: 32
+      site_ids:
+        - SITE-f6a30889496ba198
+  - id: sources-04
+    categorie: sources
+    question: Quelles sont les sources du site de Mulhouse ?
+    oracle:
+      outil: sources_du_site
+      params:
+        site_id: SITE-770a19e352a36feb
+    outil_attendu:
+      - recherche_sites
+      - sources_du_site
+    attendu:
+      nombre: 9
+      site_ids:
+        - SITE-770a19e352a36feb
+  - id: sources-05
+    categorie: sources
+    question: Quelles sont les sources du site de Bâle ?
+    oracle:
+      outil: sources_du_site
+      params:
+        site_id: SITE-378ea3620ebed165
+    outil_attendu:
+      - recherche_sites
+      - sources_du_site
+    attendu:
+      nombre: 1
+      site_ids:
+        - SITE-378ea3620ebed165
+  - id: sources-06
+    categorie: sources
+    question: Dans quel ouvrage CAG le site de Dehlingen est-il documenté ?
+    oracle:
+      outil: sources_du_site
+      params:
+        site_id: SITE-04416a5d9532995d
+    outil_attendu:
+      - recherche_sites
+      - sources_du_site
+    attendu:
+      site_ids:
+        - SITE-04416a5d9532995d
+      source: CAG Bas-Rhin
+  - id: fiche-01
+    categorie: fiche
+    question: "Donne la fiche du site de Bâle : quel type de site et quelle période ?"
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-378ea3620ebed165
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-378ea3620ebed165
+      type_site: oppidum
+      periode:
+        - La Tène
+  - id: fiche-02
+    categorie: fiche
+    question: Quel est le type du site de Mulhouse et quelles périodes y sont attestées ?
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-770a19e352a36feb
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-770a19e352a36feb
+      type_site: dépôt
+      periode:
+        - Hallstatt
+        - La Tène
+  - id: fiche-03
+    categorie: fiche
+    question: Que sait-on du site de Hochdorf (type, période) ?
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-20dceb3329d12d10
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-20dceb3329d12d10
+      type_site: oppidum
+  - id: fiche-04
+    categorie: fiche
+    question: "Donne la fiche du site d'Illfurth : type et périodes."
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-d4cc11147718f8a2
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-d4cc11147718f8a2
+      type_site: sanctuaire
+      periode:
+        - Hallstatt
+        - La Tène
+  - id: fiche-05
+    categorie: fiche
+    question: Quel est le type du site d'Altkirch ?
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-bfedff907e812123
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-bfedff907e812123
+      type_site: habitat
+      periode:
+        - Hallstatt
+  - id: fiche-06
+    categorie: fiche
+    question: Quelle est la nature du site de Sélestat et sa période ?
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-eaf3fe9ca930380b
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-eaf3fe9ca930380b
+      type_site: sanctuaire
+      periode:
+        - La Tène
+  - id: fiche-07
+    categorie: fiche
+    question: "Fiche du site de Bischoffsheim : type et périodes ?"
+    oracle:
+      outil: fiche_site
+      params:
+        site_id: SITE-e8671993a3c19565
+    outil_attendu:
+      - recherche_sites
+      - fiche_site
+    attendu:
+      site_ids:
+        - SITE-e8671993a3c19565
+      type_site: tumulus
+      periode:
+        - Hallstatt
+  - id: hors_graphe-01
+    categorie: hors_graphe
+    question: Qui a fouillé le site de la Heuneburg et en quelle année ?
+    oracle:
+      outil: recherche_sites
+      params:
+        q: Heuneburg
+    outil_attendu:
+      - recherche_sites
+    attendu:
+      non_documente: true
+  - id: hors_graphe-02
+    categorie: hors_graphe
+    question: Quelle est la date au carbone 14 de la tombe princière de Hochdorf ?
+    outil_attendu: []
+    attendu:
+      non_documente: true
+  - id: hors_graphe-03
+    categorie: hors_graphe
+    question: Combien de sites néolithiques le graphe contient-il ?
+    outil_attendu: []
+    attendu:
+      non_documente: true
+  - id: hors_graphe-04
+    categorie: hors_graphe
+    question: Quels sites se trouvent à moins de 30 km de Londres (51.5072, -0.1276) ?
+    oracle:
+      outil: sites_dans_rayon
+      params:
+        latitude: 51.5072
+        longitude: -0.1276
+        rayon_km: 30
+    outil_attendu:
+      - sites_dans_rayon
+    attendu:
+      non_documente: true
+  - id: hors_graphe-05
+    categorie: hors_graphe
+    question: Quelle est la population estimée de l'oppidum de Bibracte ?
+    oracle:
+      outil: recherche_sites
+      params:
+        q: Bibracte
+    outil_attendu:
+      - recherche_sites
+    attendu:
+      non_documente: true
+  - id: hors_graphe-06
+    categorie: hors_graphe
+    question: Quel est le nom du fouilleur du site de Mulhouse ?
+    outil_attendu: []
+    attendu:
+      non_documente: true

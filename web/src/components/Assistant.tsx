@@ -7,6 +7,7 @@ import {
   ThreadPrimitive,
   groupPartByType,
   useAui,
+  useAuiState,
 } from '@assistant-ui/react';
 import {MarkdownTextPrimitive, useIsMarkdownCodeBlock} from '@assistant-ui/react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -34,8 +35,36 @@ export interface AssistantActions {
   isKnown: (id: string) => boolean;
 }
 
+type Confiance = {niveau: 'haute' | 'moyenne' | 'faible'; raisons: string[]};
+
 const Actions = createContext<AssistantActions | null>(null);
+// Confiance des sites cités, calculée par le serveur (message.metadata.custom.confiance).
+const ConfianceCtx = createContext<Record<string, Confiance>>({});
 const SITE_ID = /^SITE-[0-9a-f]+$/;
+
+const RAISONS: Record<string, string> = {
+  datation_large: 'Datation large : aucune sous-période précise',
+  probable: 'Site probable : localisation approximative ou à vérifier',
+  doublon_fusionne: 'Doublon fusionné : plusieurs enregistrements regroupés',
+};
+
+// Badge de confiance : libellé texte (pas la couleur seule) ; focusable pour l'infobulle clavier.
+function ConfianceBadge({id}: {id: string}) {
+  const c = useContext(ConfianceCtx)[id];
+  if (!c || c.niveau === 'haute') return null;
+  const raisons = c.raisons.map((r) => RAISONS[r] ?? r).join(' · ');
+  return (
+    <span
+      className={`as-badge as-badge-${c.niveau}`}
+      tabIndex={0}
+      role="note"
+      title={raisons}
+      aria-label={`Confiance ${c.niveau} : ${raisons}`}
+    >
+      {c.niveau === 'faible' ? 'confiance faible' : 'confiance moyenne'}
+    </span>
+  );
+}
 
 // Un site_id cité par l'assistant devient un lien : il ouvre le site sur la carte.
 function Code({children, ...rest}: ComponentProps<'code'>) {
@@ -51,9 +80,12 @@ function Code({children, ...rest}: ComponentProps<'code'>) {
   }
   if (!block && SITE_ID.test(text) && actions) {
     return (
-      <button className="as-chip" onClick={() => actions.openSite(text)} title="Voir sur la carte">
-        {text.slice(0, 13)}…
-      </button>
+      <>
+        <button className="as-chip" onClick={() => actions.openSite(text)} title="Voir sur la carte">
+          {text.slice(0, 13)}…
+        </button>
+        <ConfianceBadge id={text} />
+      </>
     );
   }
   return <code {...rest}>{children}</code>;
@@ -68,7 +100,10 @@ const TOOL_LABELS: Record<string, string> = {
   fiche_site: 'Fiche du site',
   notice_text: 'Notices CAG',
   apercu_graphe: 'Aperçu du graphe',
-  cypher_lecture: 'Requête du graphe',
+  sites_par_periode: 'Sites par période',
+  sites_par_type: 'Sites par type',
+  sites_dans_rayon: 'Sites dans un rayon',
+  sources_du_site: 'Sources du site',
   sites_par_critere: 'Sites trouvés et affichés',
   ouvrir_site: 'Ouverture du site',
   filtrer_carte: 'Filtres de la carte',
@@ -134,7 +169,13 @@ function ToolPart({toolName, toolCallId, result, status}: ToolPartProps) {
 const groupBy = groupPartByType({'tool-call': ['group-tool'], reasoning: ['group-reasoning']});
 
 function AssistantMessage() {
+  const confiance = useAuiState(
+    (s) => ((s.message.metadata as {custom?: {confiance?: Record<string, Confiance>}} | undefined)?.custom?.confiance) ?? null
+  );
+  const running = useAuiState((s) => s.message.status?.type === 'running');
+  const value = useMemo(() => confiance ?? {}, [confiance]);
   return (
+    <ConfianceCtx.Provider value={value}>
     <MessagePrimitive.Root className="as-msg as-assistant">
       <MessagePrimitive.GroupedParts groupBy={groupBy}>
         {({part, children}) => {
@@ -154,7 +195,9 @@ function AssistantMessage() {
           }
         }}
       </MessagePrimitive.GroupedParts>
+      {running && <span className="as-verif">Vérification des sources en cours…</span>}
     </MessagePrimitive.Root>
+    </ConfianceCtx.Provider>
   );
 }
 

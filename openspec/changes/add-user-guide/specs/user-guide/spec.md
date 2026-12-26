@@ -53,3 +53,17 @@ Le guide SHALL contenir une section de dépannage pour les incidents courants (O
 
 - **WHEN** le lecteur rencontre un message « Ollama injoignable » ou « Graphe indisponible »
 - **THEN** le guide donne le remède correspondant (commande à lancer, ce qu'il doit voir)
+
+### Requirement: Menu « Aide » dans l'application
+
+Le système SHALL exposer un bouton « ? Aide » dans le header de l'explorateur ouvrant une fenêtre affichant le guide utilisateur complet (Markdown rendu dans l'application), en lecture seule.
+
+#### Scenario: ouvrir le guide depuis l'application
+
+- **WHEN** l'utilisateur clique sur le bouton « ? Aide » du header
+- **THEN** le système affiche le guide utilisateur complet avec ses copies d'écran, sans requête d'écriture
+
+#### Scenario: guide servi en lecture seule
+
+- **WHEN** la fenêtre de demande le guide
+- **THEN** le système renvoie le Markdown du guide et ses captures en lecture seule, sans toucher aux données

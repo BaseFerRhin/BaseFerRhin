@@ -387,6 +387,7 @@ identiques) ».
 | [Pipeline](docs/PIPELINE.md) | 8 étapes ETL, 16 extracteurs, filtrage, géocodage, configuration |
 | [Sources de données](docs/DATA-SOURCES.md) | Catalogue des 16 sources, formats, champs, extracteurs |
 | [Interface web](docs/UI.md) | Application Dash + Kepler.gl, composants, palettes, thème |
+| [Guide utilisateur](docs/guide.md) | Guide complet avec copies d'écran (public archéologue, niveau informatique débutant) — aussi accessible via le bouton « ? Aide » de l'application |
 
 ## Licence
 

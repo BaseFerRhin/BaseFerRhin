@@ -305,6 +305,21 @@ app.post('/api/correction', async (req, res) => {
   }
 });
 
+// ── Guide utilisateur (lecture seule) ─────────────────────────────────
+// Le guide est un document Markdown (docs/guide.md) + ses captures
+// (docs/guide/). Servi au menu « ? Aide » de l'application : aucune écriture.
+const GUIDE_MD = path.resolve(__dirname, '../../docs/guide.md');
+const GUIDE_ASSETS = path.resolve(__dirname, '../../docs/guide');
+
+app.get('/api/guide', (_req, res) => {
+  if (!fs.existsSync(GUIDE_MD)) {
+    return res.status(404).json({error: 'Guide absent (docs/guide.md)'});
+  }
+  res.type('text/markdown; charset=utf-8').send(fs.readFileSync(GUIDE_MD, 'utf-8'));
+});
+
+app.use('/guide-assets', express.static(GUIDE_ASSETS));
+
 // ── Assistant (Ollama qwen + graphe Neo4j) ───────────────────────────
 // Flux de conversation (AI SDK) et santé des dépendances, sans appel au modèle.
 app.post('/api/assistant/chat', assistantChat);

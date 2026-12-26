@@ -55,8 +55,10 @@ web/
 │       │                        d'occupation, richesse en sources, indicateurs
 │       │                        de qualité — lecture seule)
 │       ├── GraphExplorer.tsx    Vue « Graphe » (graphe complet Neo4j sur canvas
-│       │                        « Tous les sites » + sous-graphe force-directed
+│       │                        « Carte graphe » + sous-graphe force-directed
 │       │                        en SVG, navigation du voisinage — lecture seule)
+│       ├── HelpGuide.tsx        Fenêtre « ? Aide » : guide utilisateur complet
+│       │                        (docs/guide.md) rendu par mini-rendu maison
 │       └── Assistant.tsx        Panneau latéral assistant (Ollama + Neo4j)
 ├── server/
 │   ├── index.js                 API Express sur DuckDB (lecture seule)

@@ -12,6 +12,7 @@ import Saisie from './components/Saisie';
 import SpatialAnalysis from './components/SpatialAnalysis';
 import StatisticsDashboard from './components/StatisticsDashboard';
 import GraphExplorer from './components/GraphExplorer';
+import HelpGuide from './components/HelpGuide';
 import type {FiltersState, GeoFeature, Stats} from './types';
 
 type View = 'explorer' | 'quality' | 'saisie' | 'spatial' | 'stats' | 'graph';
@@ -42,6 +43,7 @@ function ExplorerLayout() {
   const [selectedSiteId, setSelectedSiteId] = useState<string | null>(null);
   const [view, setView] = useState<View>('explorer');
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [highlightIds, setHighlightIds] = useState<string[]>([]);
   const [focusSiteId, setFocusSiteId] = useState<string | null>(null);
 
@@ -143,6 +145,13 @@ function ExplorerLayout() {
 
         </nav>
         <div className="spacer" />
+        <button
+          className="help-toggle"
+          onClick={() => setHelpOpen(true)}
+          title="Guide utilisateur avec copies d'écran"
+        >
+          ? Aide
+        </button>
         {view === 'explorer' && (
           <button
             className={`assistant-toggle${assistantOpen ? ' active' : ''}`}
@@ -238,6 +247,9 @@ function ExplorerLayout() {
             siteId={selectedSiteId}
             onClose={() => setSelectedSiteId(null)}
           />
+
+          {/* Menu « ? Aide » : guide utilisateur complet, lecture seule. */}
+          <HelpGuide open={helpOpen} onClose={() => setHelpOpen(false)} />
         </>
       )}
     </div>

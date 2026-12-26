@@ -50,3 +50,10 @@
 - **Outil de capture** : **navigateur intégré de l'agent** vs dépendance
   navigateur ajoutée au projet → navigateur intégré (aucune dépendance
   lourde, aligné avec la règle du projet).
+- **Menu « Aide »** : bouton « ? Aide » dans le header (à côté de « ✨
+  Assistant ») ouvrant une fenêtre modale ; le Markdown est rendu par un
+  **mini-rendu maison** (subset du Markdown utilisé par le guide : titres,
+  paragraphes, listes, images, gras, code, citations) — aucune dépendance
+  ajoutée. La route `GET /api/guide` sert le Markdown en lecture seule et
+  `/guide-assets` sert les captures ; les images du guide sont résolues vers
+  `/guide-assets/…`.

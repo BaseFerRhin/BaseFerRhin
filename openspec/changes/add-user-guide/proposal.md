@@ -9,6 +9,7 @@ L'application couvre maintenant six vues (Explorateur, Qualité & vérification,
 - **Procédure de lancement pas à pas** : prérequis, commandes, ce qui doit apparaître à chaque étape.
 - **Notice par vue** : à quoi elle sert, les actions principales, les clics à effectuer, ce qu'il faut voir ; chaque terme technique expliqué une première fois.
 - **Dépannage** : incidents courants (Ollama arrêté, Neo4j arrêté, rapport de revue absent) avec la remedy correspondante.
+- **Menu « Aide » dans l'application** : bouton « ? Aide » dans le header ouvrant une fenêtre qui affiche le guide complet (Markdown rendu dans l'app, captures servies en lecture seule).
 - **Lien depuis `README.md`** vers le guide.
 
 ## Capabilities

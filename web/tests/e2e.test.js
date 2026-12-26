@@ -333,6 +333,23 @@ test('export : ne crée aucune proposition', async () => {
   assert.equal(after, before);
 });
 
+// ── Guide utilisateur (lecture seule) ────────────────────────────────────
+
+test('guide : /api/guide renvoie le Markdown du guide', async () => {
+  const res = await fetch(`${BASE}/api/guide`);
+  assert.equal(res.status, 200);
+  const text = await res.text();
+  assert.match(text, /^# Guide utilisateur/);
+  assert.match(text, /guide\/01-explorateur\.png/);
+});
+
+test('guide : lecture seule — aucune proposition créée', async () => {
+  const before = readJsonSafe(PROPOSALS_FILE, []).length;
+  await fetch(`${BASE}/api/guide`);
+  const after = readJsonSafe(PROPOSALS_FILE, []).length;
+  assert.equal(after, before);
+});
+
 // ── Invariant : DuckDB reste en lecture seule ───────────────────────────
 
 test('invariant : DuckDB inchangé après saisie + import + correction (503 sites)', async () => {

@@ -182,6 +182,21 @@ export default function SpatialAnalysis() {
     [features, filters]
   );
 
+  // Le GeoJSON émet une entité par ligne site × phase : on dédoublonne par
+  // site_id pour ne compter/afficher qu'un point par site (sinon densité et
+  // compteur gonflés, et clés React dupliquées dans la liste de voisinage).
+  const dedupBySite = (list: GeoFeature[]): GeoFeature[] => {
+    const seen = new Set<string>();
+    return list.filter((f) => {
+      const id = f.properties.site_id as string;
+      if (seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  };
+  const uniqueAll = useMemo(() => dedupBySite(features), [features]);
+  const uniqueFiltered = useMemo(() => dedupBySite(filtered), [filtered]);
+
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
     const map = new maplibregl.Map({
@@ -252,7 +267,7 @@ export default function SpatialAnalysis() {
       source?.setData(
         {
           type: 'FeatureCollection',
-          features: filtered.map((f) => {
+          features: uniqueFiltered.map((f) => {
             const props = f.properties as Record<string, unknown>;
             return {
               ...f,
@@ -270,7 +285,7 @@ export default function SpatialAnalysis() {
     } else {
       map.once('load', apply);
     }
-  }, [filtered]);
+  }, [uniqueFiltered]);
 
   // Rayon / intensité / visibilité de la heatmap — recalcul immédiat, sans requête.
   useEffect(() => {
@@ -355,8 +370,8 @@ export default function SpatialAnalysis() {
         </div>
         <div ref={mapContainerRef} className="spatial-map" />
         <p className="spatial-hint">
-          {filtered.length} site{filtered.length > 1 ? 's' : ''} affiché
-          {filtered.length > 1 ? 's' : ''}
+          {uniqueFiltered.length} site{uniqueFiltered.length > 1 ? 's' : ''} affiché
+          {uniqueFiltered.length > 1 ? 's' : ''}
           {activeFilters.length > 0 && (
             <> — filtres actifs : {activeFilters.join(' · ')}</>
           )}
@@ -504,7 +519,7 @@ export default function SpatialAnalysis() {
               onChange={(e) => setNeighborSiteId(e.target.value)}
             >
               <option value="">— Choisir un site —</option>
-              {[...features]
+              {[...uniqueAll]
                 .sort((a, b) =>
                   String(a.properties.nom_site).localeCompare(
                     String(b.properties.nom_site)

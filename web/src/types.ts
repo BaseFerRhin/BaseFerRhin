@@ -142,7 +142,9 @@ export interface ReviewModification {
   site_id?: string | null;
   before?: string | null;
   after?: string | null;
-  status: 'open' | 'resolved';
+  // « open » / « resolved » : modifications appliquées ; « proposée » :
+  // proposition enregistrée (audit) en attente d'application.
+  status: 'open' | 'resolved' | 'proposée';
 }
 
 export interface ReviewReport {

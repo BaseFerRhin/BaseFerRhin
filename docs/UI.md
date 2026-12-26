@@ -169,7 +169,9 @@ Bascule d'onglet dans le header (Explorateur / Qualité & vérification). Affich
   Il n'écrit rien : valider une suggestion enregistre une correction proposée via
   `POST /api/correction` (statut « proposée », piste d'audit) ; DuckDB reste en
   lecture seule. Sans source étayée, la fenêtre dit « aucune suggestion étayée »
-  (rien n'est inventé) ;
+  (rien n'est inventé). Une carte dont le site a une proposition en attente porte
+  le badge « **proposition en attente** » : la question reste `open` tant que la
+  correction n'est pas appliquée (étape déterministe distincte) ;
 - **Audit trail** : les modifications déterministes appliquées (avant → après, resolved).
 
 Lecture seule : aucune donnée n'est réécrite depuis cette vue. Fetch `/api/review` et

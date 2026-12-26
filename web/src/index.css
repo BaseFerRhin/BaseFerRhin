@@ -704,6 +704,14 @@ body {
   font-style: italic;
 }
 
+.suggest-summary {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
 .phase-item,
 .source-item {
   padding: 8px;

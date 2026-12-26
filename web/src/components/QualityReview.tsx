@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import type {AuditTrail, ReviewItem, ReviewSource, ReviewReport} from '../types';
 
 type FormState = {x: string; y: string; value: string; note: string};
@@ -97,7 +97,28 @@ export default function QualityReview() {
     })
       .then((r) => r.json())
       .then((d) => {
-        if (d.ok) setSuggestProposed((prev) => new Set(prev).add(i));
+        if (d.ok) {
+          setSuggestProposed((prev) => new Set(prev).add(i));
+          // Miroir de la piste d'audit (telle que le serveur l'a appended) :
+          // la carte affiche aussitôt « proposition en attente ».
+          setTrail((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  modifications: [
+                    ...prev.modifications,
+                    {
+                      action: `correction:${s.field}`,
+                      site_id: suggestFor.site_id,
+                      before: s.current == null ? null : String(s.current),
+                      after: String(s.proposed),
+                      status: 'proposée',
+                    },
+                  ],
+                }
+              : prev
+          );
+        }
       })
       .catch(() => {
         /* l'échec est visible côté piste d'audit ; on ne force pas */
@@ -115,6 +136,17 @@ export default function QualityReview() {
   }, [suggestFor]);
 
   const keyOf = (i: ReviewItem) => `${i.site_id}-${i.category}`;
+
+  // Sites ayant une proposition EN ATTENTE d'application (piste d'audit,
+  // statut « proposée ») : la carte affiche « proposition en attente » — la
+  // question reste open tant que la correction n'est pas appliquée.
+  const pendingSites = useMemo(() => {
+    const s = new Set<string>();
+    for (const m of trail?.modifications ?? []) {
+      if (m.status === 'proposée' && m.site_id) s.add(m.site_id);
+    }
+    return s;
+  }, [trail]);
 
   useEffect(() => {
     Promise.all([
@@ -257,6 +289,14 @@ export default function QualityReview() {
                 <span className="review-site">{item.nom_site || item.site_id}</span>
                 <span className="review-cat">{item.category}</span>
                 <span className={`review-status ${status}`}>{status}</span>
+                {pendingSites.has(item.site_id) && (
+                  <span
+                    className="review-status proposée"
+                    title="Proposition enregistrée (audit) — non appliquée ; la question reste open tant que la correction n'est pas appliquée."
+                  >
+                    proposition en attente
+                  </span>
+                )}
                 {item.status === 'open' && !proposed.has(k) && (
                   <button className="review-correct-btn" onClick={() => startCorrection(item)}>
                     Corriger
@@ -571,6 +611,18 @@ export default function QualityReview() {
                   ))
                 )
               )}
+              {!suggestLoading &&
+                !suggestError &&
+                suggestData &&
+                suggestProposed.size > 0 && (
+                  <p className="suggest-summary">
+                    {suggestProposed.size} correction(s) proposée(s) et
+                    enregistrée(s) (audit). La question de revue reste « open »
+                    tant que la correction n'est pas appliquée — l'application
+                    est une étape déterministe distincte ; la carte affiche
+                    « proposition en attente ».
+                  </p>
+                )}
             </div>
           </div>
         </div>

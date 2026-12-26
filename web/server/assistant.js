@@ -361,6 +361,59 @@ export async function chat(req, res) {
   }
 }
 
+// ── Suggestions de données (Ollama — circuit audité) ───────────────────
+// L'assistant propose des corrections de données UNIQUEMENT à partir des
+// sources fournies (ligne brute DuckDB + références de vérification). Il
+// n'invente jamais et n'écrit jamais rien : une suggestion n'est enregistrée
+// que si l'utilisateur la valide (POST /api/correction — statut « proposée »).
+export const DEFAULT_MODEL = OLLAMA_MODEL;
+
+const SUGGEST_SYSTEM = `Tu es l'assistant de qualité de BaseFerRhin, explorateur des sites de l'âge du Fer du Rhin supérieur.
+Tu reçois en JSON : la ligne brute d'un site (table DuckDB « sites »), ses phases, ses sources bibliographiques et ses références de vérification croisée (CAG 67/68, ArkeoGIS, geo).
+Propose des suggestions de correction de DONNÉES étayées par ces sources uniquement : chaque suggestion cite sa source (Ref.file ou champ DuckDB) et justifie en reprenant l'élément de la source.
+Champs plausibles : nom_site, commune, pays, region_admin, type_site, latitude, longitude, x_l93, y_l93, precision_loc, description, surface_m2, statut_fouille ; pour les coordonnées, field = « coordonnées » avec proposed au format « x=…, y=… ».
+Tu n'inventes JAMAIS de valeur : si aucune correction n'est étayée par les sources, renvoie une liste vide.
+Réponds UNIQUEMENT par un JSON strict, sans texte autour :
+{"suggestions": [{"field": "...", "current": "..." , "proposed": "...", "justification": "...", "source": "..."}]}`;
+
+// Appelle Ollama (endpoint OpenAI-compatible, non-streamé) et extrait le JSON
+// des suggestions. Renvoie {suggestions, raw} — suggestions [] si rien d'étayé
+// ou si la réponse du modèle n'est pas un JSON exploitable (rien d'inventé).
+export async function generateSuggestions(context, model) {
+  const res = await fetch(`${OLLAMA_BASE_URL}/v1/chat/completions`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: model || OLLAMA_MODEL,
+      messages: [
+        {role: 'system', content: SUGGEST_SYSTEM},
+        {role: 'user', content: JSON.stringify(context)},
+      ],
+      temperature: 0.1,
+      stream: false,
+    }),
+    signal: AbortSignal.timeout(300000),
+  });
+  if (!res.ok) {
+    throw new Error(`Ollama a répondu ${res.status} — suggestions indisponibles.`);
+  }
+  const data = await res.json();
+  const text = data?.choices?.[0]?.message?.content ?? '';
+  const block = text.match(/\{[\s\S]*\}/);
+  if (!block) return {suggestions: [], raw: text};
+  try {
+    const parsed = JSON.parse(block[0]);
+    const suggestions = Array.isArray(parsed.suggestions)
+      ? parsed.suggestions.filter(
+          (s) => s && typeof s.field === 'string' && s.proposed != null
+        )
+      : [];
+    return {suggestions, raw: text};
+  } catch {
+    return {suggestions: [], raw: text};
+  }
+}
+
 // ── Santé des dépendances (sans appel au modèle) ──────────────────────
 
 async function ollamaUp() {

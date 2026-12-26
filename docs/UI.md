@@ -162,6 +162,14 @@ Bascule d'onglet dans le header (Explorateur / Qualité & vérification). Affich
   à côte (4 max, le reste dans les cartes) ;
 - **Correction** : formulaire sous la question avec sélecteur « d'après la ligne »
   (la source retenue est enregistrée dans `based_on`) ;
+- **Suggestions de l'assistant** — bouton « ✨ Suggestion » sur chaque question :
+  fenêtre qui interroge Ollama (`POST /api/suggest`) — le modèle propose des
+  corrections de données **étayées uniquement par les sources fournies** (ligne
+  brute DuckDB + références CAG / ArkeoGIS), avec justification et source citée.
+  Il n'écrit rien : valider une suggestion enregistre une correction proposée via
+  `POST /api/correction` (statut « proposée », piste d'audit) ; DuckDB reste en
+  lecture seule. Sans source étayée, la fenêtre dit « aucune suggestion étayée »
+  (rien n'est inventé) ;
 - **Audit trail** : les modifications déterministes appliquées (avant → après, resolved).
 
 Lecture seule : aucune donnée n'est réécrite depuis cette vue. Fetch `/api/review` et

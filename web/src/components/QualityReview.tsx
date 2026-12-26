@@ -3,6 +3,23 @@ import type {AuditTrail, ReviewItem, ReviewSource, ReviewReport} from '../types'
 
 type FormState = {x: string; y: string; value: string; note: string};
 
+// Suggestions de l'assistant (route /api/suggest — JSON strict).
+interface SuggestItem {
+  field: string;
+  current?: unknown;
+  proposed: unknown;
+  justification?: string;
+  source?: string;
+}
+
+interface SuggestData {
+  ok?: boolean;
+  site_id?: string;
+  modele?: string;
+  suggestions: SuggestItem[];
+  note?: string;
+}
+
 const emptyForm: FormState = {x: '', y: '', value: '', note: ''};
 
 function sourceOption(s: ReviewSource, i: number): string {
@@ -23,6 +40,79 @@ export default function QualityReview() {
   const [saving, setSaving] = useState(false);
   const [fNature, setFNature] = useState('');
   const [fPeriod, setFPeriod] = useState('');
+
+  // Fenêtre « suggestion de l'assistant » (circuit audité : rien n'est écrit
+  // sans validation — chaque suggestion validée part dans /api/correction).
+  const [suggestFor, setSuggestFor] = useState<ReviewItem | null>(null);
+  const [suggestLoading, setSuggestLoading] = useState(false);
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+  const [suggestData, setSuggestData] = useState<SuggestData | null>(null);
+  const [suggestProposed, setSuggestProposed] = useState<Set<number>>(new Set());
+  const [suggestDismissed, setSuggestDismissed] = useState<Set<number>>(new Set());
+
+  function openSuggest(item: ReviewItem) {
+    setSuggestFor(item);
+    setSuggestLoading(true);
+    setSuggestError(null);
+    setSuggestData(null);
+    setSuggestProposed(new Set());
+    setSuggestDismissed(new Set());
+    fetch('/api/suggest', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({site_id: item.site_id, question: item.question}),
+    })
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error ?? `HTTP ${r.status}`);
+        return d as SuggestData;
+      })
+      .then((d) => setSuggestData(d))
+      .catch((e: Error) => setSuggestError(e.message))
+      .finally(() => setSuggestLoading(false));
+  }
+
+  function closeSuggest() {
+    setSuggestFor(null);
+    setSuggestData(null);
+    setSuggestError(null);
+  }
+
+  // Valider une suggestion = enregistrer une correction PROPOSÉE (audit),
+  // jamais une écriture DuckDB.
+  function proposeSuggestion(i: number) {
+    const s = suggestData?.suggestions[i];
+    if (!s || !suggestFor) return;
+    fetch('/api/correction', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        site_id: suggestFor.site_id,
+        category: 'assistant',
+        field: s.field,
+        after: s.proposed,
+        note: `suggestion assistant (${suggestData?.modele ?? 'Ollama'}) — ${s.justification ?? 'sans justification'}`,
+        based_on: s.source ?? null,
+      }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) setSuggestProposed((prev) => new Set(prev).add(i));
+      })
+      .catch(() => {
+        /* l'échec est visible côté piste d'audit ; on ne force pas */
+      });
+  }
+
+  // Échap ferme la fenêtre de suggestion.
+  useEffect(() => {
+    if (!suggestFor) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeSuggest();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [suggestFor]);
 
   const keyOf = (i: ReviewItem) => `${i.site_id}-${i.category}`;
 
@@ -172,6 +262,13 @@ export default function QualityReview() {
                     Corriger
                   </button>
                 )}
+                <button
+                  className="review-suggest-btn"
+                  onClick={() => openSuggest(item)}
+                  title="Suggestions de l'assistant (circuit audité — rien n'est écrit sans validation)"
+                >
+                  ✨ Suggestion
+                </button>
               </div>
               <div className="review-question">{item.question}</div>
               {cagRefs.length >= 2 && (
@@ -386,6 +483,98 @@ export default function QualityReview() {
           <p className="review-more">… {trail.modifications.length - 50} autres</p>
         )}
       </div>
+
+      {/* Fenêtre « suggestion de l'assistant » — lecture seule + audit. */}
+      {suggestFor && (
+        <div className="raw-overlay" onClick={closeSuggest}>
+          <div className="raw-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="raw-modal-head">
+              <strong>
+                ✨ Suggestion — {suggestFor.nom_site || suggestFor.site_id}
+              </strong>
+              <button
+                className="detail-close"
+                onClick={closeSuggest}
+                aria-label="Fermer"
+              >
+                ×
+              </button>
+            </div>
+            <p className="raw-modal-note">
+              L'assistant propose des corrections <b>étayées par les sources</b>{' '}
+              (références CAG / ArkeoGIS, ligne brute). Il n'écrit rien : une
+              suggestion validée enregistre une correction proposée (statut
+              « proposée », piste d'audit). DuckDB reste en lecture seule.
+            </p>
+            <div className="raw-modal-body">
+              {suggestLoading && (
+                <p>
+                  L'assistant analyse la ligne brute et les références… (peut
+                  prendre 1–2 minutes avec le modèle par défaut).
+                </p>
+              )}
+              {suggestError && (
+                <p className="review-error">Erreur : {suggestError}</p>
+              )}
+              {!suggestLoading && !suggestError && suggestData && (
+                suggestData.suggestions.length === 0 ? (
+                  <p className="raw-empty">
+                    Aucune suggestion étayée — l'assistant n'a rien trouvé
+                    d'inventable dans les sources.
+                  </p>
+                ) : (
+                  suggestData.suggestions.map((s, i) => (
+                    <div key={i} className="suggest-item">
+                      <div className="suggest-field">
+                        <code>{s.field}</code> :{' '}
+                        <span className="review-before">
+                          {String(s.current ?? '—')}
+                        </span>
+                        {' → '}
+                        <span className="review-after">{String(s.proposed)}</span>
+                      </div>
+                      {s.justification && (
+                        <div className="suggest-just">{s.justification}</div>
+                      )}
+                      <div className="suggest-src">
+                        source : {s.source ?? '—'}
+                      </div>
+                      <div className="suggest-actions">
+                        {suggestProposed.has(i) ? (
+                          <span className="suggest-done">
+                            ✓ correction proposée (audit)
+                          </span>
+                        ) : suggestDismissed.has(i) ? (
+                          <span className="suggest-dismissed">ignorée</span>
+                        ) : (
+                          <>
+                            <button
+                              className="suggest-propose"
+                              onClick={() => proposeSuggestion(i)}
+                            >
+                              Proposer la correction
+                            </button>
+                            <button
+                              className="suggest-ignore"
+                              onClick={() =>
+                                setSuggestDismissed((prev) =>
+                                  new Set(prev).add(i)
+                                )
+                              }
+                            >
+                              Ignorer
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

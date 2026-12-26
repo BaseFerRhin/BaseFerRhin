@@ -4,7 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import {DuckDBInstance} from '@duckdb/node-api';
-import {chat as assistantChat, health as assistantHealth} from './assistant.js';
+import {
+  chat as assistantChat,
+  health as assistantHealth,
+  generateSuggestions,
+  DEFAULT_MODEL as ASSISTANT_DEFAULT_MODEL,
+} from './assistant.js';
 import {graphHealth, graphSubgraph, graphNeighbors, graphAll} from './graph.js';
 import {
   submitSaisie,
@@ -306,6 +311,69 @@ app.post('/api/assistant/chat', assistantChat);
 app.get('/api/assistant/health', async (_req, res) => {
   try {
     res.json(await assistantHealth());
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// POST /api/suggest — suggestions de données par l'assistant (Ollama).
+// LECTURE SEULE : la ligne brute (DuckDB) + les références de vérification ne
+// servent que de sources au modèle. Rien n'est écrit ici : une suggestion
+// n'est enregistrée que si l'utilisateur la valide via POST /api/correction
+// (circuit audité, statut « proposée »). Aucune donnée inventée.
+app.post('/api/suggest', async (req, res) => {
+  try {
+    const {site_id, question, model} = req.body || {};
+    if (!site_id) return res.status(400).json({error: 'site_id requis'});
+    const safeId = String(site_id).replace(/'/g, "''");
+    const sites = await query(`SELECT * FROM sites WHERE site_id = '${safeId}'`);
+    if (!sites.length) {
+      return res.status(404).json({error: 'Site non trouvé dans DuckDB'});
+    }
+    const phases = await query(`SELECT * FROM phases WHERE site_id = '${safeId}'`);
+    const sources = await query(`SELECT * FROM sources WHERE site_id = '${safeId}'`);
+
+    // Références de vérification croisée (rapport lecture seule ; le texte
+    // intégral des notices est exclu pour alléger le contexte du modèle).
+    let references = [];
+    try {
+      const vf = path.join(DATA_OUTPUT, 'verification_report.json');
+      if (fs.existsSync(vf)) {
+        const v = JSON.parse(fs.readFileSync(vf, 'utf-8'));
+        const entry = (v.sites || []).find((s) => s.site_id === site_id);
+        references = (entry?.references ?? []).map((r) => ({
+          kind: r.kind,
+          label: r.label,
+          file: r.file,
+          distance_m: r.distance_m,
+          metadata: r.metadata ?? null,
+        }));
+      }
+    } catch {
+      /* optionnel — dégradation silencieuse */
+    }
+
+    const usedModel =
+      typeof model === 'string' && model ? model : ASSISTANT_DEFAULT_MODEL;
+    const {suggestions} = await generateSuggestions(
+      {
+        site: sites[0],
+        phases,
+        sources,
+        references,
+        question: question ?? null,
+      },
+      usedModel
+    );
+    res.json({
+      ok: true,
+      site_id,
+      modele: usedModel,
+      suggestions,
+      note:
+        "Suggestions étayées par les sources seules — l'assistant n'écrit rien ; " +
+        'valider une suggestion enregistre une correction proposée (audit).',
+    });
   } catch (err) {
     res.status(500).json({error: err.message});
   }

@@ -44,3 +44,32 @@ test('chat llama : appelle recherche_sites et répond', {skip: !(h.neo4j.ok && h
   assert.match(out, /SITE-0190165afb6becd9/);
   assert.match(out, /text-delta/);
 });
+
+test('suggest : contrat JSON strict — suggestions[] (fixture synthétique)', {skip: !h.ollama.ok && 'Ollama arrêté', timeout: 180000}, async () => {
+  const {generateSuggestions} = await import('../server/assistant.js');
+  // Fixture clairement synthétique (test de contrat, pas de donnée produit) :
+  // sans source étayée, le modèle doit renvoyer une liste vide — rien d'inventé.
+  const context = {
+    site: {
+      site_id: 'SITE-TEST-CONTRAT',
+      nom_site: 'Site de contrat',
+      commune: 'Test',
+      pays: 'FR',
+      type_site: 'habitat',
+      latitude: null,
+      longitude: null,
+    },
+    phases: [],
+    sources: [],
+    references: [],
+    question: null,
+  };
+  const out = await generateSuggestions(context, 'llama3.2:3b');
+  assert.ok(Array.isArray(out.suggestions), 'suggestions[] attendu');
+  assert.equal(typeof out.raw, 'string');
+  // Chaque suggestion (le cas échéant) porte field + proposed.
+  for (const s of out.suggestions) {
+    assert.equal(typeof s.field, 'string');
+    assert.ok(s.proposed != null);
+  }
+});

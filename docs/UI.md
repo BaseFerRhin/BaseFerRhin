@@ -141,6 +141,12 @@ nom, variantes, type, commune, pays, coordonnées L93 et WGS84, précision, desc
 surface, altitude, statut de fouille, phases (période, sous-période, datation) et sources
 bibliographiques (références nettoyées). Fetch `/api/site/:siteId`.
 
+Bouton **« Donnée brute (DuckDB) »** : ouvre une fenêtre modale (Échap ou clic sur
+l'overlay pour fermer) montrant les **lignes DuckDB complètes** du site — tables
+`sites` / `phases` / `sources` (`SELECT *`), valeurs absentes affichées telles
+quelles (`null`), rien n'est inventé — plus le JSON brut repliable. Lecture
+seule ; réutilisé partout où la fiche s'ouvre (carte, tableau, graphe).
+
 #### Vue « Qualité & vérification » (`QualityReview.tsx`)
 
 Bascule d'onglet dans le header (Explorateur / Qualité & vérification). Affiche :

@@ -24,26 +24,86 @@ function Field({label, value}: {label: string; value: string}) {
   );
 }
 
+// Valeur brute : null affichée telle quelle (« null »), rien n'est inventé.
+function formatRaw(v: unknown): string {
+  if (v === null) return 'null';
+  if (v === undefined) return '—';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
+// Tableau de lignes brutes (colonnes = union, ordre de première apparition).
+function RawRowsTable({rows}: {rows: Record<string, unknown>[]}) {
+  const cols: string[] = [];
+  for (const r of rows) {
+    for (const k of Object.keys(r)) {
+      if (!cols.includes(k)) cols.push(k);
+    }
+  }
+  return (
+    <div className="raw-table-wrap">
+      <table className="raw-table">
+        <thead>
+          <tr>
+            {cols.map((c) => (
+              <th key={c}>{c}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <tr key={i}>
+              {cols.map((c) => (
+                <td key={c} className={r[c] === null ? 'raw-null' : undefined}>
+                  {formatRaw(r[c])}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function SiteDetailPanel({siteId, onClose}: SiteDetailPanelProps) {
   const [detail, setDetail] = useState<SiteDetail | null>(null);
+  const [raw, setRaw] = useState<Record<string, unknown> | null>(null);
+  const [showRaw, setShowRaw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Échap ferme la fenêtre « Donnée brute ».
+  useEffect(() => {
+    if (!showRaw) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowRaw(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showRaw]);
 
   useEffect(() => {
     if (!siteId) {
       setDetail(null);
+      setRaw(null);
+      setShowRaw(false);
       return;
     }
     let cancelled = false;
     setLoading(true);
     setError(null);
+    setShowRaw(false);
     fetch(`/api/site/${encodeURIComponent(siteId)}`)
       .then((r) =>
         r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))
       )
-      .then((d: SiteDetail) => {
+      .then((d: SiteDetail & Record<string, unknown>) => {
         if (!cancelled) {
           setDetail(d);
+          // La réponse contient la ligne DuckDB COMPLÈTE (SELECT * : sites +
+          // phases + sources + vérification) — gardée pour la fenêtre brute.
+          setRaw(d as unknown as Record<string, unknown>);
           setLoading(false);
         }
       })
@@ -73,6 +133,13 @@ export default function SiteDetailPanel({siteId, onClose}: SiteDetailPanelProps)
         {error && <p>Erreur : {error}</p>}
         {detail && !loading && (
           <>
+            <button
+              className="raw-toggle"
+              onClick={() => setShowRaw(true)}
+              title="Ouvrir la ligne DuckDB complète (lecture seule)"
+            >
+              Donnée brute (DuckDB)
+            </button>
             <Field label="Type" value={detail.type_site} />
             <Field label="Commune" value={detail.commune} />
             <Field label="Pays" value={detail.pays} />
@@ -201,6 +268,69 @@ export default function SiteDetailPanel({siteId, onClose}: SiteDetailPanelProps)
           </>
         )}
       </div>
+
+      {/* Fenêtre « Donnée brute » : lignes DuckDB complètes, lecture seule. */}
+      {showRaw && raw && (
+        <div className="raw-overlay" onClick={() => setShowRaw(false)}>
+          <div className="raw-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="raw-modal-head">
+              <strong>
+                Donnée brute — {String(raw.site_id ?? siteId ?? '')}
+              </strong>
+              <button
+                className="detail-close"
+                onClick={() => setShowRaw(false)}
+                aria-label="Fermer"
+              >
+                ×
+              </button>
+            </div>
+            <p className="raw-modal-note">
+              Lignes DuckDB complètes (tables sites / phases / sources), en
+              lecture seule — les valeurs absentes sont affichées telles quelles
+              (null) ; rien n'est inventé.
+            </p>
+            <div className="raw-modal-body">
+              <h4>Table « sites »</h4>
+              <table className="raw-table">
+                <tbody>
+                  {Object.entries(raw)
+                    .filter(
+                      ([k]) =>
+                        k !== 'phases' &&
+                        k !== 'sources' &&
+                        k !== 'verification'
+                    )
+                    .map(([k, v]) => (
+                      <tr key={k}>
+                        <td className="raw-key">{k}</td>
+                        <td className={v === null ? 'raw-null' : undefined}>
+                          {formatRaw(v)}
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+              <h4>Table « phases »</h4>
+              {Array.isArray(raw.phases) && raw.phases.length > 0 ? (
+                <RawRowsTable rows={raw.phases as Record<string, unknown>[]} />
+              ) : (
+                <p className="raw-empty">Aucune phase pour ce site.</p>
+              )}
+              <h4>Table « sources »</h4>
+              {Array.isArray(raw.sources) && raw.sources.length > 0 ? (
+                <RawRowsTable rows={raw.sources as Record<string, unknown>[]} />
+              ) : (
+                <p className="raw-empty">Aucune source pour ce site.</p>
+              )}
+              <details className="raw-json">
+                <summary>JSON brut (toutes tables)</summary>
+                <pre>{JSON.stringify(raw, null, 2)}</pre>
+              </details>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -13,6 +13,8 @@ Rien n'est supprimé : un regroupement est une liste de fiches, chaque valeur ga
 
 **[Consulter les fiches des sites](fiches/README.md)** : une page par commune, une carte et des tableaux, lisibles directement sur GitHub.
 
+[Classeur Excel des sites fusionnés](data/dedup/BaseFerRhin_sites_fusionnes.xlsx), refait par `python3 scripts/exporter_excel.py` (openpyxl requis) après `cag-dedup`.
+
 ## Lancer
 
 ```bash

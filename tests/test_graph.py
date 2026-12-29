@@ -12,7 +12,11 @@ def test_sites_correspondent_au_rapport():
     sites = L.build_sites()
     assert len(sites) == 814
     assert all(s["site_id"] for s in sites)
-    assert {s["verdict"] for s in sites} <= {
+    # Les sites CAG 67/1 ne passent pas par la vérification croisée des coordonnées.
+    sans_verdict = [s for s in sites if s["verdict"] is None]
+    assert len(sans_verdict) == 311
+    assert all(s["site_id"].startswith("CAG67-") for s in sans_verdict)
+    assert {s["verdict"] for s in sites} - {None} <= {
         "ok", "à_vérifier", "incohérent", "non_recoupé", "non_géolocalisé",
     }
 

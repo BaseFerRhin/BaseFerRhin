@@ -20,6 +20,11 @@ interface SuggestData {
   note?: string;
 }
 
+/** Sites CAG 67/1 : la relecture aboutit à une décision, pas à une valeur libre. */
+const DECISION_DISTINCT = 'site distinct — notice conforme';
+const isCagItem = (i: ReviewItem) =>
+  i.category === 'doublon' || i.category === 'notice CAG';
+
 const emptyForm: FormState = {x: '', y: '', value: '', note: ''};
 
 function sourceOption(s: ReviewSource, i: number): string {
@@ -40,6 +45,7 @@ export default function QualityReview() {
   const [saving, setSaving] = useState(false);
   const [fNature, setFNature] = useState('');
   const [fPeriod, setFPeriod] = useState('');
+  const [fCategory, setFCategory] = useState('');
 
   // Fenêtre « suggestion de l'assistant » (circuit audité : rien n'est écrit
   // sans validation — chaque suggestion validée part dans /api/correction).
@@ -181,7 +187,9 @@ export default function QualityReview() {
       review.items.flatMap((i) => i.sources.flatMap((s) => s.metadata?.periods ?? []))
     )
   ).sort();
+  const categoryOptions = Array.from(new Set(review.items.map((i) => i.category))).sort();
   const items = review.items.filter((i) => {
+    if (fCategory && i.category !== fCategory) return false;
     const metas = i.sources.map((s) => s.metadata);
     if (fNature && !metas.some((m) => m?.natures?.includes(fNature))) return false;
     if (fPeriod && !metas.some((m) => m?.periods?.includes(fPeriod))) return false;
@@ -191,7 +199,7 @@ export default function QualityReview() {
   const startCorrection = (item: ReviewItem) => {
     setOpenForm(keyOf(item));
     setSrcIdx(0);
-    setForm(emptyForm);
+    setForm(isCagItem(item) ? {...emptyForm, value: DECISION_DISTINCT} : emptyForm);
   };
 
   const submitCorrection = async (item: ReviewItem) => {
@@ -201,10 +209,10 @@ export default function QualityReview() {
     const body = {
       site_id: item.site_id,
       category: item.category,
-      field: isCoord ? 'coordonnées' : item.category,
+      field: isCoord ? 'coordonnées' : isCagItem(item) ? 'doublon' : item.category,
       after: isCoord ? `x=${form.x}, y=${form.y}` : form.value,
       note: form.note,
-      based_on: based ? {kind: based.kind, label: based.label, nature: based.nature} : null,
+      based_on: based && !isCagItem(item) ? {kind: based.kind, label: based.label, nature: based.nature} : null,
     };
     try {
       const r = await fetch('/api/correction', {
@@ -242,12 +250,28 @@ export default function QualityReview() {
               {v} : <strong>{n}</strong>
             </span>
           ))}
+          {Object.entries(review.summary.cag67 ?? {}).map(([c, n]) => (
+            <span key={c}>
+              CAG 67/1, {c} : <strong>{n}</strong>
+            </span>
+          ))}
         </div>
       </div>
 
       <div className="card">
         <div className="card-title">Questions de revue</div>
         <div className="review-filters">
+          <label>
+            Catégorie
+            <select value={fCategory} onChange={(e) => setFCategory(e.target.value)}>
+              <option value="">toutes</option>
+              {categoryOptions.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </label>
           <label>
             Nature
             <select value={fNature} onChange={(e) => setFNature(e.target.value)}>
@@ -299,7 +323,7 @@ export default function QualityReview() {
                 )}
                 {item.status === 'open' && !proposed.has(k) && (
                   <button className="review-correct-btn" onClick={() => startCorrection(item)}>
-                    Corriger
+                    {isCagItem(item) ? 'Décider' : 'Corriger'}
                   </button>
                 )}
                 <button
@@ -328,27 +352,48 @@ export default function QualityReview() {
                   ))}
                 </div>
               )}
-              <div className="review-diff">
-                <span className="review-before">avant : {item.before ?? '—'}</span>
-                <span className="review-after">après : {item.after ?? 'à corriger'}</span>
-              </div>
+              {!isCagItem(item) && (
+                <div className="review-diff">
+                  <span className="review-before">avant : {item.before ?? '—'}</span>
+                  <span className="review-after">après : {item.after ?? 'à corriger'}</span>
+                </div>
+              )}
 
               {openForm === k && (
                 <div className="review-form">
                   <div className="review-form-title">
-                    Correction de la coordonnée du site — d'après la ligne :
+                    {isCagItem(item)
+                      ? 'Décision du relecteur :'
+                      : "Correction de la coordonnée du site — d'après la ligne :"}
                   </div>
-                  <select
-                    value={srcIdx}
-                    onChange={(e) => setSrcIdx(Number(e.target.value))}
-                  >
-                    {item.sources.map((s, i) => (
-                      <option key={i} value={i}>
-                        {sourceOption(s, i)}
-                      </option>
-                    ))}
-                  </select>
-                  {based && (
+                  {isCagItem(item) ? (
+                    <select
+                      value={form.value}
+                      onChange={(e) => setForm({...form, value: e.target.value})}
+                    >
+                      <option value={DECISION_DISTINCT}>{DECISION_DISTINCT}</option>
+                      {item.sources
+                        .filter((s) => s.kind !== 'cag67')
+                        .map((s, i) => (
+                          <option key={i} value={`doublon de : ${s.label}`}>
+                            doublon de : {s.label}
+                          </option>
+                        ))}
+                      <option value="notice à corriger">notice à corriger (préciser en note)</option>
+                    </select>
+                  ) : (
+                    <select
+                      value={srcIdx}
+                      onChange={(e) => setSrcIdx(Number(e.target.value))}
+                    >
+                      {item.sources.map((s, i) => (
+                        <option key={i} value={i}>
+                          {sourceOption(s, i)}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {based && !isCagItem(item) && (
                     <div className="review-form-line">
                       <span className="review-badge nature">{based.nature ?? based.kind}</span>
                       {based.datation && (
@@ -376,7 +421,7 @@ export default function QualityReview() {
                         />
                       </label>
                     </div>
-                  ) : (
+                  ) : !isCagItem(item) ? (
                     <label className="review-form-value">
                       Valeur corrigée
                       <input
@@ -384,7 +429,7 @@ export default function QualityReview() {
                         onChange={(e) => setForm({...form, value: e.target.value})}
                       />
                     </label>
-                  )}
+                  ) : null}
                   <label className="review-form-note">
                     Note
                     <input
@@ -395,7 +440,7 @@ export default function QualityReview() {
                   </label>
                   <div className="review-form-actions">
                     <button disabled={saving} onClick={() => submitCorrection(item)}>
-                      Valider la correction
+                      {isCagItem(item) ? 'Enregistrer la décision' : 'Valider la correction'}
                     </button>
                     <button onClick={() => setOpenForm(null)}>Annuler</button>
                   </div>

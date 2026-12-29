@@ -103,6 +103,7 @@ def _run_review(output_dir: Path) -> None:
     """Generate the unified review report + audit trail from existing reports."""
     import json as _json
 
+    from .cag67 import build_cag67_items
     from .review import build_review, load_sites_index, write_review_reports
 
     log = logging.getLogger(__name__)
@@ -120,12 +121,18 @@ def _run_review(output_dir: Path) -> None:
     verification = _json.loads(verification_path.read_text(encoding="utf-8"))
     sites_index = load_sites_index(output_dir / "sites.csv")
 
-    review = build_review(quality, verification, sites_index)
+    db_path = PROJECT_ROOT / "src" / "keplergl" / "data" / "sites.duckdb"
+    cag_items = build_cag67_items(db_path) if db_path.exists() else []
+    if not cag_items:
+        log.warning("Aucun site CAG 67/1 trouvé dans %s", db_path)
+
+    review = build_review(quality, verification, sites_index, cag_items)
     review_path, trail_path = write_review_reports(review, output_dir)
 
     print()
     print("  BaseFerRhin — revue unifiée + audit trail")
     print(f"  Questions ouvertes : {review['summary']['open_questions']}")
+    print(f"  dont CAG 67/1      : {len(cag_items)} {review['summary']['cag67']}")
     print(f"  Modifications      : {review['summary']['modifications']}")
     print(f"  Rapport revue : {review_path}")
     print(f"  Audit trail  : {trail_path}")

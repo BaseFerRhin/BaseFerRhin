@@ -104,8 +104,9 @@ def build_review(
     quality: dict[str, Any],
     verification: dict[str, Any],
     sites_index: dict[str, dict[str, Any]],
+    cag_items: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
-    """Combine quality + verification into review items + audit trail."""
+    """Combine quality + verification (+ CAG 67/1 sites) into review items + audit trail."""
     items: list[dict[str, Any]] = []
     modifications: list[dict[str, Any]] = []
 
@@ -180,7 +181,14 @@ def build_review(
     for i in items:
         i["source_files"] = _source_files(sites_index.get(i["site_id"], {}))
 
-    items.sort(key=lambda i: (i["site_id"], i["category"]))
+    cag_items = cag_items or []
+    items.extend(cag_items)
+    cag_counts: dict[str, int] = {}
+    for i in cag_items:
+        cag_counts[i["category"]] = cag_counts.get(i["category"], 0) + 1
+
+    # Doublons probables d'abord : ce sont les décisions qui changent les comptes.
+    items.sort(key=lambda i: (i["category"] != "doublon", i["site_id"], i["category"]))
     modifications.sort(key=lambda m: (m["site_id"] or "", m["before"] or ""))
 
     verdict_counts: dict[str, int] = {}
@@ -191,15 +199,24 @@ def build_review(
 
     return {
         "summary": {
-            "total_sites": verification.get("total_sites", 0),
+            "total_sites": verification.get("total_sites", 0) + len(cag_items),
             "open_questions": len(items),
             "modifications": len(modifications),
             "verdicts": verdict_counts,
+            "cag67": cag_counts,
         },
         "items": items,
         "modifications": modifications,
         "questions": [i for i in items if i["status"] == "open"],
     }
+
+
+def _human_proposals(trail_path: Path) -> list[dict[str, Any]]:
+    """Propositions saisies dans l'application, à conserver lors d'une régénération."""
+    if not trail_path.exists():
+        return []
+    trail = json.loads(trail_path.read_text(encoding="utf-8"))
+    return [m for m in trail.get("modifications", []) if m.get("status") == "proposée"]
 
 
 def write_review_reports(review: dict[str, Any], output_dir: Path) -> tuple[Path, Path]:
@@ -212,7 +229,7 @@ def write_review_reports(review: dict[str, Any], output_dir: Path) -> tuple[Path
         json.dumps(review, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     trail = {
-        "modifications": review["modifications"],
+        "modifications": review["modifications"] + _human_proposals(trail_path),
         "questions": review["questions"],
     }
     trail_path.write_text(

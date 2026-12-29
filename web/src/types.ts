@@ -153,6 +153,8 @@ export interface ReviewReport {
     open_questions: number;
     modifications: number;
     verdicts: Record<string, number>;
+    /** Sites CAG 67/1 à relire, par catégorie. */
+    cag67?: Record<string, number>;
   };
   items: ReviewItem[];
   modifications: ReviewModification[];

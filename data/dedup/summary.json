@@ -1,0 +1,1328 @@
+{
+  "decisions_humaines_appliquees": 0,
+  "enregistrements": 5931,
+  "enregistrements_regroupes": 1857,
+  "entites_apres_fusion": 4784,
+  "groupes": 710,
+  "groupes_avec_cag": 238,
+  "liens_refuses": [
+    {
+      "a": "alsace_bale:922",
+      "b": "proto_alsace:wettolsheim/usine ricoh 2",
+      "motif": "numéros officiels différents : 68 365 0014 / 68 365 0003"
+    },
+    {
+      "a": "alsace_bale:953",
+      "b": "proto_alsace:rittershoffen/reseau de chaleur",
+      "motif": "alsace_bale:953 et alsace_bale:1005 sont à 1329 m"
+    },
+    {
+      "a": "cag67:67-001-009",
+      "b": "alsace_bale:806",
+      "motif": "numéros officiels différents : 67 001 0010 / 67 001 0003"
+    },
+    {
+      "a": "cag67:67-060-014",
+      "b": "proto_alsace:bourgheim/burggartenreben",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-060-014 / cag67:67-060-004#1"
+    },
+    {
+      "a": "cag67:67-060-016",
+      "b": "proto_alsace:bourgheim/burggartenreben",
+      "motif": "numéros officiels différents : 67 060 0002 / 67 060 0010"
+    },
+    {
+      "a": "cag67:67-067-003",
+      "b": "proto_alsace:brumath/lot edouard manet",
+      "motif": "numéros officiels différents : 67 067 0086 / 67 067 0074"
+    },
+    {
+      "a": "cag67:67-067-083#4",
+      "b": "alsace_bale:819",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-067-083#4 / cag67:67-067-048"
+    },
+    {
+      "a": "cag67:67-067-085",
+      "b": "alsace_bale:819",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-067-085 / cag67:67-067-048"
+    },
+    {
+      "a": "cag67:67-099-008",
+      "b": "proto_alsace:domfessel/lampertsaecker",
+      "motif": "numéros officiels différents : 67 099 0005, 67 099 0006, 67 099 0007, 67 099 0008 / 67 099 0001, 67 099 0013, 67 099 0019"
+    },
+    {
+      "a": "cag67:67-180-024",
+      "b": "necropoles:haguenau/schirrheinerweg",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-024 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-180-024",
+      "b": "patriarche:01184",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-024 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-180-025",
+      "b": "necropoles:haguenau/schirrheinerweg",
+      "motif": "numéros officiels différents : 67 180 0007 / 67 180 0028"
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "alsace_bale:926",
+      "motif": "numéros officiels différents : 67 197 0003 / 67 197 0017"
+    },
+    {
+      "a": "cag67:67-264-002",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 1",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-002",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 2",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-004",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 1",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-004",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 2",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-009",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 1",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-264-009 / cag67:67-264-001"
+    },
+    {
+      "a": "cag67:67-264-009",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 2",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-264-009 / cag67:67-264-001"
+    },
+    {
+      "a": "cag67:67-264-009",
+      "b": "patriarche:01139",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-264-009 / cag67:67-264-002"
+    },
+    {
+      "a": "cag67:67-286-001",
+      "b": "alsace_bale:932",
+      "motif": "numéros officiels différents : 67 286 0003 / 67 286 0009"
+    },
+    {
+      "a": "cag67:67-286-001",
+      "b": "silos:meistratzheim/foegel",
+      "motif": "numéros officiels différents : 67 286 0003 / 67 286 0009"
+    },
+    {
+      "a": "cag67:67-310-006",
+      "b": "tombes_riches:mussig/nachtweide",
+      "motif": "numéros officiels différents : 67 310 0002 / 67 310 0001"
+    },
+    {
+      "a": "cag67:67-425-004#2",
+      "b": "alsace_bale:853",
+      "motif": "numéros officiels différents : 67 425 0017 / 67 425 0006, 67 425 0007"
+    },
+    {
+      "a": "cag67:67-425-004#2",
+      "b": "proto_alsace:saint jean saverne/mont saint michel",
+      "motif": "numéros officiels différents : 67 425 0017 / 67 425 0006, 67 425 0007"
+    },
+    {
+      "a": "cag67:67-472-008",
+      "b": "patriarche:018385",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-472-008 / cag67:67-472-007"
+    },
+    {
+      "a": "cag67:67-485-006",
+      "b": "proto_alsace:stutzheim offenheim/hengstweg",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-485-006 / cag67:67-485-005, cag67:67-485-004"
+    },
+    {
+      "a": "cag67:67-485-007",
+      "b": "proto_alsace:stutzheim offenheim/hengstweg",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-485-007 / cag67:67-485-005, cag67:67-485-004"
+    },
+    {
+      "a": "cag67:67-526-002",
+      "b": "alsace_bale:814",
+      "motif": "numéros officiels différents : 67 526 0010 / 67 526 0009"
+    },
+    {
+      "a": "necropoles:hatten seltz/hesselbusch",
+      "b": "tombes_riches:hatten seltz/eschenbusch et non hesselbusch tum 2 tombe iv",
+      "motif": "numéros officiels différents : 67 463 0006 / 67 184 0003"
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "alsace_bale:922",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "mobilier_sepult:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "necropoles:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "silos:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "tombes_afeaf24:wettolsheim ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "patriarche:0111849",
+      "b": "alsace_bale:878",
+      "motif": "numéros officiels différents : 68 070 0029 / 68 070 0026"
+    },
+    {
+      "a": "patriarche:0111849",
+      "b": "proto_alsace:didenheim/zac des collines",
+      "motif": "numéros officiels différents : 68 070 0029 / 68 070 0026"
+    },
+    {
+      "a": "patriarche:0111877",
+      "b": "proto_alsace:grassendorf bossendorf duntzenheim gougenheim schnersheim fessenheim le bas furdenheim marlenheim dahlenheim ergersheim dachstein altdorf/gazoduc canalisation ringeldorf altdorf",
+      "motif": "numéros officiels différents : 67 282 0056 / 67 080 0017"
+    },
+    {
+      "a": "patriarche:0112555",
+      "b": "alsace_bale:807",
+      "motif": "numéros officiels différents : 67 438 0012 / 67 438 0009"
+    },
+    {
+      "a": "patriarche:011287",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 1",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:011287",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 2",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:01139",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 1",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:01139",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 2",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:011630",
+      "b": "alsace_bale:865",
+      "motif": "numéros officiels différents : 67 508 0002 / 67 508 0001"
+    },
+    {
+      "a": "patriarche:011630",
+      "b": "proto_alsace:voellerdingen/lutterbacherhof",
+      "motif": "numéros officiels différents : 67 508 0002 / 67 508 0001"
+    },
+    {
+      "a": "patriarche:013963",
+      "b": "necropoles:colmar riedwihr/herten grassmatt",
+      "motif": "numéros officiels différents : 68 066 0053 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:013963",
+      "b": "tombes_riches:colmar riedwihr/herten grassmatt tum 1",
+      "motif": "numéros officiels différents : 68 066 0053 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:013964",
+      "b": "necropoles:colmar riedwihr/herten grassmatt",
+      "motif": "numéros officiels différents : 68 066 0054 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:013964",
+      "b": "tombes_riches:colmar riedwihr/herten grassmatt tum 1",
+      "motif": "numéros officiels différents : 68 066 0054 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:014303",
+      "b": "alsace_bale:932",
+      "motif": "numéros officiels différents : 67 286 0003 / 67 286 0009"
+    },
+    {
+      "a": "patriarche:014303",
+      "b": "silos:meistratzheim/foegel",
+      "motif": "numéros officiels différents : 67 286 0003 / 67 286 0009"
+    },
+    {
+      "a": "patriarche:01447",
+      "b": "proto_alsace:dachstein/geist",
+      "motif": "numéros officiels différents : 67 080 0009 / 67 080 0005"
+    },
+    {
+      "a": "patriarche:01447",
+      "b": "silos:dachstein/geist",
+      "motif": "numéros officiels différents : 67 080 0009 / 67 080 0005"
+    },
+    {
+      "a": "patriarche:01466",
+      "b": "necropoles:haguenau/kirchlach",
+      "motif": "numéros officiels différents : 67 180 0005 / 67 449 0004"
+    },
+    {
+      "a": "patriarche:015549",
+      "b": "alsace_bale:845",
+      "motif": "numéros officiels différents : 67 218 0005 / 67 218 0019"
+    },
+    {
+      "a": "patriarche:016071",
+      "b": "necropoles:hatten seltz/eschenbusch",
+      "motif": "numéros officiels différents : 67 184 0005 / 67 184 0003"
+    },
+    {
+      "a": "patriarche:016071",
+      "b": "tombes_riches:hatten seltz/eschenbuch",
+      "motif": "numéros officiels différents : 67 184 0005 / 67 184 0003"
+    },
+    {
+      "a": "patriarche:016071",
+      "b": "tombes_riches:hatten seltz/eschenbusch et non hesselbusch tum 2 tombe iv",
+      "motif": "numéros officiels différents : 67 184 0005 / 67 184 0003"
+    },
+    {
+      "a": "patriarche:016766",
+      "b": "alsace_bale:844",
+      "motif": "numéros officiels différents : 67 099 0005, 67 099 0006, 67 099 0007, 67 099 0008 / 67 099 0001, 67 099 0013, 67 099 0019"
+    },
+    {
+      "a": "patriarche:017523",
+      "b": "proto_alsace:oberhaslach/petit ringelsberg",
+      "motif": "numéros officiels différents : 67 342 0012 / 67 342 0001"
+    },
+    {
+      "a": "patriarche:017524",
+      "b": "proto_alsace:oberhaslach/nideck",
+      "motif": "numéros officiels différents : 67 342 0011 / 67 342 0001"
+    },
+    {
+      "a": "patriarche:017750",
+      "b": "alsace_bale:814",
+      "motif": "numéros officiels différents : 67 526 0010 / 67 526 0009"
+    },
+    {
+      "a": "patriarche:017883",
+      "b": "alsace_bale:927",
+      "motif": "numéros officiels différents : 67 212 0014 / 67 212 0010"
+    },
+    {
+      "a": "patriarche:017883",
+      "b": "proto_alsace:holtzheim/altmatt",
+      "motif": "numéros officiels différents : 67 212 0014 / 67 212 0010"
+    },
+    {
+      "a": "patriarche:019736",
+      "b": "proto_alsace:wolfisheim/zac du herrenwasser westermatt",
+      "motif": "numéros officiels différents : 67 551 0010 / 67 551 0004"
+    },
+    {
+      "a": "patriarche:019893",
+      "b": "proto_alsace:didenheim mulhouse morschwiller le bas/rocade ouest de mulhouse",
+      "motif": "numéros officiels différents : 68 218 0008 / 68 070 0016"
+    },
+    {
+      "a": "proto_alsace:brumath/stephansfeld entre les pavillons sainte barbe et sainte agnes",
+      "b": "proto_alsace:brumath/stephansfeld",
+      "motif": "numéros officiels différents : 67 067 0017 / 67 067 0083"
+    },
+    {
+      "a": "proto_alsace:colmar/herten grasmatt riedwhir i ii iii",
+      "b": "necropoles:colmar riedwihr/herten grassmatt",
+      "motif": "numéros officiels différents : 68 066 0054 / 68 066 0008"
+    },
+    {
+      "a": "proto_alsace:grassendorf bossendorf duntzenheim gougenheim schnersheim fessenheim le bas furdenheim marlenheim dahlenheim ergersheim dachstein altdorf/gazoduc canalisation ringeldorf altdorf",
+      "b": "proto_alsace:furdenheim/gazoduc",
+      "motif": "numéros officiels différents : 67 080 0017 / 67 150 0009"
+    },
+    {
+      "a": "proto_alsace:grassendorf bossendorf duntzenheim gougenheim schnersheim fessenheim le bas furdenheim marlenheim dahlenheim ergersheim dachstein altdorf/gazoduc canalisation ringeldorf altdorf",
+      "b": "proto_alsace:marlenheim/gazoduc",
+      "motif": "numéros officiels différents : 67 080 0017 / 67 282 0056"
+    },
+    {
+      "a": "proto_alsace:griesheim sur souffel/flaschen cos 4 2",
+      "b": "silos:griesheim sur souffel/flaschen",
+      "motif": "alsace_bale:26 et silos:griesheim sur souffel/flaschen sont à 67248 m"
+    },
+    {
+      "a": "proto_alsace:haguenau/kirchlach",
+      "b": "necropoles:haguenau/kirchlach",
+      "motif": "numéros officiels différents : 67 180 0005 / 67 449 0004"
+    },
+    {
+      "a": "proto_alsace:meyenheim/muehfeld rue de la corvee propriete wolf",
+      "b": "proto_alsace:meyenheim/muehlfeld",
+      "motif": "numéros officiels différents : 68 205 0015 / 68 205 0013"
+    },
+    {
+      "a": "proto_alsace:strasbourg koenigshoffen/rue des comtes",
+      "b": "silos:strasbourg/rue des comtes",
+      "motif": "alsace_bale:834 et silos:strasbourg/rue des comtes sont à 460 m"
+    },
+    {
+      "a": "proto_alsace:wettolsheim/ricoh",
+      "b": "mobilier_sepult:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "proto_alsace:wettolsheim/ricoh",
+      "b": "necropoles:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "proto_alsace:wettolsheim/ricoh",
+      "b": "tombes_afeaf24:wettolsheim ricoh",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "proto_alsace:wettolsheim/usine ricoh 2",
+      "b": "silos:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0003 / 68 365 0014"
+    },
+    {
+      "a": "tombes_riches:fameck/rue d uckange",
+      "b": "mobilier_sepult:fameck/rue d uckange",
+      "motif": "necropoles:fameck/rue d uckange et mobilier_sepult:fameck/rue d uckange sont à 502 m"
+    },
+    {
+      "a": "alsace_bale:195",
+      "b": "silos:berstett/langenberg",
+      "motif": "alsace_bale:939 et silos:berstett/langenberg sont à 452 m"
+    },
+    {
+      "a": "alsace_bale:103",
+      "b": "proto_alsace:houssen/lotissement le cedre bleu",
+      "motif": "numéros officiels différents : 68 146 0015 / 68 146 0016"
+    },
+    {
+      "a": "alsace_bale:110",
+      "b": "proto_alsace:didenheim mulhouse morschwiller le bas/rocade ouest de mulhouse",
+      "motif": "numéros officiels différents : 68 218 0008 / 68 070 0016"
+    },
+    {
+      "a": "alsace_bale:110",
+      "b": "proto_alsace:mulhouse/rocade ouest",
+      "motif": "numéros officiels différents : 68 218 0008 / 68 070 0016"
+    },
+    {
+      "a": "alsace_bale:121",
+      "b": "proto_alsace:rixheim/zac le petit prince",
+      "motif": "alsace_bale:121 et alsace_bale:911 sont à 410 m"
+    },
+    {
+      "a": "alsace_bale:124",
+      "b": "proto_alsace:sainte croix en plaine/jebsen boden",
+      "motif": "numéros officiels différents : 68 295 0034 / 68 295 0032"
+    },
+    {
+      "a": "alsace_bale:128",
+      "b": "proto_alsace:sausheim/rixheimerfeld",
+      "motif": "alsace_bale:128 et alsace_bale:914 sont à 1525 m"
+    },
+    {
+      "a": "alsace_bale:135",
+      "b": "proto_alsace:wettolsheim/ricoh",
+      "motif": "numéros officiels différents : 68 365 0014 / 68 365 0015"
+    },
+    {
+      "a": "alsace_bale:135",
+      "b": "proto_alsace:wettolsheim/usine ricoh 2",
+      "motif": "numéros officiels différents : 68 365 0014 / 68 365 0003"
+    },
+    {
+      "a": "alsace_bale:199",
+      "b": "proto_alsace:achenheim breuschwickersheim ernolsheim sur bruche ittenheim kolbsheim osthoffen/contournement ouest de strasbourg troncon 2 a355",
+      "motif": "alsace_bale:199 et alsace_bale:188 sont à 1243 m"
+    },
+    {
+      "a": "alsace_bale:203",
+      "b": "proto_alsace:brumath/stephansfeld entre les pavillons sainte barbe et sainte agnes",
+      "motif": "numéros officiels différents : 67 067 0083 / 67 067 0017"
+    },
+    {
+      "a": "alsace_bale:206",
+      "b": "proto_alsace:brumath/les tilleuls",
+      "motif": "alsace_bale:206 et alsace_bale:204 sont à 978 m"
+    },
+    {
+      "a": "alsace_bale:206",
+      "b": "proto_alsace:brumath/lotissement les tilleuls rue dr a schweitzer",
+      "motif": "alsace_bale:206 et alsace_bale:204 sont à 978 m"
+    },
+    {
+      "a": "alsace_bale:206",
+      "b": "proto_alsace:brumath/rue du docteur schweitzer lotissement les tilleuls",
+      "motif": "alsace_bale:206 et alsace_bale:204 sont à 978 m"
+    },
+    {
+      "a": "alsace_bale:226",
+      "b": "proto_alsace:erstein/grassweg pae",
+      "motif": "alsace_bale:226 et alsace_bale:227 sont à 652 m"
+    },
+    {
+      "a": "alsace_bale:226",
+      "b": "proto_alsace:erstein/grasweg",
+      "motif": "alsace_bale:226 et alsace_bale:227 sont à 652 m"
+    },
+    {
+      "a": "alsace_bale:226",
+      "b": "proto_alsace:erstein/grasweg pape",
+      "motif": "alsace_bale:226 et alsace_bale:227 sont à 652 m"
+    },
+    {
+      "a": "alsace_bale:230",
+      "b": "proto_alsace:fegersheim/ohnheim lotissement gentil home est ii",
+      "motif": "numéros officiels différents : 67 137 0026 / 67 137 0024"
+    },
+    {
+      "a": "alsace_bale:231",
+      "b": "proto_alsace:fegersheim/ohnheim lotissement gentil home est ii",
+      "motif": "numéros officiels différents : 67 137 0026 / 67 137 0024"
+    },
+    {
+      "a": "alsace_bale:235",
+      "b": "proto_alsace:grassendorf bossendorf duntzenheim gougenheim schnersheim fessenheim le bas furdenheim marlenheim dahlenheim ergersheim dachstein altdorf/gazoduc canalisation ringeldorf altdorf",
+      "motif": "numéros officiels différents : 67 150 0009 / 67 080 0017"
+    },
+    {
+      "a": "alsace_bale:237",
+      "b": "proto_alsace:dachstein/gazoduc",
+      "motif": "numéros officiels différents : 67 150 0009 / 67 080 0017"
+    },
+    {
+      "a": "alsace_bale:237",
+      "b": "proto_alsace:fessenheim le bas/gazoduc 2008 zone 8",
+      "motif": "numéros officiels différents : 67 150 0009 / 67 080 0017"
+    },
+    {
+      "a": "alsace_bale:237",
+      "b": "proto_alsace:grassendorf bossendorf duntzenheim gougenheim schnersheim fessenheim le bas furdenheim marlenheim dahlenheim ergersheim dachstein altdorf/gazoduc canalisation ringeldorf altdorf",
+      "motif": "numéros officiels différents : 67 150 0009 / 67 080 0017"
+    },
+    {
+      "a": "alsace_bale:237",
+      "b": "proto_alsace:marlenheim/gazoduc",
+      "motif": "numéros officiels différents : 67 150 0009 / 67 282 0056"
+    },
+    {
+      "a": "alsace_bale:238",
+      "b": "proto_alsace:geispolsheim/sabliere oesch schwobenfeld",
+      "motif": "numéros officiels différents : 67 152 0041 / 67 152 0027"
+    },
+    {
+      "a": "alsace_bale:244~2",
+      "b": "proto_alsace:gougenheim/lgv steinbrunnen",
+      "motif": "alsace_bale:244~2 et silos:gougenheim/steinbrunnen sont à 910 m"
+    },
+    {
+      "a": "alsace_bale:245",
+      "b": "proto_alsace:gingsheim/lgv est europeenne 2e phase steinbrunnen aschenbuckel",
+      "motif": "alsace_bale:245 et alsace_bale:244~2 sont à 632 m"
+    },
+    {
+      "a": "alsace_bale:245",
+      "b": "proto_alsace:gingsheim/steinbrunnen aschenbuckel",
+      "motif": "alsace_bale:245 et alsace_bale:244~2 sont à 632 m"
+    },
+    {
+      "a": "alsace_bale:256",
+      "b": "proto_alsace:hindisheim/borot",
+      "motif": "alsace_bale:256 et alsace_bale:926 sont à 2482 m"
+    },
+    {
+      "a": "alsace_bale:256",
+      "b": "proto_alsace:hindisheim/eberschal et borot",
+      "motif": "alsace_bale:256 et alsace_bale:926 sont à 2482 m"
+    },
+    {
+      "a": "alsace_bale:274~2",
+      "b": "proto_alsace:lampertheim mundolsheim reichstett vendenheim/zone commerciale nord",
+      "motif": "alsace_bale:274~2 et alsace_bale:274 sont à 348 m"
+    },
+    {
+      "a": "alsace_bale:285",
+      "b": "proto_alsace:meistratzheim/station d epuration",
+      "motif": "alsace_bale:285 et silos:meistratzheim/pfett station d epuration sont à 46978 m"
+    },
+    {
+      "a": "alsace_bale:322",
+      "b": "proto_alsace:hatten/reseau de chaleur",
+      "motif": "alsace_bale:322 et alsace_bale:952 sont à 5113 m"
+    },
+    {
+      "a": "alsace_bale:322",
+      "b": "proto_alsace:kesseldorf/reseau de chaleur",
+      "motif": "alsace_bale:322 et alsace_bale:954 sont à 899 m"
+    },
+    {
+      "a": "alsace_bale:322",
+      "b": "proto_alsace:rittershoffen/reseau de chaleur",
+      "motif": "alsace_bale:322 et alsace_bale:1005 sont à 7798 m"
+    },
+    {
+      "a": "alsace_bale:340",
+      "b": "proto_alsace:scherwiller/zac du giessen",
+      "motif": "alsace_bale:340 et alsace_bale:915 sont à 363 m"
+    },
+    {
+      "a": "alsace_bale:402",
+      "b": "proto_alsace:colmar/herten grasmatt riedwhir i ii iii",
+      "motif": "numéros officiels différents : 68 066 0008 / 68 066 0054"
+    },
+    {
+      "a": "alsace_bale:403",
+      "b": "proto_alsace:colmar/cavalerie",
+      "motif": "alsace_bale:403 et alsace_bale:401 sont à 329 m"
+    },
+    {
+      "a": "alsace_bale:403",
+      "b": "proto_alsace:colmar/les casernes de cavalerie",
+      "motif": "alsace_bale:403 et alsace_bale:401 sont à 329 m"
+    },
+    {
+      "a": "alsace_bale:407",
+      "b": "proto_alsace:colmar houssen/base de loisirs graviere",
+      "motif": "alsace_bale:407 et alsace_bale:406 sont à 578 m"
+    },
+    {
+      "a": "alsace_bale:407",
+      "b": "proto_alsace:houssen/graviere base de loisirs",
+      "motif": "alsace_bale:407 et alsace_bale:406 sont à 578 m"
+    },
+    {
+      "a": "alsace_bale:411",
+      "b": "proto_alsace:didenheim/zac des collines",
+      "motif": "alsace_bale:411 et alsace_bale:878 sont à 392 m"
+    },
+    {
+      "a": "alsace_bale:43",
+      "b": "tombes_riches:hatten seltz/eschenbusch et non hesselbusch tum 2 tombe iv",
+      "motif": "numéros officiels différents : 67 463 0006 / 67 184 0003"
+    },
+    {
+      "a": "alsace_bale:456",
+      "b": "proto_alsace:hattstatt/ziegelsheuer lotissement les residences du vignoble",
+      "motif": "numéros officiels différents : 68 123 0010 / 68 123 0012"
+    },
+    {
+      "a": "alsace_bale:494",
+      "b": "proto_alsace:meyenheim/muehfeld rue de la corvee propriete wolf",
+      "motif": "numéros officiels différents : 68 205 0013 / 68 205 0015"
+    },
+    {
+      "a": "alsace_bale:495",
+      "b": "proto_alsace:meyenheim/muehfeld rue de la corvee propriete wolf",
+      "motif": "numéros officiels différents : 68 205 0013 / 68 205 0015"
+    },
+    {
+      "a": "alsace_bale:503~2",
+      "b": "proto_alsace:mulhouse morschwiller le bas/grossaecker ungeheuer hoelzle zac parc des collines 1 projet ikea",
+      "motif": "alsace_bale:503~2 et alsace_bale:503 sont à 364 m"
+    },
+    {
+      "a": "alsace_bale:503~2",
+      "b": "proto_alsace:mulhouse morschwiller le bas/grossaecker ungeheuer hoelzle zac parc des collines 1 projet ikea phase 2",
+      "motif": "alsace_bale:503~2 et alsace_bale:503 sont à 364 m"
+    },
+    {
+      "a": "alsace_bale:503~3",
+      "b": "proto_alsace:mulhouse morschwiller le bas/grossaecker ungeheuer hoelzle zac parc des collines 1 projet ikea",
+      "motif": "alsace_bale:503~2 et alsace_bale:503 sont à 364 m"
+    },
+    {
+      "a": "alsace_bale:503~3",
+      "b": "proto_alsace:mulhouse morschwiller le bas/grossaecker ungeheuer hoelzle zac parc des collines 1 projet ikea phase 2",
+      "motif": "alsace_bale:503~2 et alsace_bale:503 sont à 364 m"
+    },
+    {
+      "a": "alsace_bale:72",
+      "b": "proto_alsace:schweighouse sur moder/ancienne sabliere quirin",
+      "motif": "alsace_bale:72 et alsace_bale:828 sont à 1644 m"
+    },
+    {
+      "a": "alsace_bale:72",
+      "b": "proto_alsace:schweighouse sur moder/sabliere quirin",
+      "motif": "alsace_bale:72 et alsace_bale:828 sont à 1644 m"
+    },
+    {
+      "a": "alsace_bale:739",
+      "b": "proto_alsace:mittelhausen/liesbuehl gimbretter weg",
+      "motif": "alsace_bale:739 et silos:mittelhausen/liesbuehl gimbretter weg lgv 10 1 sont à 1088 m"
+    },
+    {
+      "a": "alsace_bale:75",
+      "b": "proto_alsace:seltz/eicherlgarten ens 31",
+      "motif": "alsace_bale:75 et alsace_bale:41 sont à 1383 m"
+    },
+    {
+      "a": "alsace_bale:752",
+      "b": "proto_alsace:souffelweyersheim/lot les sept arpents",
+      "motif": "alsace_bale:752 et silos:souffelweyersheim/les sept arpents sont à 455 m"
+    },
+    {
+      "a": "alsace_bale:754",
+      "b": "proto_alsace:vendenheim/rive droite du muhlbaechel cos 5 5",
+      "motif": "alsace_bale:754 et alsace_bale:968 sont à 1480 m"
+    },
+    {
+      "a": "alsace_bale:90",
+      "b": "proto_alsace:colmar/herten grasmatt riedwhir i ii iii",
+      "motif": "numéros officiels différents : 68 066 0008 / 68 066 0054"
+    },
+    {
+      "a": "alsace_bale:942",
+      "b": "proto_alsace:sierentz/grassweg",
+      "motif": "alsace_bale:942 et alsace_bale:131 sont à 511 m"
+    },
+    {
+      "a": "alsace_bale:942",
+      "b": "proto_alsace:sierentz/grassweg schluck",
+      "motif": "alsace_bale:942 et alsace_bale:131 sont à 511 m"
+    },
+    {
+      "a": "alsace_bale:942",
+      "b": "tombes_afeaf24:sierentz grassweg 2021",
+      "motif": "alsace_bale:942 et alsace_bale:131 sont à 511 m"
+    },
+    {
+      "a": "cag67:67-060-021",
+      "b": "proto_alsace:bourgheim/burggartenreben",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-060-021 / cag67:67-060-004#1"
+    },
+    {
+      "a": "cag67:67-067-001#1",
+      "b": "alsace_bale:206",
+      "motif": "alsace_bale:204 et alsace_bale:206 sont à 978 m"
+    },
+    {
+      "a": "cag67:67-067-006",
+      "b": "alsace_bale:819",
+      "motif": "numéros officiels différents : 67 067 0064 / 67 067 0083"
+    },
+    {
+      "a": "cag67:67-067-006",
+      "b": "proto_alsace:brumath/stephansfeld",
+      "motif": "numéros officiels différents : 67 067 0064 / 67 067 0083"
+    },
+    {
+      "a": "cag67:67-067-015",
+      "b": "alsace_bale:204",
+      "motif": "numéros officiels différents : 67 067 0010 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-015",
+      "b": "proto_alsace:brumath/les tilleuls",
+      "motif": "numéros officiels différents : 67 067 0010 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-015",
+      "b": "proto_alsace:brumath/lotissement les tilleuls rue dr a schweitzer",
+      "motif": "numéros officiels différents : 67 067 0010 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-041",
+      "b": "alsace_bale:204",
+      "motif": "numéros officiels différents : 67 067 0012 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-041",
+      "b": "alsace_bale:206",
+      "motif": "numéros officiels différents : 67 067 0012 / 67 067 0010"
+    },
+    {
+      "a": "cag67:67-067-041",
+      "b": "proto_alsace:brumath/les tilleuls",
+      "motif": "numéros officiels différents : 67 067 0012 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-041",
+      "b": "proto_alsace:brumath/lotissement les tilleuls rue dr a schweitzer",
+      "motif": "numéros officiels différents : 67 067 0012 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-046",
+      "b": "alsace_bale:204",
+      "motif": "numéros officiels différents : 67 067 0052 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-046",
+      "b": "alsace_bale:206",
+      "motif": "numéros officiels différents : 67 067 0052 / 67 067 0010"
+    },
+    {
+      "a": "cag67:67-067-046",
+      "b": "proto_alsace:brumath/les tilleuls",
+      "motif": "numéros officiels différents : 67 067 0052 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-046",
+      "b": "proto_alsace:brumath/lotissement les tilleuls rue dr a schweitzer",
+      "motif": "numéros officiels différents : 67 067 0052 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-050",
+      "b": "alsace_bale:819",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-067-050 / cag67:67-067-048"
+    },
+    {
+      "a": "cag67:67-067-050",
+      "b": "proto_alsace:brumath/stephansfeld",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-067-050 / cag67:67-067-048"
+    },
+    {
+      "a": "cag67:67-067-055",
+      "b": "alsace_bale:204",
+      "motif": "numéros officiels différents : 67 067 0028 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-055",
+      "b": "alsace_bale:206",
+      "motif": "numéros officiels différents : 67 067 0028 / 67 067 0010"
+    },
+    {
+      "a": "cag67:67-067-055",
+      "b": "proto_alsace:brumath/les tilleuls",
+      "motif": "numéros officiels différents : 67 067 0028 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-067-055",
+      "b": "proto_alsace:brumath/lotissement les tilleuls rue dr a schweitzer",
+      "motif": "numéros officiels différents : 67 067 0028 / 67 067 0003, 67 067 0007, 67 067 0063, 67 067 0080"
+    },
+    {
+      "a": "cag67:67-099-009",
+      "b": "proto_alsace:domfessel/lampertsaecker",
+      "motif": "numéros officiels différents : 67 099 0009, 67 099 0010, 67 099 0011, 67 099 0012 / 67 099 0001, 67 099 0013, 67 099 0019"
+    },
+    {
+      "a": "cag67:67-151-005",
+      "b": "proto_alsace:gambsheim/graviere et sabliere veltz vix",
+      "motif": "numéros officiels différents : 67 151 0013 / 67 151 0005"
+    },
+    {
+      "a": "cag67:67-152-014#2",
+      "b": "proto_alsace:geispolsheim/bruechel i",
+      "motif": "numéros officiels différents : 67 152 0024 / 67 152 0001"
+    },
+    {
+      "a": "cag67:67-180-001",
+      "b": "alsace_bale:36",
+      "motif": "necropoles:haguenau/schelmenhofstatt et alsace_bale:36 sont à 14548 m"
+    },
+    {
+      "a": "cag67:67-180-015",
+      "b": "necropoles:haguenau/kirchlach",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-015 / cag67:67-449-001"
+    },
+    {
+      "a": "cag67:67-180-024",
+      "b": "alsace_bale:37",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-024 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-180-025",
+      "b": "alsace_bale:37",
+      "motif": "numéros officiels différents : 67 180 0007 / 67 180 0028"
+    },
+    {
+      "a": "cag67:67-180-026",
+      "b": "alsace_bale:37",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-026 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-180-026",
+      "b": "necropoles:haguenau/schirrheinerweg",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-026 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-180-026",
+      "b": "patriarche:01184",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-026 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-180-026",
+      "b": "tombes_riches:haguenau/schirrheinerweg tum 6 tombe iii",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-180-026 / cag67:67-180-014"
+    },
+    {
+      "a": "cag67:67-194-004",
+      "b": "alsace_bale:48",
+      "motif": "numéros officiels différents : 67 194 0004 / 67 194 0006"
+    },
+    {
+      "a": "cag67:67-194-004",
+      "b": "necropoles:herrlisheim/auwald",
+      "motif": "numéros officiels différents : 67 194 0004 / 67 194 0006"
+    },
+    {
+      "a": "cag67:67-194-006",
+      "b": "alsace_bale:48",
+      "motif": "numéros officiels différents : 67 194 0008 / 67 194 0006"
+    },
+    {
+      "a": "cag67:67-194-006",
+      "b": "necropoles:herrlisheim/auwald",
+      "motif": "numéros officiels différents : 67 194 0008 / 67 194 0006"
+    },
+    {
+      "a": "cag67:67-264-002",
+      "b": "alsace_bale:54",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-002",
+      "b": "alsace_bale:55",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-002",
+      "b": "alsace_bale:56",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-003",
+      "b": "alsace_bale:54",
+      "motif": "numéros officiels différents : 67 264 0009 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-003",
+      "b": "alsace_bale:55",
+      "motif": "numéros officiels différents : 67 264 0009 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-003",
+      "b": "alsace_bale:56",
+      "motif": "numéros officiels différents : 67 264 0009 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-003",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 1",
+      "motif": "numéros officiels différents : 67 264 0009 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-003",
+      "b": "necropoles:leutenheim haguenau/koenigsbruck groupe 2",
+      "motif": "numéros officiels différents : 67 264 0009 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-004",
+      "b": "alsace_bale:54",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-004",
+      "b": "alsace_bale:55",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-004",
+      "b": "alsace_bale:56",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-009",
+      "b": "alsace_bale:54",
+      "motif": "numéros officiels différents : 67 264 0013 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-009",
+      "b": "alsace_bale:55",
+      "motif": "numéros officiels différents : 67 264 0013 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-264-009",
+      "b": "alsace_bale:56",
+      "motif": "numéros officiels différents : 67 264 0013 / 67 264 0007"
+    },
+    {
+      "a": "cag67:67-286-001",
+      "b": "alsace_bale:286",
+      "motif": "numéros officiels différents : 67 286 0003 / 67 286 0009"
+    },
+    {
+      "a": "cag67:67-302-003",
+      "b": "alsace_bale:850",
+      "motif": "numéros officiels différents : 67 302 0002 / 67 302 0003"
+    },
+    {
+      "a": "cag67:67-302-003",
+      "b": "proto_alsace:monswiller/zornhof",
+      "motif": "numéros officiels différents : 67 302 0002 / 67 302 0003"
+    },
+    {
+      "a": "cag67:67-338-002",
+      "b": "patriarche:011599",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-338-002 / cag67:67-338-001"
+    },
+    {
+      "a": "cag67:67-338-009",
+      "b": "patriarche:013030",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-338-009 / cag67:67-338-004"
+    },
+    {
+      "a": "cag67:67-360-008",
+      "b": "necropoles:ohnenheim/niederschley",
+      "motif": "numéros officiels différents : 67 360 0013 / 67 360 0001"
+    },
+    {
+      "a": "cag67:67-360-008",
+      "b": "tombes_riches:ohnenheim/niederschley tumulus 9",
+      "motif": "numéros officiels différents : 67 360 0013 / 67 360 0001"
+    },
+    {
+      "a": "cag67:67-365-002",
+      "b": "proto_alsace:ostwald/graviere gerig",
+      "motif": "numéros officiels différents : 67 365 0001 / 67 365 0008"
+    },
+    {
+      "a": "cag67:67-411-007#3",
+      "b": "alsace_bale:329",
+      "motif": "numéros officiels différents : 67 411 0041 / 67 411 0050"
+    },
+    {
+      "a": "cag67:67-412-002",
+      "b": "proto_alsace:rossfeld/platzfeld",
+      "motif": "numéros officiels différents : 67 412 0001 / 67 412 0005"
+    },
+    {
+      "a": "cag67:67-425-005",
+      "b": "alsace_bale:853",
+      "motif": "numéros officiels différents : 67 425 0016 / 67 425 0006, 67 425 0007"
+    },
+    {
+      "a": "cag67:67-425-005",
+      "b": "proto_alsace:saint jean saverne/mont saint michel",
+      "motif": "numéros officiels différents : 67 425 0016 / 67 425 0006, 67 425 0007"
+    },
+    {
+      "a": "cag67:67-458-001",
+      "b": "alsace_bale:72",
+      "motif": "alsace_bale:828 et alsace_bale:72 sont à 1644 m"
+    },
+    {
+      "a": "cag67:67-465-005",
+      "b": "necropoles:sessenheim/goethehugel",
+      "motif": "numéros officiels différents : 67 465 0012 / 67 465 0002"
+    },
+    {
+      "a": "cag67:67-471-014",
+      "b": "patriarche:0110267",
+      "motif": "réunirait deux notices séparées par l'auteur du CAG : cag67:67-471-014 / cag67:67-471-007"
+    },
+    {
+      "a": "cag67:67-519-001",
+      "b": "proto_alsace:la wantzenau/kirchacker",
+      "motif": "numéros officiels différents : 67 519 0001 / 67 519 0006"
+    },
+    {
+      "a": "cag67:67-520-015",
+      "b": "alsace_bale:369",
+      "motif": "numéros officiels différents : 67 520 0008 / 67 520 0017"
+    },
+    {
+      "a": "cag67:67-526-001",
+      "b": "alsace_bale:370",
+      "motif": "numéros officiels différents : 67 526 0003 / 67 526 0007"
+    },
+    {
+      "a": "cag67:67-526-002",
+      "b": "alsace_bale:371",
+      "motif": "numéros officiels différents : 67 526 0010 / 67 526 0009"
+    },
+    {
+      "a": "cag67:67-526-002",
+      "b": "alsace_bale:371~2",
+      "motif": "numéros officiels différents : 67 526 0010 / 67 526 0009"
+    },
+    {
+      "a": "patriarche:0110060",
+      "b": "silos:ensisheim/reguisheimer feld zaid tranche 3",
+      "motif": "alsace_bale:98 et silos:ensisheim/reguisheimer feld zaid tranche 3 sont à 407 m"
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "alsace_bale:135",
+      "motif": "numéros officiels différents : 68 365 0015 / 68 365 0014"
+    },
+    {
+      "a": "patriarche:0111333",
+      "b": "alsace_bale:285",
+      "motif": "silos:meistratzheim/pfett station d epuration et alsace_bale:285 sont à 46978 m"
+    },
+    {
+      "a": "patriarche:0111543",
+      "b": "alsace_bale:411",
+      "motif": "numéros officiels différents : 68 070 0026 / 68 070 0029"
+    },
+    {
+      "a": "patriarche:0111772",
+      "b": "alsace_bale:329",
+      "motif": "numéros officiels différents : 67 411 0067 / 67 411 0050"
+    },
+    {
+      "a": "patriarche:0111873",
+      "b": "alsace_bale:237",
+      "motif": "numéros officiels différents : 67 080 0017 / 67 150 0009"
+    },
+    {
+      "a": "patriarche:0111877",
+      "b": "alsace_bale:237",
+      "motif": "numéros officiels différents : 67 282 0056 / 67 150 0009"
+    },
+    {
+      "a": "patriarche:0112830",
+      "b": "alsace_bale:942",
+      "motif": "alsace_bale:131 et alsace_bale:942 sont à 511 m"
+    },
+    {
+      "a": "patriarche:011287",
+      "b": "alsace_bale:54",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:011287",
+      "b": "alsace_bale:55",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:011287",
+      "b": "alsace_bale:56",
+      "motif": "numéros officiels différents : 67 264 0008 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:01139",
+      "b": "alsace_bale:54",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:01139",
+      "b": "alsace_bale:55",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:01139",
+      "b": "alsace_bale:56",
+      "motif": "numéros officiels différents : 67 264 0006 / 67 264 0007"
+    },
+    {
+      "a": "patriarche:01186",
+      "b": "alsace_bale:36",
+      "motif": "necropoles:haguenau/schelmenhofstatt et alsace_bale:36 sont à 14548 m"
+    },
+    {
+      "a": "patriarche:013393",
+      "b": "alsace_bale:549",
+      "motif": "numéros officiels différents : 68 309 0009 / 68 309 0013"
+    },
+    {
+      "a": "patriarche:013963",
+      "b": "alsace_bale:402",
+      "motif": "numéros officiels différents : 68 066 0053 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:013963",
+      "b": "alsace_bale:90",
+      "motif": "numéros officiels différents : 68 066 0053 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:013964",
+      "b": "alsace_bale:402",
+      "motif": "numéros officiels différents : 68 066 0054 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:013964",
+      "b": "alsace_bale:90",
+      "motif": "numéros officiels différents : 68 066 0054 / 68 066 0008"
+    },
+    {
+      "a": "patriarche:014303",
+      "b": "alsace_bale:286",
+      "motif": "numéros officiels différents : 67 286 0003 / 67 286 0009"
+    },
+    {
+      "a": "patriarche:014368",
+      "b": "alsace_bale:126",
+      "motif": "numéros officiels différents : 68 297 0010 / 68 297 0011"
+    },
+    {
+      "a": "patriarche:014368",
+      "b": "necropoles:saint louis/ritty heidenwald",
+      "motif": "numéros officiels différents : 68 297 0010 / 68 297 0011"
+    },
+    {
+      "a": "patriarche:014400",
+      "b": "alsace_bale:126",
+      "motif": "numéros officiels différents : 68 297 0009 / 68 297 0011"
+    },
+    {
+      "a": "patriarche:014400",
+      "b": "necropoles:saint louis/ritty heidenwald",
+      "motif": "numéros officiels différents : 68 297 0009 / 68 297 0011"
+    },
+    {
+      "a": "patriarche:016071",
+      "b": "alsace_bale:42",
+      "motif": "numéros officiels différents : 67 184 0005 / 67 184 0003"
+    },
+    {
+      "a": "patriarche:017750",
+      "b": "alsace_bale:371",
+      "motif": "numéros officiels différents : 67 526 0010 / 67 526 0009"
+    },
+    {
+      "a": "patriarche:017750",
+      "b": "alsace_bale:371~2",
+      "motif": "numéros officiels différents : 67 526 0010 / 67 526 0009"
+    },
+    {
+      "a": "patriarche:018811",
+      "b": "alsace_bale:407",
+      "motif": "alsace_bale:406 et alsace_bale:407 sont à 578 m"
+    },
+    {
+      "a": "patriarche:019736",
+      "b": "silos:wolfisheim/westermatt",
+      "motif": "numéros officiels différents : 67 551 0010 / 67 551 0004"
+    },
+    {
+      "a": "proto_alsace:didenheim mulhouse morschwiller le bas/rocade ouest de mulhouse",
+      "b": "necropoles:mulhouse/rocade ouest",
+      "motif": "numéros officiels différents : 68 070 0016 / 68 218 0008"
+    },
+    {
+      "a": "proto_alsace:ensisheim/reguisheimer feld zaid tranche 3",
+      "b": "silos:ensisheim/reguisheimer feld zaid tranche 3",
+      "motif": "alsace_bale:98 et silos:ensisheim/reguisheimer feld zaid tranche 3 sont à 407 m"
+    },
+    {
+      "a": "proto_alsace:houssen/lotissement le cedre bleu",
+      "b": "necropoles:houssen/rue du cedre bleu lot le cedre bleu",
+      "motif": "numéros officiels différents : 68 146 0016 / 68 146 0015"
+    },
+    {
+      "a": "proto_alsace:mulhouse/rocade ouest",
+      "b": "necropoles:mulhouse/rocade ouest",
+      "motif": "numéros officiels différents : 68 070 0016 / 68 218 0008"
+    },
+    {
+      "a": "proto_alsace:sainte croix en plaine/jebsen boden",
+      "b": "necropoles:sainte croix en plaine/jebsen boden dont zone artisanale groupe nord 2 fouilles 1 diagnostic et prospection magnetique en 2009",
+      "motif": "numéros officiels différents : 68 295 0032 / 68 295 0034"
+    },
+    {
+      "a": "proto_alsace:sausheim/rixheimerfeld",
+      "b": "necropoles:sausheim/rixheimerfeld",
+      "motif": "alsace_bale:914 et alsace_bale:128 sont à 1525 m"
+    },
+    {
+      "a": "silos:ensisheim/reguisheimer feld zaid tranche 3",
+      "b": "tombes_afeaf24:ensisheim reguisheimer feld zaid tranche 3",
+      "motif": "silos:ensisheim/reguisheimer feld zaid tranche 3 et alsace_bale:98 sont à 407 m"
+    }
+  ],
+  "paires": {
+    "a_arbitrer": 467,
+    "identique": 255,
+    "meme_lieu": 1130,
+    "probable": 1611
+  },
+  "paires_comparees": 55824,
+  "par_source": {
+    "adab_2011": {
+      "enregistrements": 655,
+      "lignes_lues": 656,
+      "points_precis": 122,
+      "regroupes": 52
+    },
+    "afeaf_2026": {
+      "enregistrements": 27,
+      "lignes_lues": 27,
+      "points_precis": 0,
+      "regroupes": 8
+    },
+    "alsace_bale": {
+      "enregistrements": 1083,
+      "lignes_lues": 1083,
+      "points_precis": 921,
+      "regroupes": 507
+    },
+    "cag67": {
+      "enregistrements": 1816,
+      "lignes_lues": 1816,
+      "points_precis": 0,
+      "regroupes": 246
+    },
+    "ea_fr": {
+      "enregistrements": 33,
+      "lignes_lues": 42,
+      "points_precis": 33,
+      "regroupes": 32
+    },
+    "loup_bernard": {
+      "enregistrements": 105,
+      "lignes_lues": 116,
+      "points_precis": 0,
+      "regroupes": 7
+    },
+    "mobilier_sepult": {
+      "enregistrements": 32,
+      "lignes_lues": 310,
+      "points_precis": 21,
+      "regroupes": 24
+    },
+    "necropoles": {
+      "enregistrements": 278,
+      "lignes_lues": 339,
+      "points_precis": 243,
+      "regroupes": 118
+    },
+    "patriarche": {
+      "enregistrements": 836,
+      "lignes_lues": 836,
+      "points_precis": 0,
+      "regroupes": 275
+    },
+    "proto_alsace": {
+      "enregistrements": 909,
+      "lignes_lues": 1127,
+      "points_precis": 0,
+      "regroupes": 504
+    },
+    "silos": {
+      "enregistrements": 46,
+      "lignes_lues": 81,
+      "points_precis": 37,
+      "regroupes": 29
+    },
+    "tombes_afeaf24": {
+      "enregistrements": 20,
+      "lignes_lues": 400,
+      "points_precis": 0,
+      "regroupes": 7
+    },
+    "tombes_riches": {
+      "enregistrements": 91,
+      "lignes_lues": 107,
+      "points_precis": 0,
+      "regroupes": 48
+    }
+  },
+  "plus_grand_groupe": 10
+}

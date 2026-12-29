@@ -1,0 +1,23 @@
+{
+  "anomalies": [
+    "67-067: index 53* après 51* (p. 225)",
+    "67-437: index 6* après 6* (p. 563)",
+    "67-458: index 3* après 1* (p. 590)",
+    "67-520: index 15* après 12* (p. 635)",
+    "commune: saut de numérotation 562 -> 999 (p. 658)"
+  ],
+  "anomalies_count": 5,
+  "communes": 563,
+  "communes_without_site": 226,
+  "figures": 533,
+  "images_written": 0,
+  "pages": {
+    "first": 154,
+    "index_start": 661,
+    "last": 660
+  },
+  "pdf": "CAG Bas-Rhin.pdf",
+  "raw_lines": 77747,
+  "sites": 1758,
+  "sites_iron_age": 313
+}

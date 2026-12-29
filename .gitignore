@@ -1,61 +1,12 @@
-# Python
+target/
 __pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-dist/
-build/
-
-# Node.js
-node_modules/
-src/keplergl/dist/
-src/keplergl/node_modules/
-web/dist/
-web/node_modules/
-
-# DuckDB (generated, rebuild with: npm run db:build)
-#src/keplergl/data/*.duckdb
-#src/keplergl/data/*.duckdb.wal
-
-# IDE
-.vscode/
-.idea/
-
-# OS
 .DS_Store
-Thumbs.db
-
-# Env
-.env
-.env.local
-
-# Data (large/generated files)
-data/raw/gallica/
-data/processed/
-# Backup of the pre-cleaning sites.csv (original preserved in git history)
-data/output/sites.csv.bak
-# NOTE: data/output/quality_report.{json,md} are intentionally VERSIONED
-# (consistent with dedup_report.csv / ingest_report.csv).
-
-# Vite cache
-src/keplergl/node_modules/.vite/
-
-# Cursor
-.cursor/projects/
-
-RawData/*
-
-# Sub-projects are independent nested git repositories (own .git, large
-# binaries such as the CAG Bas-Rhin scan) — kept out of this repo.
-sub_projet/
-
-# Analysis: regenerable extracted text (run analyze.py to regenerate)
-data/analysis/*/extracted_text.txt
-# Instance Neo4j locale (données et mot de passe)
-data/neo4j/
-
-# Rapports d'évaluation de l'assistant
-web/tests/eval/results/
-
-# Index de littérature (local, volumineux)
-data/literature/
+# Le PDF source (210 Mo) et les images extraites ne sont pas versionnés
+RawData/
+data/cag67/images/
+data/cag67/tmp/
+# Régénérés en une seconde par cag-dedup
+data/dedup/records.jsonl
+data/dedup/pairs.jsonl
+# Propos oraux d'un tiers : à garder sur le disque, ne pas publier sans son accord
+docs/entretien/

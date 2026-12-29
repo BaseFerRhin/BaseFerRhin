@@ -1,0 +1,988 @@
+{
+  "faux_positifs": [
+    {
+      "a": "cag67:67-021-008",
+      "b": "patriarche:018525",
+      "ea_a": [
+        "67 021 0009"
+      ],
+      "ea_b": [
+        "67 021 0015"
+      ]
+    },
+    {
+      "a": "cag67:67-067-003",
+      "b": "patriarche:016728",
+      "ea_a": [
+        "67 067 0086"
+      ],
+      "ea_b": [
+        "67 067 0074"
+      ]
+    },
+    {
+      "a": "cag67:67-067-015",
+      "b": "proto_alsace:brumath/rue du docteur schweitzer lotissement les tilleuls",
+      "ea_a": [
+        "67 067 0010"
+      ],
+      "ea_b": [
+        "67 067 0003",
+        "67 067 0063",
+        "67 067 0080"
+      ]
+    },
+    {
+      "a": "cag67:67-067-041",
+      "b": "proto_alsace:brumath/rue du docteur schweitzer lotissement les tilleuls",
+      "ea_a": [
+        "67 067 0012"
+      ],
+      "ea_b": [
+        "67 067 0003",
+        "67 067 0063",
+        "67 067 0080"
+      ]
+    },
+    {
+      "a": "cag67:67-067-046",
+      "b": "proto_alsace:brumath/rue du docteur schweitzer lotissement les tilleuls",
+      "ea_a": [
+        "67 067 0052"
+      ],
+      "ea_b": [
+        "67 067 0003",
+        "67 067 0063",
+        "67 067 0080"
+      ]
+    },
+    {
+      "a": "cag67:67-067-055",
+      "b": "proto_alsace:brumath/rue du docteur schweitzer lotissement les tilleuls",
+      "ea_a": [
+        "67 067 0028"
+      ],
+      "ea_b": [
+        "67 067 0003",
+        "67 067 0063",
+        "67 067 0080"
+      ]
+    },
+    {
+      "a": "cag67:67-080-002",
+      "b": "patriarche:01447",
+      "ea_a": [
+        "67 080 0005"
+      ],
+      "ea_b": [
+        "67 080 0009"
+      ]
+    },
+    {
+      "a": "cag67:67-097-002",
+      "b": "patriarche:01257",
+      "ea_a": [
+        "67 097 0001"
+      ],
+      "ea_b": [
+        "67 097 0005"
+      ]
+    },
+    {
+      "a": "cag67:67-097-003",
+      "b": "patriarche:018683",
+      "ea_a": [
+        "67 097 0002"
+      ],
+      "ea_b": [
+        "67 097 0012"
+      ]
+    },
+    {
+      "a": "cag67:67-097-003",
+      "b": "proto_alsace:dingsheim/baumacker oben am muhlrain kreuzweg",
+      "ea_a": [
+        "67 097 0002"
+      ],
+      "ea_b": [
+        "67 097 0012"
+      ]
+    },
+    {
+      "a": "cag67:67-098-004",
+      "b": "patriarche:0111759",
+      "ea_a": [
+        "67 098 0003"
+      ],
+      "ea_b": [
+        "67 098 0007"
+      ]
+    },
+    {
+      "a": "cag67:67-099-007",
+      "b": "patriarche:016769",
+      "ea_a": [
+        "67 099 0001",
+        "67 099 0013",
+        "67 099 0019"
+      ],
+      "ea_b": [
+        "67 099 0009"
+      ]
+    },
+    {
+      "a": "cag67:67-099-007",
+      "b": "patriarche:016774",
+      "ea_a": [
+        "67 099 0001",
+        "67 099 0013",
+        "67 099 0019"
+      ],
+      "ea_b": [
+        "67 099 0014"
+      ]
+    },
+    {
+      "a": "cag67:67-099-008",
+      "b": "patriarche:016769",
+      "ea_a": [
+        "67 099 0005",
+        "67 099 0006",
+        "67 099 0007",
+        "67 099 0008"
+      ],
+      "ea_b": [
+        "67 099 0009"
+      ]
+    },
+    {
+      "a": "cag67:67-099-008",
+      "b": "patriarche:016773",
+      "ea_a": [
+        "67 099 0005",
+        "67 099 0006",
+        "67 099 0007",
+        "67 099 0008"
+      ],
+      "ea_b": [
+        "67 099 0013"
+      ]
+    },
+    {
+      "a": "cag67:67-099-008",
+      "b": "patriarche:016774",
+      "ea_a": [
+        "67 099 0005",
+        "67 099 0006",
+        "67 099 0007",
+        "67 099 0008"
+      ],
+      "ea_b": [
+        "67 099 0014"
+      ]
+    },
+    {
+      "a": "cag67:67-116-002",
+      "b": "patriarche:018109",
+      "ea_a": [
+        "67 116 0002"
+      ],
+      "ea_b": [
+        "67 116 0019"
+      ]
+    },
+    {
+      "a": "cag67:67-130-002",
+      "b": "patriarche:017774",
+      "ea_a": [
+        "67 130 0003"
+      ],
+      "ea_b": [
+        "67 130 0033"
+      ]
+    },
+    {
+      "a": "cag67:67-130-024",
+      "b": "patriarche:011864",
+      "ea_a": [
+        "67 130 0022"
+      ],
+      "ea_b": [
+        "67 130 0002"
+      ]
+    },
+    {
+      "a": "cag67:67-130-025",
+      "b": "patriarche:017782",
+      "ea_a": [
+        "67 130 0014"
+      ],
+      "ea_b": [
+        "67 130 0041"
+      ]
+    },
+    {
+      "a": "cag67:67-152-002",
+      "b": "patriarche:01421",
+      "ea_a": [
+        "67 152 0001"
+      ],
+      "ea_b": [
+        "67 152 0024"
+      ]
+    },
+    {
+      "a": "cag67:67-152-008",
+      "b": "patriarche:018815",
+      "ea_a": [
+        "67 152 0019"
+      ],
+      "ea_b": [
+        "67 152 0038"
+      ]
+    },
+    {
+      "a": "cag67:67-152-009",
+      "b": "patriarche:01421",
+      "ea_a": [
+        "67 152 0001"
+      ],
+      "ea_b": [
+        "67 152 0024"
+      ]
+    },
+    {
+      "a": "cag67:67-152-014#2",
+      "b": "patriarche:01420",
+      "ea_a": [
+        "67 152 0024"
+      ],
+      "ea_b": [
+        "67 152 0025"
+      ]
+    },
+    {
+      "a": "cag67:67-180-025",
+      "b": "patriarche:01184",
+      "ea_a": [
+        "67 180 0007"
+      ],
+      "ea_b": [
+        "67 180 0028"
+      ]
+    },
+    {
+      "a": "cag67:67-184-001",
+      "b": "patriarche:016071",
+      "ea_a": [
+        "67 184 0003"
+      ],
+      "ea_b": [
+        "67 184 0005"
+      ]
+    },
+    {
+      "a": "cag67:67-187-008",
+      "b": "patriarche:018147",
+      "ea_a": [
+        "67 187 0007"
+      ],
+      "ea_b": [
+        "67 187 0014"
+      ]
+    },
+    {
+      "a": "cag67:67-187-009",
+      "b": "patriarche:018147",
+      "ea_a": [
+        "67 187 0016"
+      ],
+      "ea_b": [
+        "67 187 0014"
+      ]
+    },
+    {
+      "a": "cag67:67-189-002",
+      "b": "patriarche:01531",
+      "ea_a": [
+        "67 189 0004"
+      ],
+      "ea_b": [
+        "67 189 0002"
+      ]
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "patriarche:011240",
+      "ea_a": [
+        "67 197 0003"
+      ],
+      "ea_b": [
+        "67 197 0001"
+      ]
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "patriarche:017827",
+      "ea_a": [
+        "67 197 0003"
+      ],
+      "ea_b": [
+        "67 197 0014"
+      ]
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "patriarche:017829",
+      "ea_a": [
+        "67 197 0003"
+      ],
+      "ea_b": [
+        "67 197 0016"
+      ]
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "patriarche:019697",
+      "ea_a": [
+        "67 197 0003"
+      ],
+      "ea_b": [
+        "67 197 0020"
+      ]
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "proto_alsace:hindisheim/borot",
+      "ea_a": [
+        "67 197 0003"
+      ],
+      "ea_b": [
+        "67 197 0017"
+      ]
+    },
+    {
+      "a": "cag67:67-197-001",
+      "b": "proto_alsace:hindisheim/eberschal et borot",
+      "ea_a": [
+        "67 197 0003"
+      ],
+      "ea_b": [
+        "67 197 0017"
+      ]
+    },
+    {
+      "a": "cag67:67-212-002",
+      "b": "patriarche:018476",
+      "ea_a": [
+        "67 212 0010"
+      ],
+      "ea_b": [
+        "67 212 0020"
+      ]
+    },
+    {
+      "a": "cag67:67-218-003",
+      "b": "patriarche:015549",
+      "ea_a": [
+        "67 218 0019"
+      ],
+      "ea_b": [
+        "67 218 0005"
+      ]
+    },
+    {
+      "a": "cag67:67-264-001",
+      "b": "patriarche:01139",
+      "ea_a": [
+        "67 264 0007"
+      ],
+      "ea_b": [
+        "67 264 0006"
+      ]
+    },
+    {
+      "a": "cag67:67-264-003",
+      "b": "patriarche:01139",
+      "ea_a": [
+        "67 264 0009"
+      ],
+      "ea_b": [
+        "67 264 0006"
+      ]
+    },
+    {
+      "a": "cag67:67-264-004",
+      "b": "patriarche:01139",
+      "ea_a": [
+        "67 264 0008"
+      ],
+      "ea_b": [
+        "67 264 0006"
+      ]
+    },
+    {
+      "a": "cag67:67-285-002",
+      "b": "patriarche:01375",
+      "ea_a": [
+        "67 285 0002"
+      ],
+      "ea_b": [
+        "67 285 0004"
+      ]
+    },
+    {
+      "a": "cag67:67-285-002",
+      "b": "patriarche:01376",
+      "ea_a": [
+        "67 285 0002"
+      ],
+      "ea_b": [
+        "67 285 0005"
+      ]
+    },
+    {
+      "a": "cag67:67-286-001",
+      "b": "proto_alsace:meistratzheim/foegel",
+      "ea_a": [
+        "67 286 0003"
+      ],
+      "ea_b": [
+        "67 286 0009"
+      ]
+    },
+    {
+      "a": "cag67:67-309-003",
+      "b": "patriarche:0112465",
+      "ea_a": [
+        "67 309 0004"
+      ],
+      "ea_b": [
+        "67 309 0027"
+      ]
+    },
+    {
+      "a": "cag67:67-309-003",
+      "b": "ea_fr:0112465",
+      "ea_a": [
+        "67 309 0004"
+      ],
+      "ea_b": [
+        "67 309 0027"
+      ]
+    },
+    {
+      "a": "cag67:67-329-005",
+      "b": "patriarche:018433",
+      "ea_a": [
+        "67 329 0005"
+      ],
+      "ea_b": [
+        "67 329 0024"
+      ]
+    },
+    {
+      "a": "cag67:67-329-007",
+      "b": "patriarche:018432",
+      "ea_a": [
+        "67 329 0006"
+      ],
+      "ea_b": [
+        "67 329 0023"
+      ]
+    },
+    {
+      "a": "cag67:67-338-011",
+      "b": "patriarche:017668",
+      "ea_a": [
+        "67 338 0004"
+      ],
+      "ea_b": [
+        "67 338 0009"
+      ]
+    },
+    {
+      "a": "cag67:67-342-001",
+      "b": "patriarche:017524",
+      "ea_a": [
+        "67 342 0001"
+      ],
+      "ea_b": [
+        "67 342 0011"
+      ]
+    },
+    {
+      "a": "cag67:67-342-002",
+      "b": "patriarche:017523",
+      "ea_a": [
+        "67 342 0001"
+      ],
+      "ea_b": [
+        "67 342 0012"
+      ]
+    },
+    {
+      "a": "cag67:67-348-002",
+      "b": "patriarche:018024",
+      "ea_a": [
+        "67 348 0005"
+      ],
+      "ea_b": [
+        "67 348 0042"
+      ]
+    },
+    {
+      "a": "cag67:67-364-001",
+      "b": "patriarche:017757",
+      "ea_a": [
+        "67 364 0004"
+      ],
+      "ea_b": [
+        "67 364 0007"
+      ]
+    },
+    {
+      "a": "cag67:67-411-007#3",
+      "b": "patriarche:019988",
+      "ea_a": [
+        "67 411 0041"
+      ],
+      "ea_b": [
+        "67 411 0050"
+      ]
+    },
+    {
+      "a": "cag67:67-411-007#3",
+      "b": "patriarche:0111772",
+      "ea_a": [
+        "67 411 0041"
+      ],
+      "ea_b": [
+        "67 411 0067"
+      ]
+    },
+    {
+      "a": "cag67:67-411-007#3",
+      "b": "proto_alsace:rosheim/bischenabwand zone 1 2 3",
+      "ea_a": [
+        "67 411 0041"
+      ],
+      "ea_b": [
+        "67 411 0050"
+      ]
+    },
+    {
+      "a": "cag67:67-411-009",
+      "b": "patriarche:01324",
+      "ea_a": [
+        "67 411 0006"
+      ],
+      "ea_b": [
+        "67 411 0036"
+      ]
+    },
+    {
+      "a": "cag67:67-411-009",
+      "b": "proto_alsace:rosheim/sabliere helmbacher sandgrube",
+      "ea_a": [
+        "67 411 0006"
+      ],
+      "ea_b": [
+        "67 411 0036"
+      ]
+    },
+    {
+      "a": "cag67:67-412-002",
+      "b": "patriarche:018374",
+      "ea_a": [
+        "67 412 0001"
+      ],
+      "ea_b": [
+        "67 412 0005"
+      ]
+    },
+    {
+      "a": "cag67:67-418-001",
+      "b": "patriarche:018154",
+      "ea_a": [
+        "67 418 0008"
+      ],
+      "ea_b": [
+        "67 418 0010"
+      ]
+    },
+    {
+      "a": "cag67:67-423-001",
+      "b": "patriarche:01352",
+      "ea_a": [
+        "67 423 0004"
+      ],
+      "ea_b": [
+        "67 423 0003"
+      ]
+    },
+    {
+      "a": "cag67:67-425-005",
+      "b": "patriarche:01675",
+      "ea_a": [
+        "67 425 0016"
+      ],
+      "ea_b": [
+        "67 425 0007"
+      ]
+    },
+    {
+      "a": "cag67:67-447-005",
+      "b": "patriarche:011468",
+      "ea_a": [
+        "67 447 0005"
+      ],
+      "ea_b": [
+        "67 447 0007"
+      ]
+    },
+    {
+      "a": "cag67:67-495-002",
+      "b": "patriarche:011557",
+      "ea_a": [
+        "67 495 0006"
+      ],
+      "ea_b": [
+        "67 495 0001"
+      ]
+    },
+    {
+      "a": "cag67:67-495-002",
+      "b": "patriarche:011559",
+      "ea_a": [
+        "67 495 0006"
+      ],
+      "ea_b": [
+        "67 495 0003"
+      ]
+    },
+    {
+      "a": "cag67:67-495-002",
+      "b": "patriarche:011613",
+      "ea_a": [
+        "67 495 0006"
+      ],
+      "ea_b": [
+        "67 495 0004"
+      ]
+    },
+    {
+      "a": "cag67:67-508-003",
+      "b": "patriarche:011630",
+      "ea_a": [
+        "67 508 0001"
+      ],
+      "ea_b": [
+        "67 508 0002"
+      ]
+    },
+    {
+      "a": "cag67:67-519-001",
+      "b": "patriarche:019863",
+      "ea_a": [
+        "67 519 0001"
+      ],
+      "ea_b": [
+        "67 519 0006"
+      ]
+    },
+    {
+      "a": "cag67:67-520-015",
+      "b": "proto_alsace:wasselonne/wiedbiehl lot les pins",
+      "ea_a": [
+        "67 520 0008"
+      ],
+      "ea_b": [
+        "67 520 0017"
+      ]
+    },
+    {
+      "a": "cag67:67-526-001",
+      "b": "proto_alsace:westhouse/altmatt",
+      "ea_a": [
+        "67 526 0003"
+      ],
+      "ea_b": [
+        "67 526 0007"
+      ]
+    },
+    {
+      "a": "cag67:67-526-002",
+      "b": "proto_alsace:westhouse/eichenloch",
+      "ea_a": [
+        "67 526 0010"
+      ],
+      "ea_b": [
+        "67 526 0009"
+      ]
+    },
+    {
+      "a": "cag67:67-551-002",
+      "b": "patriarche:019736",
+      "ea_a": [
+        "67 551 0004"
+      ],
+      "ea_b": [
+        "67 551 0010"
+      ]
+    },
+    {
+      "a": "patriarche:01257",
+      "b": "proto_alsace:dingsheim/auf die musau i",
+      "ea_a": [
+        "67 097 0005"
+      ],
+      "ea_b": [
+        "67 097 0001"
+      ]
+    },
+    {
+      "a": "patriarche:0110897",
+      "b": "proto_alsace:geispolsheim/sabliere oesch schwobenfeld",
+      "ea_a": [
+        "67 152 0041"
+      ],
+      "ea_b": [
+        "67 152 0027"
+      ]
+    },
+    {
+      "a": "patriarche:017829",
+      "b": "proto_alsace:hindisheim/eberschal et borot",
+      "ea_a": [
+        "67 197 0016"
+      ],
+      "ea_b": [
+        "67 197 0017"
+      ]
+    },
+    {
+      "a": "patriarche:019697",
+      "b": "proto_alsace:hindisheim/eberschal et borot",
+      "ea_a": [
+        "67 197 0020"
+      ],
+      "ea_b": [
+        "67 197 0017"
+      ]
+    },
+    {
+      "a": "patriarche:014303",
+      "b": "proto_alsace:meistratzheim/foegel",
+      "ea_a": [
+        "67 286 0003"
+      ],
+      "ea_b": [
+        "67 286 0009"
+      ]
+    },
+    {
+      "a": "patriarche:0112465",
+      "b": "proto_alsace:mundolsheim/strengfeld",
+      "ea_a": [
+        "67 309 0027"
+      ],
+      "ea_b": [
+        "67 309 0004"
+      ]
+    },
+    {
+      "a": "patriarche:018433",
+      "b": "proto_alsace:niedernai/foegel zone 2",
+      "ea_a": [
+        "67 329 0024"
+      ],
+      "ea_b": [
+        "67 329 0005"
+      ]
+    },
+    {
+      "a": "patriarche:018433",
+      "b": "proto_alsace:niedernai/foegel zone 1 3",
+      "ea_a": [
+        "67 329 0024"
+      ],
+      "ea_b": [
+        "67 329 0005"
+      ]
+    },
+    {
+      "a": "patriarche:018433",
+      "b": "proto_alsace:niedernai/foegel zone 3",
+      "ea_a": [
+        "67 329 0024"
+      ],
+      "ea_b": [
+        "67 329 0005"
+      ]
+    },
+    {
+      "a": "patriarche:0111772",
+      "b": "proto_alsace:rosheim/bischenabwand zone 1 2 3",
+      "ea_a": [
+        "67 411 0067"
+      ],
+      "ea_b": [
+        "67 411 0050"
+      ]
+    },
+    {
+      "a": "patriarche:01351",
+      "b": "ea_fr:0112923",
+      "ea_a": [
+        "67 495 0035"
+      ],
+      "ea_b": [
+        "67 495 0032"
+      ]
+    },
+    {
+      "a": "patriarche:017750",
+      "b": "proto_alsace:westhouse/eichenloch",
+      "ea_a": [
+        "67 526 0010"
+      ],
+      "ea_b": [
+        "67 526 0009"
+      ]
+    },
+    {
+      "a": "patriarche:011684",
+      "b": "proto_alsace:colmar/herten grasmatt riedwhir i ii iii",
+      "ea_a": [
+        "68 066 0008"
+      ],
+      "ea_b": [
+        "68 066 0054"
+      ]
+    },
+    {
+      "a": "patriarche:013963",
+      "b": "proto_alsace:colmar/herten grasmatt riedwhir i ii iii",
+      "ea_a": [
+        "68 066 0053"
+      ],
+      "ea_b": [
+        "68 066 0054"
+      ]
+    },
+    {
+      "a": "patriarche:0111838",
+      "b": "proto_alsace:rouffach/rd 18bis rd83",
+      "ea_a": [
+        "68 287 0036"
+      ],
+      "ea_b": [
+        "68 287 0038"
+      ]
+    },
+    {
+      "a": "patriarche:0111838",
+      "b": "proto_alsace:rouffach/rd 18bis rd 83",
+      "ea_a": [
+        "68 287 0036"
+      ],
+      "ea_b": [
+        "68 287 0037"
+      ]
+    },
+    {
+      "a": "patriarche:013393",
+      "b": "proto_alsace:sierentz/landstrasse sandgrube hochkirch scholl hochstraessle tiergarten",
+      "ea_a": [
+        "68 309 0009"
+      ],
+      "ea_b": [
+        "68 309 0013"
+      ]
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "proto_alsace:wettolsheim/usine ricoh",
+      "ea_a": [
+        "68 365 0015"
+      ],
+      "ea_b": [
+        "68 365 0014"
+      ]
+    },
+    {
+      "a": "patriarche:0110161",
+      "b": "proto_alsace:wettolsheim/usine ricoh 2",
+      "ea_a": [
+        "68 365 0015"
+      ],
+      "ea_b": [
+        "68 365 0003"
+      ]
+    },
+    {
+      "a": "ea_fr:0112465",
+      "b": "proto_alsace:mundolsheim/strengfeld",
+      "ea_a": [
+        "67 309 0027"
+      ],
+      "ea_b": [
+        "67 309 0004"
+      ]
+    }
+  ],
+  "methode": "numéros officiels cachés au programme puis utilisés comme étalon",
+  "relecture_humaine": {},
+  "resultats": {
+    "cag67 × ea_fr": {
+      "autre_numero_propose": 1,
+      "meme_numero_manque": 0,
+      "meme_numero_retrouve": 2,
+      "precision": 0.667,
+      "rappel": 1.0
+    },
+    "cag67 × patriarche": {
+      "autre_numero_propose": 57,
+      "meme_numero_manque": 77,
+      "meme_numero_retrouve": 82,
+      "precision": 0.59,
+      "rappel": 0.516
+    },
+    "cag67 × proto_alsace": {
+      "autre_numero_propose": 13,
+      "meme_numero_manque": 13,
+      "meme_numero_retrouve": 26,
+      "precision": 0.667,
+      "rappel": 0.667
+    },
+    "ea_fr × proto_alsace": {
+      "autre_numero_propose": 1,
+      "meme_numero_manque": 0,
+      "meme_numero_retrouve": 0,
+      "precision": 0.0,
+      "rappel": null
+    },
+    "patriarche × ea_fr": {
+      "autre_numero_propose": 1,
+      "meme_numero_manque": 3,
+      "meme_numero_retrouve": 29,
+      "precision": 0.967,
+      "rappel": 0.906
+    },
+    "patriarche × proto_alsace": {
+      "autre_numero_propose": 18,
+      "meme_numero_manque": 13,
+      "meme_numero_retrouve": 31,
+      "precision": 0.633,
+      "rappel": 0.705
+    },
+    "total": {
+      "autre_numero_propose": 91,
+      "meme_numero_manque": 106,
+      "meme_numero_retrouve": 170,
+      "precision": 0.651,
+      "rappel": 0.616
+    }
+  }
+}

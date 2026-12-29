@@ -1,0 +1,5 @@
+[workspace]
+resolver = "2"
+members = ["crates/cag-extract", "crates/cag-dedup", "crates/cag-load"]
+# cag-load n'est pas compilé par défaut : DuckDB embarqué prend plusieurs minutes.
+default-members = ["crates/cag-extract", "crates/cag-dedup"]

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Validation des rapprochements : CAG 67/1 et fichiers bruts</title>
+<style>
+:root{--fond:#f6f4ef;--carte:#fff;--encre:#23211d;--doux:#6b665c;--trait:#d9d4c8;--ocre:#8a4b16;--oui:#2f6b3c;--non:#9a2f24;--sais:#6b665c}
+@media (prefers-color-scheme:dark){:root{--fond:#1b1a17;--carte:#26241f;--encre:#ece8de;--doux:#a8a294;--trait:#3d3a32;--ocre:#dd9a5b;--oui:#7cc08b;--non:#e58d80;--sais:#a8a294}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.55 Georgia,"Times New Roman",serif}
+button,select,input{font:15px/1.3 system-ui,sans-serif;color:inherit}
+header,main{max-width:1120px;margin:auto;padding:20px}
+h1{font-size:26px;margin:0 0 6px;text-wrap:balance}
+header p{margin:0 0 14px;max-width:75ch;color:var(--doux)}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:system-ui,sans-serif;font-size:14px}
+.barre select,.barre input,.note{padding:8px 10px;border:1px solid var(--trait);border-radius:6px;background:var(--carte)}
+.barre button{padding:9px 14px;border:0;border-radius:6px;background:var(--ocre);color:var(--fond);cursor:pointer}
+#etat{color:var(--doux)}
+article{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:18px;margin:0 0 18px}
+article h2{font-size:19px;margin:0}
+.motifs{font:14px/1.5 system-ui,sans-serif;color:var(--doux);margin:4px 0 14px}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.deux{grid-template-columns:1fr}}
+.fiche{min-width:0}
+.fiche h3{font:600 14px/1.4 system-ui,sans-serif;margin:0 0 6px;color:var(--ocre);overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0 0 8px;font-size:15px}
+dt{color:var(--doux)}dd{margin:0;overflow-wrap:anywhere}
+.texte{max-height:260px;overflow:auto;border-top:1px solid var(--trait);padding-top:8px;font-size:15px}
+mark{background:none;color:var(--ocre);font-weight:700}
+.choix{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.choix button{padding:9px 14px;border:1.5px solid var(--trait);border-radius:6px;background:none;cursor:pointer}
+.choix button[aria-pressed=true]{color:var(--carte);border-color:transparent}
+.choix button[data-d=MEME_SITE][aria-pressed=true]{background:var(--oui)}
+.choix button[data-d=DISTINCT][aria-pressed=true]{background:var(--non)}
+.choix button[data-d=NE_SAIT_PAS][aria-pressed=true]{background:var(--sais)}
+.note{flex:1;min-width:200px}
+:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>Ces deux fiches décrivent-elles le même site ?</h1>
+<p>Un même site : même endroit (moins de 300 m) et vestiges contemporains. Vos réponses sont gardées dans ce navigateur. À la fin, enregistrez le fichier et renvoyez-le : le programme refait les regroupements en suivant vos décisions.</p>
+<div class="barre">
+<label>Lot <select id="lot"></select></label>
+<label><input type="checkbox" id="reste"> Seulement les non traitées</label>
+<label>Votre nom <input id="nom" size="16" autocomplete="name"></label>
+<button id="export">Enregistrer decisions.csv</button>
+<span id="etat" role="status"></span>
+</div>
+</header>
+<main id="liste"></main>
+<script id="donnees" type="application/json">/*DONNEES*/</script>
+<script>
+const D=JSON.parse(document.getElementById('donnees').textContent),CLE='cag67-validation';
+let R={};try{R=JSON.parse(localStorage.getItem(CLE))||{}}catch{}
+const $=i=>document.getElementById(i),k=p=>p.a+'|'+p.b,sauve=()=>{try{localStorage.setItem(CLE,JSON.stringify(R))}catch{$('etat').textContent='Ce navigateur ne garde pas les réponses : enregistrez le fichier avant de fermer.'}};
+const el=(t,o={},...c)=>{const e=Object.assign(document.createElement(t),o);e.append(...c);return e};
+for(const l of D.lots)$('lot').append(el('option',{value:l.id,textContent:l.titre+' ('+D.paires.filter(p=>p.lot===l.id).length+')'}));
+$('nom').value=R._nom||'';$('nom').oninput=()=>{R._nom=$('nom').value;sauve()};
+const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function texte(t,mots){
+  const d=el('div',{className:'texte',tabIndex:0});
+  t.split(/(\p{L}+)/u).forEach(w=>{const f=plat(w);d.append(w.length>4&&mots.some(m=>f.slice(0,4)===m.slice(0,4)&&Math.abs(f.length-m.length)<4)?el('mark',{textContent:w}):w)});
+  return d}
+function fiche(r,mots){
+  const dl=el('dl'),l=(a,b)=>b&&dl.append(el('dt',{textContent:a}),el('dd',{textContent:b}));
+  l('Commune',r.commune);l('Lieu',r.label);l('N° officiel',r.ea.join(', '));l('Datation',r.dating);l('Nature',r.kind);l('Page du PDF',r.page);
+  return el('section',{className:'fiche'},el('h3',{textContent:D.sources[r.source]+' · '+r.id.slice(r.id.indexOf(':')+1)}),dl,r.text?texte(r.text,mots):'')}
+function carte(p){
+  const mots=p.place.split(' ').filter(Boolean),art=el('article'),ch=el('div',{className:'choix'}),v=()=>R[k(p)]||{};
+  const note=el('input',{className:'note',placeholder:'Remarque (facultatif)',value:v().n||''});note.setAttribute('aria-label','Remarque');
+  note.oninput=()=>{R[k(p)]={...v(),n:note.value};sauve()};
+  for(const [d,t] of [['MEME_SITE','Même site'],['DISTINCT','Deux sites distincts'],['NE_SAIT_PAS','Je ne peux pas trancher']]){
+    const b=el('button',{textContent:t});b.dataset.d=d;b.setAttribute('aria-pressed',v().d===d);
+    b.onclick=()=>{R[k(p)]={...v(),d:v().d===d?'':d,t:new Date().toISOString().slice(0,10)};sauve();ch.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===v().d));compte()};
+    ch.append(b)}
+  ch.append(note);
+  art.append(el('h2',{textContent:D.fiches[p.a].commune||D.fiches[p.b].commune}),el('p',{className:'motifs',textContent:p.reasons.join(' ; ')}),el('div',{className:'deux'},fiche(D.fiches[p.a],mots),fiche(D.fiches[p.b],mots)),ch);
+  return art}
+function compte(){const l=D.paires.filter(p=>p.lot===$('lot').value);$('etat').textContent=l.filter(p=>R[k(p)]?.d).length+' traitées sur '+l.length}
+function dessine(){const l=D.paires.filter(p=>p.lot===$('lot').value&&!($('reste').checked&&R[k(p)]?.d));$('liste').replaceChildren(...l.map(carte));if(!l.length)$('liste').append(el('p',{textContent:'Tout est traité dans ce lot.'}));compte()}
+$('lot').onchange=$('reste').onchange=dessine;
+$('export').onclick=()=>{
+  const q=s=>'"'+String(s||'').replace(/"/g,'""')+'"',L=['a;b;decision;remarque;relecteur;date;lot'];
+  for(const p of D.paires){const r=R[k(p)];if(r?.d)L.push([p.a,p.b,r.d,r.n,R._nom,r.t,p.lot].map(q).join(';'))}
+  const a=el('a',{href:URL.createObjectURL(new Blob(['\ufeff'+L.join('\n')+'\n'],{type:'text/csv'})),download:'decisions.csv'});a.click();
+  $('etat').textContent=(L.length-1)+' décisions enregistrées dans decisions.csv'};
+dessine();
+</script>
+</body>
+</html>

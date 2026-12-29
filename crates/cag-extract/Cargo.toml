@@ -1,0 +1,12 @@
+[package]
+name = "cag-extract"
+version = "0.1.0"
+edition = "2021"
+description = "Extraction des sites du PDF CAG 67/1 - Le Bas-Rhin (texte + images)"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,14 @@
+[package]
+name = "cag-dedup"
+version = "0.1.0"
+edition = "2021"
+description = "Rapproche les fichiers bruts et l'extraction du CAG 67/1, explique chaque lien et prépare la validation"
+
+[dependencies]
+anyhow = "1"
+calamine = "0.41"
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

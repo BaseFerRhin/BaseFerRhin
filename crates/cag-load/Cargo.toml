@@ -1,0 +1,28 @@
+[package]
+name = "cag-load"
+version = "0.1.0"
+edition = "2021"
+description = "Charge les données extraites du CAG 67/1 dans Neo4j (graphe) et DuckDB (site React)"
+
+[features]
+default = []
+duckdb = ["dep:duckdb"]
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }
+duckdb = { version = "=1.10501.0", features = ["bundled"], optional = true }
+
+[[bin]]
+name = "cag-neo4j"
+path = "src/bin/cag_neo4j.rs"
+
+[[bin]]
+name = "cag-duckdb"
+path = "src/bin/cag_duckdb.rs"
+required-features = ["duckdb"]

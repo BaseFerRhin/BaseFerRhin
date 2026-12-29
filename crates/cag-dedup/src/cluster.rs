@@ -91,7 +91,7 @@ mod tests {
         Record {
             id: id.into(), source: "proto_alsace", commune: "Test".into(), blocks: ["67001".to_string()].into(), label: place.into(),
             ea: ea.iter().map(|s| s.to_string()).collect(), xy, xy_precise: xy.is_some(), dating: dating.into(), phases: phases(dating),
-            kind: String::new(), rows: 1, text: String::new(), page: None, lead: words.clone(), words, marks: BTreeSet::new(),
+            kind: String::new(), rows: 1, text: String::new(), page: None, status: String::new(), lead: words.clone(), words, marks: BTreeSet::new(),
         }
     }
 

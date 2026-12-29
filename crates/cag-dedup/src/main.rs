@@ -1,6 +1,7 @@
 mod cluster;
 mod geo;
 mod matching;
+mod pages;
 mod sources;
 mod text;
 mod validation;
@@ -28,6 +29,9 @@ struct Args {
     /// Décisions de l'archéologue (CSV exporté de la fiche de validation)
     #[arg(long, default_value = "data/dedup/decisions.csv")]
     decisions: PathBuf,
+    /// Pages lisibles sur GitHub, régénérées à chaque exécution
+    #[arg(long, default_value = "fiches")]
+    pages: PathBuf,
 }
 
 type Keys = HashSet<(String, String)>;
@@ -176,6 +180,7 @@ fn main() -> Result<()> {
     fs::write(a.out.join("evaluation.json"), serde_json::to_string_pretty(&eval)?)?;
     fs::write(a.out.join("validation.html"), validation::html(&by_id, &pairs))?;
     fs::write(a.out.join("pairs.jsonl"), pairs.iter().map(|p| serde_json::to_string(p).unwrap() + "\n").collect::<String>())?;
+    pages::write(&a.pages, &a.communes, &records, &c.groups, &pairs, n_dec)?;
     eprintln!("{} enregistrements, {} paires retenues, {} groupes, {n_dec} décisions appliquées", records.len(), pairs.len(), c.groups.len());
     Ok(())
 }

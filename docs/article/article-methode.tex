@@ -1,0 +1,650 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[
+  french,
+  11pt,
+  a4paper,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{5}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\usepackage{caption}
+\captionsetup[table]{skip=6pt}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\ifLuaTeX
+\usepackage[bidi=basic,shorthands=off]{babel}
+\else
+\usepackage[bidi=default,shorthands=off]{babel}
+\fi
+\ifLuaTeX
+  \usepackage{selnolig} % disable illegal ligatures
+\fi
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{xurl}
+\usepackage{microtype}
+\emergencystretch=2em
+\renewcommand{\arraystretch}{1.15}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+% fallback for those not using the hyperref driver hyperxmp:
+\makeatletter
+\@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
+\makeatother
+\hypersetup{
+  pdftitle={De la notice au site : extraire{,} nettoyer et réunir les inventaires de l'âge du Fer dans le Bas-Rhin},
+  pdfauthor={{[}Auteurs à compléter{]}},
+  pdflang={fr},
+  colorlinks=true,
+  linkcolor={black},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={[HTML]{8A3B12}},
+  pdfcreator={LaTeX via pandoc}}
+
+\title{De la notice au site : extraire, nettoyer et réunir les
+inventaires de l'âge du Fer dans le Bas-Rhin}
+\author{{[}Auteurs à compléter{]}}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+La \emph{Carte archéologique de la Gaule} 67/1 décrit en texte continu
+les découvertes faites dans le Bas-Rhin jusqu'à la fin des années 1990.
+Nous en avons extrait 1~758 notices, puis nous les avons rapprochées de
+douze fichiers de recherche et d'inventaire portant sur la Protohistoire
+du Rhin supérieur. L'extraction conserve le texte, la page et la ligne
+d'origine. Le rapprochement s'appuie d'abord sur le numéro d'entité
+archéologique, puis sur le lieu-dit, la distance et la période. Il
+propose 710 regroupements et soumet 467 cas à l'archéologue. Quand on
+lui cache les numéros officiels, la comparaison des lieux et des
+périodes retrouve 62~\% des correspondances, et 65~\% de ses
+propositions portent le même numéro. Ces résultats montrent qu'un tel
+outil prépare la critique des sources sans la remplacer.
+
+\textbf{Mots-clés.} Âge du Fer, Alsace, carte archéologique, inventaire,
+doublons, base de données, critique des sources.
+
+\textbf{Abstract.} \emph{Volume 67/1 of the} Carte archéologique de la
+Gaule \emph{describes discoveries made in the Bas-Rhin up to the late
+1990s as continuous text. We extracted 1,758 entries and compared them
+with twelve research and inventory files on the later prehistory of the
+Upper Rhine. Extraction preserves the original wording, page and line.
+Matching relies first on the national site number, then on place-name,
+distance and period. It proposes 710 groups and refers 467 cases to an
+archaeologist. With the official numbers hidden, comparison of places
+and periods recovers 62\% of known matches, and 65\% of its proposals
+share the same number. The groups have not yet been validated by an
+archaeologist.}
+\end{abstract}
+
+\emph{Version de travail. Les regroupements présentés n'ont pas encore
+été validés par un archéologue ; les passages concernés le signalent.}
+
+\section{Pourquoi réunir ces
+inventaires}\label{pourquoi-ruxe9unir-ces-inventaires}
+
+Étudier le rythme de création et d'abandon des sites, leur densité ou
+leur altitude suppose de savoir combien il y en a. Or un même gisement
+figure souvent dans plusieurs inventaires, sous des noms différents.
+L'ensemble tumulaire de Haguenau «~Fischerhübel -- Kurzgeländ~» en donne
+la mesure : il apparaît dans sept de nos sources, en huit fiches.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Source
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Désignation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Datation indiquée
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#cag67-67-180-013}{CAG
+67/1, notice 67-180-013} & Fischerhübel et Kurzgeländ & du Néolithique à
+La Tène \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#patriarche-01196}{Patriarche,
+67 180 0014} & FISCHERHUBEL ET DE KURZGELAEND & âge du Bronze -- âge du
+Fer \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#alsace-bale-71}{Alsace-Bâle}
+& Fischerhuebel-Kurzgelaend & aucune \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#proto-alsace-haguenau-kurzgeland}{BdD
+Proto Alsace} & Kürzgeland & Bronze final \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#necropoles-schirrhein-haguenau-fischerhuebel-kurzgelaend}{Nécropoles
+BF IIIb -- Ha D3} & Fischerhuebel-Kurzgelaend & âge du Bronze à La Tène
+A/B \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#tombes-riches-haguenau-kurzgeland-tum-88-tombe-ii}{Habitats
+et tombes riches} & Kurzgeland, tumulus 88, tombe II & Hallstatt D2 \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#tombes-riches-haguenau-schirrhein-fischerhubel-kurzgeland-tum2-tombe-ii}{Habitats
+et tombes riches} & Fischerhübel-Kürzgeland, tumulus 2, tombe II &
+Hallstatt D2/D3 \\
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#afeaf-2026-26}{AFEAF
+2026} & Kurzgelaeng & Bronze final \\
+\end{longtable}
+}
+
+\emph{Tableau 1. Un ensemble tumulaire, huit fiches. Regroupement
+proposé par le programme, à vérifier. Chaque source renvoie à sa fiche.}
+
+Sans rapprochement, une carte de densité compterait huit points. Une
+fusion sans contrôle effacerait à l'inverse la différence entre une
+nécropole, un tumulus et une tombe.
+
+\section{Les sources}\label{les-sources}
+
+\subsection{La Carte archéologique de la
+Gaule}\label{la-carte-archuxe9ologique-de-la-gaule}
+
+Le volume 67/1 (Flotté, Fuchs 2000) est un pré-inventaire. Il dépouille
+la bibliographie, les archives du service régional de l'archéologie et
+les collections des musées, sans vérification systématique de chaque
+mention. Il décrit les découvertes par commune. Chaque notice commence
+par un rang (\texttt{1*}, \texttt{2*}) et, le plus souvent, par un
+numéro entre parenthèses.
+
+Ce numéro est celui de l'entité dans l'inventaire national. Précédé du
+numéro de la commune, il forme une clé commune aux deux documents : la
+notice
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/boesenbiesen.md\#cag67-67-053-004}{\texttt{(004)}
+de Bœsenbiesen}, commune 053, au lieu-dit Brunnenplatz, correspond à
+l'entité 67 053 0004. Le numéro de commune du volume est le code INSEE.
+Sur les 554 communes dont le code existe encore, 551 portent le même nom
+et trois ont été renommées.
+
+\subsection{Les fichiers de recherche}\label{les-fichiers-de-recherche}
+
+Douze fichiers ont été retenus, soit 5~124 lignes. Ils sont
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/README.md\#sources}{décrits
+et téléchargeables} dans le dépôt. Ils n'ont ni la même unité ni la même
+précision. L'extrait de Patriarche compte une ligne par entité. D'autres
+tables comptent une ligne par occupation, par étape chronologique, par
+tombe ou par individu. Les bases allemandes diffusées par ArkeoGIS
+donnent souvent les coordonnées du centre de la commune.
+
+Deux de ces fichiers, Alsace-Bâle et BdD Proto Alsace, partagent des
+libellés identiques dans 334 des 514 paires probables qui les relient.
+L'un a sans doute servi à l'autre, ou tous deux à une même source. Leur
+accord ne constitue donc pas une confirmation.
+
+\section{Extraire le texte du PDF}\label{extraire-le-texte-du-pdf}
+
+\subsection{Lire la page}\label{lire-la-page}
+
+Le PDF contient une couche de texte : la reconnaissance optique de
+caractères est inutile. Un programme écrit en Rust lit chaque ligne avec
+sa position et la hauteur de ses caractères, puis rétablit l'ordre des
+deux colonnes. La hauteur distingue les titres de commune, le corps du
+texte et les légendes. Une notice s'ouvre sur un rang suivi d'une étoile
+ou sur un numéro entre parenthèses, en début de paragraphe. Les mots
+coupés en fin de ligne sont recollés, sauf dans des composés comme
+«~gallo-romain~».
+
+Quatre états du texte sont conservés : la ligne telle qu'elle est
+imprimée, la notice brute, la notice recollée et les champs interprétés.
+Toute valeur peut ainsi être ramenée à sa page.
+
+\subsection{Interpréter sans
+inventer}\label{interpruxe9ter-sans-inventer}
+
+Les périodes et les types de vestiges sont repérés par des mots écrits
+dans la notice. Aucune date n'est calculée. Aucune coordonnée n'est
+attribuée à un site que le volume ne localise pas.
+
+Une notice muette pose un problème particulier. «~Un tumulus a été
+repéré~» ne dit rien de sa date, alors que l'inventaire national classe
+d'ordinaire ces monuments en «~âge du bronze -- âge du fer~». Les
+écarter revenait à faire disparaître une partie du paysage funéraire.
+Nous distinguons donc quatre situations.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Statut
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Critère
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Notices
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Lu & Hallstatt, La Tène ou âge du Fer est écrit & 274 \\
+Protohistoire & «~protohistorique~», sans autre précision & 39 \\
+Possible & tumulus, enclos ou fosses non datés, monnaies gauloises &
+260 \\
+Non & aucun indice & 1~185 \\
+\end{longtable}
+}
+
+\emph{Tableau 2. Statut des 1~758 notices au regard de l'âge du Fer.
+Liste :
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/par-source/cag67.csv}{cag67.csv},
+colonne «~statut\_age\_du\_fer~», où les 58 lieux numérotés à
+l'intérieur des notices forment des lignes supplémentaires.}
+
+Le statut «~possible~» désigne des notices à relire. Il ne date rien.
+
+\section{Nettoyer : ce que les erreurs
+enseignent}\label{nettoyer-ce-que-les-erreurs-enseignent}
+
+La première version de l'extraction a été reprise à partir des lignes
+conservées, ce qui a permis de mesurer chaque correction sur l'ensemble
+des notices.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Un mot dans un autre.} Le programme cherchait «~villa~» et le
+  trouvait dans «~village~». Cent notices sur 843 étaient ainsi classées
+  romaines sans que le texte le dise, comme les
+  \href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/altenheim.md\#cag67-67-006-002}{inhumations
+  mérovingiennes d'Altenheim}.
+\item
+  \textbf{Un mot pour un autre.} Le «~dépôt de la S.R.A.~» est un lieu
+  de conservation
+  (\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/geudertheim.md\#cag67-67-156-004}{exemple}).
+  Le nombre de dépôts archéologiques est passé de 60 à 24.
+\item
+  \textbf{Un adjectif trompeur.} Les
+  «~\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/monswiller.md\#cag67-67-302-003}{empereurs
+  gaulois}~», les
+  «~\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/mussig.md\#cag67-67-310-009}{lieues
+  gauloises}~» et les amphores de type
+  «~\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/reichshoffen.md\#cag67-67-388-003}{Gauloise
+  4}~» appartiennent à l'époque romaine.
+\item
+  \textbf{La mise en page dans le texte.} Des numéros de page s'étaient
+  glissés dans 342 notices.
+\item
+  \textbf{Plusieurs lieux dans une notice.} Trente-sept notices
+  contiennent 58 lieux qui ont leur propre numéro, par exemple
+  \href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/bischoffsheim.md\#cag67-67-045-004}{à
+  Bischoffsheim}. Ils sont désormais séparés.
+\end{itemize}
+
+Aucune de ces erreurs n'était visible dans un tableau de résultats. La
+comparaison avec l'inventaire national et la lecture des textes les ont
+révélées. Sur les 154 notices dont le numéro figure à l'âge du Fer dans
+Patriarche, 87 seulement étaient reconnues au départ. Après correction,
+141 sont signalées comme lues, protohistoriques ou possibles.
+
+\section{Réunir les fiches}\label{ruxe9unir-les-fiches}
+
+\subsection{Ce qu'est un même site}\label{ce-quest-un-muxeame-site}
+
+La règle vient d'un entretien avec un archéologue spécialiste de la
+période. On part de la commune, puis du lieu-dit. On regarde ensuite la
+distance : au-delà d'environ 300~m, deux découvertes sont tenues pour
+deux sites. En deçà, elles n'en forment un que si le mobilier est
+contemporain. Nous avons ajouté un seuil de 150~m, sous lequel la
+proximité devient un argument positif.
+
+\subsection{Quatre preuves}\label{quatre-preuves}
+
+\textbf{Le numéro d'entité} est la preuve la plus forte. Il relie 159
+fois le volume à Patriarche. Dans 19 cas, une autre preuve contredit le
+numéro ; ils sont
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/a-trancher.csv}{soumis
+à l'archéologue}.
+
+\textbf{Le lieu-dit} demande plus de prudence. Les graphies varient
+entre français, allemand et alsacien : \emph{Schlützenmatt},
+\emph{Schlutzenmatt}
+(\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/nordhouse.md\#patriarche-011341}{Nordhouse}).
+Elles sont ramenées à une forme commune. À l'inverse, un nom partagé
+n'indique pas toujours un même lieu.
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/leutenheim.md\#patriarche-01139}{Koenigsbruck}
+et
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#patriarche-011403}{Maegstub}
+désignent des massifs forestiers qui comptent plusieurs groupes de
+tumulus. Un nom porté par quatre entités d'une même source, dans une
+commune, ne suffit donc plus à les réunir. De même, un lieu cité en
+passant dans une notice ne situe pas la découverte.
+
+\textbf{La distance} n'est calculée qu'entre deux points précis. Le
+centre d'une commune n'est pas l'emplacement d'un site.
+
+\textbf{La période} peut séparer deux fiches du même lieu. Un habitat du
+Hallstatt D et une occupation de La Tène finale sont reliés, mais
+restent distincts.
+
+\subsection{Quatre réponses}\label{quatre-ruxe9ponses}
+
+La démarche relève du couplage d'enregistrements : des indices partiels
+sont pesés, et une zone d'incertitude est laissée au jugement humain
+(Fellegi, Sunter 1969). Chaque paire reçoit un verdict accompagné de ses
+motifs : \emph{identique} (255), \emph{probable} (1~611),
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/a-trancher.csv}{\emph{à
+arbitrer}} (467) ou \emph{même lieu} (1~130). Seules les deux premières
+catégories donnent lieu à une proposition de fusion.
+
+Réunir A avec B, puis B avec C, peut conduire à confondre deux sites
+éloignés. Une fusion est donc refusée si elle rassemble deux numéros
+officiels, deux notices que les auteurs du volume ont séparées, ou deux
+points distants de plus de 300~m. Ce contrôle a écarté 246 liens.
+
+Le programme propose
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/regroupements.csv}{710
+regroupements}, qui réunissent 1~857 fiches. Aucune fiche n'est
+supprimée. Dans le site proposé, chaque valeur reste accompagnée de sa
+source, et les désaccords de datation restent visibles.
+
+\section{Évaluer et faire valider}\label{uxe9valuer-et-faire-valider}
+
+\subsection{Une épreuve à l'aveugle}\label{une-uxe9preuve-uxe0-laveugle}
+
+Les numéros officiels permettent un premier contrôle. On les cache au
+programme, qui se prononce sur le lieu, la distance et la période. On
+compare ensuite sa réponse au numéro.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1667}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Sources comparées
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Même numéro, retrouvé
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Autre numéro, proposé à tort
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Même numéro, manqué
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Précision
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Rappel
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CAG et Patriarche & 82 & 57 & 77 & 59~\% & 52~\% \\
+CAG et Proto Alsace & 26 & 13 & 13 & 67~\% & 67~\% \\
+Patriarche et Proto Alsace & 31 & 18 & 13 & 63~\% & 70~\% \\
+Patriarche et ea\_fr & 29 & 1 & 3 & 97~\% & 91~\% \\
+Ensemble & 170 & 91 & 106 & 65~\% & 62~\% \\
+\end{longtable}
+}
+
+\emph{Tableau 3. Rapprochement sans les numéros officiels
+(\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/data/dedup/evaluation.json}{détail}).
+L'ensemble inclut deux croisements de trois paires ou moins. La
+précision est la part des propositions qui portent le même numéro ; le
+rappel, la part des numéros communs retrouvés.}
+
+Ces chiffres appellent deux réserves. Un même lieu peut avoir reçu deux
+numéros à l'occasion de deux opérations, comme Foegel à Niedernai
+(\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/niedernai.md\#patriarche-015126}{0005}
+et
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/niedernai.md\#patriarche-018433}{0024})
+: l'écart compté comme une erreur n'en est pas toujours une. Par
+ailleurs, les règles ont été ajustées sur ces mêmes données, ce qui peut
+rendre le résultat trop favorable.
+
+L'enseignement principal est que le nom de lieu seul ne suffit pas. Près
+de quatre correspondances sur dix lui échappent, surtout lorsque
+l'inventaire et la notice ne retiennent pas le même toponyme.
+
+\subsection{Le jugement de
+l'archéologue}\label{le-jugement-de-larchuxe9ologue}
+
+La validation se fait sur
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/data/dedup/validation.html}{une
+page}, à télécharger puis à ouvrir dans un navigateur, qui présente les
+deux fiches côte à côte, avec le texte de la notice. Le relecteur répond
+«~même site~», «~deux sites distincts~» ou «~je ne peux pas trancher~».
+
+Un premier lot de 120 paires est tiré au sort parmi les fusions
+proposées. Les motifs du programme y sont masqués afin de ne pas
+orienter la réponse. Il donnera le taux d'erreur de chaque catégorie.
+Les 467 cas à arbitrer viennent ensuite. Les décisions sont
+enregistrées, l'emportent sur les règles automatiques et servent à
+refaire les regroupements.
+
+\textbf{Cette validation n'a pas encore eu lieu.} \emph{{[}À compléter :
+relecteur, nombre de paires relues, taux par catégorie et intervalle de
+confiance.{]}}
+
+\section{Portée et limites}\label{portuxe9e-et-limites}
+
+Le corpus hérite des limites de ses sources. Le volume s'arrête à la fin
+des années 1990 ; les opérations préventives récentes n'y figurent pas.
+Une commune sans notice est une commune sans mention publiée, non une
+commune sans occupation.
+
+D'autres limites tiennent à la méthode :
+
+\begin{itemize}
+\tightlist
+\item
+  les notices du volume n'ont pas de coordonnées, donc la distance ne
+  sert qu'entre les autres fichiers ;
+\item
+  les siècles et les types de mobilier ne sont pas convertis en périodes
+  ;
+\item
+  une hypothèse que l'auteur rejette peut encore être prise pour un
+  indice ;
+\item
+  les longues notices urbaines, comme Brumath, Saverne ou Strasbourg,
+  restent peu découpées ;
+\item
+  le volume du Haut-Rhin n'a pas été traité.
+\end{itemize}
+
+Sur les 313 notices de l'âge du Fer ou protohistoriques, 173 ont un
+équivalent proposé dans un autre fichier et 116 n'en ont aucun. Ces
+dernières méritent l'attention : elles peuvent signaler des sites
+absents des bases actuelles, ou des rapprochements que la méthode n'a
+pas su faire.
+
+\section{Consulter et vérifier les
+données}\label{consulter-et-vuxe9rifier-les-donnuxe9es}
+
+Toutes les fiches sont publiées dans le dépôt GitHub du projet et se
+lisent sans site web ni installation.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Pour
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ouvrir
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Lire les fiches d'une commune, avec le texte de la source &
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/README.md}{index
+des communes} \\
+Contrôler les 710 regroupements &
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/regroupements.csv}{regroupements.csv} \\
+Voir les 467 cas à trancher &
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/a-trancher.csv}{a-trancher.csv} \\
+Situer les 1~377 fiches à position précise &
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/carte.geojson}{carte.geojson} \\
+Refaire ses propres cartes et graphiques &
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/donnees/fiches.csv}{fiches.csv} \\
+Relire les erreurs connues &
+\href{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/docs/AUTOCRITIQUE-V2.md}{autocritique
+de l'extraction} \\
+\end{longtable}
+}
+
+\emph{Tableau 4. Où vérifier.}
+
+Chaque fiche indique son identifiant, sa source et, pour le volume, la
+page du PDF. Seuls les administrateurs du dépôt peuvent modifier les
+fichiers. Une personne extérieure peut
+\href{https://github.com/BaseFerRhin/BaseFerRhin/issues}{signaler une
+erreur} ou copier les données pour ses propres analyses.
+
+\section{Conclusion}\label{conclusion}
+
+La fusion d'inventaires est un travail de critique des sources. Le
+programme en prend en charge la part répétitive : lire, aligner les
+graphies, comparer, refuser les enchaînements douteux. Il expose ses
+motifs et conserve le texte. La décision qui fait de deux mentions un
+seul site reste à l'archéologue.
+
+\section*{Données et programmes}\label{donnuxe9es-et-programmes}
+\addcontentsline{toc}{section}{Données et programmes}
+
+Les programmes, les notices extraites, les paires et la fiche de
+validation se trouvent dans la branche \texttt{V2} du dépôt
+\url{https://github.com/BaseFerRhin/BaseFerRhin}. Les programmes et ce
+texte ont été préparés avec l'aide d'un assistant d'intelligence
+artificielle. Les périodes, les types et les rapprochements résultent de
+règles écrites et reproductibles, sans interprétation des notices par un
+modèle de langage.
+
+\section*{Bibliographie}\label{bibliographie}
+\addcontentsline{toc}{section}{Bibliographie}
+
+Fellegi I. P., Sunter A. B. 1969 : «~A Theory for Record Linkage~»,
+\emph{Journal of the American Statistical Association}, 64, 328,
+p.~1183-1210.
+
+Flotté P., Fuchs M. 2000 : \emph{Le Bas-Rhin}, Carte archéologique de la
+Gaule 67/1, Paris, Académie des Inscriptions et Belles-Lettres.
+
+\emph{{[}À compléter : références des bases Patriarche, ArkeoGIS et des
+fichiers de recherche, selon les indications de leurs auteurs.{]}}
+
+\section*{Fiches citées}\label{fiches-cituxe9es}
+\addcontentsline{toc}{section}{Fiches citées}
+
+L'adresse complète est donnée pour la lecture sur papier.
+
+\begin{itemize}
+\tightlist
+\item
+  Haguenau, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#cag67-67-180-013}
+\item
+  Haguenau, Patriarche :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#patriarche-01196}
+\item
+  Schirrhein, Alsace-Bâle :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#alsace-bale-71}
+\item
+  Haguenau, BdD Proto Alsace :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#proto-alsace-haguenau-kurzgeland}
+\item
+  Schirrhein (Haguenau), Nécropoles BF IIIb -- Ha D3 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#necropoles-schirrhein-haguenau-fischerhuebel-kurzgelaend}
+\item
+  Haguenau, Habitats et tombes riches :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#tombes-riches-haguenau-kurzgeland-tum-88-tombe-ii}
+\item
+  Haguenau-Schirrhein, Habitats et tombes riches :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#tombes-riches-haguenau-schirrhein-fischerhubel-kurzgeland-tum2-tombe-ii}
+\item
+  Haguenau, AFEAF 2026 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#afeaf-2026-26}
+\item
+  Bœsenbiesen, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/boesenbiesen.md\#cag67-67-053-004}
+\item
+  Altenheim, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/altenheim.md\#cag67-67-006-002}
+\item
+  Geudertheim, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/geudertheim.md\#cag67-67-156-004}
+\item
+  Monswiller, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/monswiller.md\#cag67-67-302-003}
+\item
+  Mussig, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/mussig.md\#cag67-67-310-009}
+\item
+  Reichshoffen, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/reichshoffen.md\#cag67-67-388-003}
+\item
+  Bischoffsheim, CAG 67/1 :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/bischoffsheim.md\#cag67-67-045-004}
+\item
+  Nordhouse, Patriarche :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/nordhouse.md\#patriarche-011341}
+\item
+  Leutenheim, Patriarche :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/leutenheim.md\#patriarche-01139}
+\item
+  Haguenau, Patriarche :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md\#patriarche-011403}
+\item
+  Niedernai, Patriarche :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/niedernai.md\#patriarche-015126}
+\item
+  Niedernai, Patriarche :
+  \url{https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/niedernai.md\#patriarche-018433}
+\end{itemize}
+
+\end{document}

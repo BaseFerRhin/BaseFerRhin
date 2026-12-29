@@ -32,6 +32,8 @@ pub struct Record {
     /// Texte de la notice (CAG) ou remarque de la source, pour la relecture humaine.
     pub text: String,
     pub page: Option<u32>,
+    /// CAG seulement : LU, PROTOHISTOIRE, POSSIBLE ou NON au regard de l'âge du Fer.
+    pub status: String,
     #[serde(skip)]
     pub words: BTreeSet<String>,
     /// Mots du lieu où la notice se situe, par opposition aux lieux seulement cités dans le texte.
@@ -178,6 +180,7 @@ fn push(out: &mut Vec<Record>, c: &Communes, d: Draft) {
         rows: 1,
         text: d.text,
         page: None,
+        status: String::new(),
     });
 }
 
@@ -498,6 +501,7 @@ pub fn load_cag(path: &Path, c: &Communes) -> Result<Vec<Record>> {
                 marks: BTreeSet::new(),
                 text,
                 page: s["source"]["page_start"].as_u64().map(|p| p as u32),
+                status: status.to_string(),
             });
         }
     }

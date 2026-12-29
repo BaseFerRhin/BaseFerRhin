@@ -1,0 +1,28 @@
+id,regroupement,source,commune,code_commune,lieu_dit,numeros_officiels,datation,statut_age_du_fer,phases,nature,x_l93,y_l93,longitude,latitude,page_pdf,fiche
+afeaf_2026:1,V2-0317,afeaf_2026,Bisel,68039,Saalenacker,,c14 = 760 cl BC - 1 cal BC,,,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/bisel.md#afeaf-2026-1
+afeaf_2026:2,,afeaf_2026,Bouxwiller,68049,Klein Allmend,,La Tène D1,,LA_TENE LT_FINALE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/bouxwiller.md#afeaf-2026-2
+afeaf_2026:3,,afeaf_2026,Oltingue,68248,Bleimatten,,La Tène,,LA_TENE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/oltingue.md#afeaf-2026-3
+afeaf_2026:4,,afeaf_2026,Fislis,68092,Bollfeld,,Bronze final,,BRONZE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/fislis.md#afeaf-2026-4
+afeaf_2026:5,,afeaf_2026,Fislis,68092,Rittimatten,,Bronze final,,BRONZE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/fislis.md#afeaf-2026-5
+afeaf_2026:6,V2-0106,afeaf_2026,Hipsheim,67200,"Hanau pk 14,8",,âge du Bronze,,BRONZE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/hipsheim.md#afeaf-2026-6
+afeaf_2026:7,,afeaf_2026,Hipsheim,67200,"Hanau pk15,1",,âge du Fer,,FER,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/hipsheim.md#afeaf-2026-7
+afeaf_2026:9,,afeaf_2026,Marlenheim,67282,Frohmatten,,Hallstatt D1,,HALLSTATT,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/marlenheim.md#afeaf-2026-9
+afeaf_2026:8,,afeaf_2026,Sand,67433,Hohgewann,,Bronze final,,BRONZE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/sand.md#afeaf-2026-8
+afeaf_2026:10,,afeaf_2026,Sand,67433,Bodengewann,,Hallstatt D2-D3,,HALLSTATT LT_FINALE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/sand.md#afeaf-2026-10
+afeaf_2026:11,,afeaf_2026,Lipsheim,67268,"Niedermatt, pk 12",,Bronze final 1,,BRONZE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/lipsheim.md#afeaf-2026-11
+afeaf_2026:12,,afeaf_2026,Altorf,67008,Winkel,,LT D2,,LA_TENE LT_FINALE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/altorf.md#afeaf-2026-12
+afeaf_2026:13,V2-0026,afeaf_2026,Dachstein,67080,Leffert,,LT D2,,LA_TENE LT_FINALE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/dachstein.md#afeaf-2026-13
+afeaf_2026:14,V2-0666,afeaf_2026,Dachstein,67080,Lauen,,protohistoire,,BRONZE FER,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/dachstein.md#afeaf-2026-14
+afeaf_2026:15,V2-0666,afeaf_2026,Dachstein,67080,Lauen,,LT finale,,LA_TENE LT_FINALE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/dachstein.md#afeaf-2026-15
+afeaf_2026:16,,afeaf_2026,Marlenheim,67282,Kron,,Ha C/D1,,HALLSTATT,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/marlenheim.md#afeaf-2026-16
+afeaf_2026:17,,afeaf_2026,Marlenheim,67282,Holderstraeng,,BF IIIa,,BRONZE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/marlenheim.md#afeaf-2026-17
+afeaf_2026:18,,afeaf_2026,Furdenheim,67150,Maueracker am stein,,LT A,,LA_TENE LT_ANCIENNE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/furdenheim.md#afeaf-2026-18
+afeaf_2026:19,,afeaf_2026,Fessenheim-le-Bas,67138,Gloss,,BF II/IIIa,,BRONZE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/fessenheim-le-bas.md#afeaf-2026-19
+afeaf_2026:20,V2-0254,afeaf_2026,Fessenheim-le-Bas,67138,Burgweg,,LT A,,LA_TENE LT_ANCIENNE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/fessenheim-le-bas.md#afeaf-2026-20
+afeaf_2026:21,,afeaf_2026,Fessenheim-le-Bas,67138,Gloss,,Ha D3/LT A,,HALLSTATT LA_TENE LT_ANCIENNE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/fessenheim-le-bas.md#afeaf-2026-21
+afeaf_2026:22,V2-0254,afeaf_2026,Fessenheim-le-Bas,67138,Burgweg,,LT D,,LA_TENE LT_FINALE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/fessenheim-le-bas.md#afeaf-2026-22
+afeaf_2026:23,,afeaf_2026,Wolfisheim,67551,Oberer Katzenweg,,BF I-II,,BRONZE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/wolfisheim.md#afeaf-2026-23
+afeaf_2026:24,,afeaf_2026,Ungersheim,68343,Entenbad,,Bronze moyen - Bronze final I,,BRONZE,habitat,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/ungersheim.md#afeaf-2026-24
+afeaf_2026:25,,afeaf_2026,Carspach,68062,Loschmatten,,La Tène,,LA_TENE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/haut-rhin/carspach.md#afeaf-2026-25
+afeaf_2026:26,V2-0082,afeaf_2026,Haguenau,67180,Kurzgelaeng,,Bronze final,,BRONZE,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/haguenau.md#afeaf-2026-26
+afeaf_2026:27,,afeaf_2026,Mackwiller,67278,Stellbrunnen,,Hallstatt (D1 ?),,HALLSTATT,indice de site,,,,,,https://github.com/BaseFerRhin/BaseFerRhin/blob/V2/fiches/bas-rhin/mackwiller.md#afeaf-2026-27

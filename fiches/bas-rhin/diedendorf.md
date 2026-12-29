@@ -1,0 +1,22 @@
+# Diedendorf (67091)
+
+[Toutes les communes](../README.md) · [Signaler une erreur sur cette page](https://github.com/BaseFerRhin/BaseFerRhin/issues/new?title=Fiche%20Diedendorf)
+
+0 regroupement(s) proposé(s), 1 fiche(s) sans regroupement. Les regroupements sont calculés par un programme et n'ont pas encore été validés par un archéologue.
+
+## Fiches sans regroupement
+
+<a name="cag67-67-091-001"></a>
+
+### CAG 67/1 : Au moulin de Wolfskirchen, situé sur le cours de la Sarre, à proximité de l’endroit où cel…
+
+- Identifiant : `cag67:67-091-001`
+- Commune indiquée : Diedendorf
+- N° officiel : 67 091 0001
+- Datation indiquée : mérovingien (âge du Fer possible : tumulus ou tertre sans datation)
+- Âge du Fer : possible, à relire
+- Nature : sanctuaire
+- Page du PDF : 246
+
+> Au moulin de Wolfskirchen, situé sur le cours de la Sarre, à proximité de l’endroit où celle-ci recoupe la RD 8, à l’occasion du creusement d’un canal d’amenée des eaux en 1954, furent découverts, à 3 m sous le niveau actuel de l’eau, de nombreux fragments de sculptures antiques en grès gris, des moellons calcaires, et des fragments de mortier et de tegulae. Ces fragments n’ont pas été déposés au musée de Strasbourg, mais ils auraient été laissés au moulin de Wolfskirchen : Gallia, 1956, p. 304-305. Néanmoins, en 1964, dans la publication de l’inventaire des sculptures antiques du musée archéologique de Strasbourg, J.-J. Hatt fait figurer quatre fragments en ronde bosse qui proviendraient du « lit de la Sarre, près du moulin de Wolfskirchen, commune de Bischtroff » (acquis par le M.A.S. à la suite d’un dépôt de M. Schlumberger, propriétaire du moulin) : - une statue fragmentaire en ronde bosse, en grès gris (haut. 1 m : larg. 0,50 m ; épais. 0,20 m) représentant la Fortune debout, hanchée, tenant de la main droite une corne d’abondance, de la main gauche, une patère. Datée du milieu du IIe siècle : n° 70 (M.A.S., n° inv. 58.56) ; - un fragment en grès gris (haut. 0,38 m ; larg. 0,23 m ; épais. 0,15 m) représentant un bras et une main gauche tenant un bouclier (Minerve). Daté du milieu du IIe siècle : n° 71 (M.A.S., n° inv. 58.58) ; - un fragment en grès gris (haut. 0,35 m ; larg. 0,22 m ; épais. 0,19 m) représentant un bras enveloppé d’un pan de manteau, main gauche s’appuyant sur un autel. Pas de proposition de datation : n° 72 (M.A.S., n° inv. 58.56) ; - un fragment en grès gris (haut. 0,26 m ; larg. 0,20 m ; épais. 0,12 m) représentant un fragment de figure ailée : n° 73 (M.A.S., n° inv. 58.60). Les autres fragments sculptés sont décrits et illustrés dans une notice parue en 1956, mais n’apparaissent pas dans l’inventaire publié en 1964 : - une petite tête féminine provenant d’un chapiteau ; - un fragment de socle en forme d’arbre, portant encore un tenon ; - un sommet et un fragment d’autel mouluré ; - un fragment de bras appuyé sur un socle ; - un sommet d’autel à volutes paraissant inachevé. - « déjà découvert en 1920, \[…\] murée dans une clôture » (du moulin ?), un fragment comportait l’inscription suivante : Donic\[- - -\] / Tib(erius) Iul\[ius - - -\] / pro sal\[ute\] / Iuli(i) Resp\[ecti\] / ob perp\[etui / pontificat/us honorem ?\]. « A Donic\[- - -\], Tiberius Iulius \[- - -\] pour le salut de Iulius Respectus à cause de l’honneur du pontificat perpétuel (?). » : Gallia, 1958, p. 339 ; - Y. Burnand, 1990. Le détail des autres fragments est donné sous la commune de Bischtroff (n° 376). Pour J.-J. Hatt, la quantité et l’iconographie des fragments retrouvés à proximité du moulin de Wolfskirchen et plus loin, à 2 km au nord, sont des arguments en faveur de la présence d’un sanctuaire indigène : Gallia, 1956, p. 304-305 et 1958, p. 339 ; - J.-J. Hatt, 1964b. \[notice E. Thomann\] Sur le ban communal, R. Forrer mentionne l’existence d’un cimetière mérovingien dans la localité, mais sans autres précisions. Une possible confusion s’est peut-être établie avec le site de « l’ancienne église de Diedendorf », située sur le ban de Wolfskirchen (cf. n° 552, site 001) : R. Forrer, 1934, pl. XLII. \[notice F. Fritsch\] Au lieu-dit I.G.N. Goldhubel, dans le bois de Bonnefontaine au nord-ouest de la commune, en 1997, la S.R.A.A.B. a signalé d’importants mouvements du relief. P. Nüsslein songe à des tumuli, mais précise que les vérifications sur le terrain ne confirment guère cette hypothèse. Il n’est pas impossible non plus que le relief soit lié à des retranchements mis en place par l’armée allemande en 1944 dans la partie ouest du secteur : information orale P. Nüsslein. \[notice E. Thomann\]
+

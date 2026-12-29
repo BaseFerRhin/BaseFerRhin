@@ -7,9 +7,11 @@ Cette branche repart du programme Rust d'extraction de la *Carte archéologique 
 | 1. Extraire | `crates/cag-extract` | `data/cag67/` : 1 758 notices, texte brut, ligne et page |
 | 2. Rapprocher | `crates/cag-dedup` | `data/dedup/` : paires motivées, regroupements proposés |
 | 3. Valider | `data/dedup/validation.html` | `decisions.csv`, rempli par l'archéologue |
-| 4. Appliquer | `crates/cag-dedup`, relancé | regroupements refaits selon les décisions, taux d'erreur mesuré |
+| 4. Appliquer | `crates/cag-dedup`, relancé | regroupements et fiches refaits selon les décisions, taux d'erreur mesuré |
 
 Rien n'est supprimé : un regroupement est une liste de fiches, chaque valeur garde l'identifiant de sa source.
+
+**[Consulter les fiches des sites](fiches/README.md)** : une page par commune, une carte et des tableaux, lisibles directement sur GitHub.
 
 ## Lancer
 
@@ -34,7 +36,7 @@ cargo run --release -p cag-dedup
 
 - [Autocritique de l'extraction](docs/AUTOCRITIQUE-V2.md)
 - [Stratégie de dédoublonnage et de validation](docs/STRATEGIE-DEDOUBLONNAGE.md)
-- [Article de méthode](docs/article/article-methode.md)
+- Article de méthode : [PDF](docs/article/article-methode.pdf), [LaTeX](docs/article/article-methode.tex), [Word](docs/article/article-methode.docx). Le texte se modifie dans [article-methode.md](docs/article/article-methode.md), puis `python3 docs/article/construire.py` refait les trois (pandoc et tectonic requis).
 - [Méthode V1](docs/METHODE-CAG-BAS-RHIN.md) et [fiche du CAG 67/1](docs/CAG-BAS-RHIN.md)
 
 L'entretien avec l'archéologue est dans `docs/entretien/`, sur le disque seulement : son en-tête interdit la diffusion sans accord.

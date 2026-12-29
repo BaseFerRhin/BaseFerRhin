@@ -37,16 +37,132 @@ export interface AssistantActions {
 
 type Confiance = {niveau: 'haute' | 'moyenne' | 'faible'; raisons: string[]};
 
+type LienSite = {site_id: string; methode: string; provenance: 'EXTRACTED' | 'INFERRED' | 'AMBIGUOUS'; score: number};
+type PassageCite = {
+  passage_id: string;
+  document: string;
+  page: number | null;
+  section: string | null;
+  extrait: string;
+  qualite_ocr: string | null;
+  sites: LienSite[];
+};
+type PassageComplet = PassageCite & {
+  texte: string;
+  document_chemin: string | null;
+  source_fichier: string;
+  offset_debut: number;
+  offset_fin: number;
+  relations_inferees: {rel_id: string; sujet: string; predicat: string; objet: string; provenance: string; citation: string}[];
+};
+type MetaCustom = {confiance?: Record<string, Confiance>; passages?: PassageCite[]; sites?: string[]};
+
 const Actions = createContext<AssistantActions | null>(null);
 // Confiance des sites cités, calculée par le serveur (message.metadata.custom.confiance).
 const ConfianceCtx = createContext<Record<string, Confiance>>({});
 const SITE_ID = /^SITE-[0-9a-f]+$/;
+const PASS_ID = /^PASS-[0-9a-f]+$/;
 
 const RAISONS: Record<string, string> = {
   datation_large: 'Datation large : aucune sous-période précise',
   probable: 'Site probable : localisation approximative ou à vérifier',
   doublon_fusionne: 'Doublon fusionné : plusieurs enregistrements regroupés',
 };
+
+const PROVENANCES: Record<string, string> = {
+  EXTRACTED: 'EXTRACTED : lien établi par une règle du texte',
+  INFERRED: 'INFERRED : lien déduit, non vérifié',
+  AMBIGUOUS: 'AMBIGUOUS : plusieurs sites candidats, aucun choisi',
+};
+
+function ProvenanceBadge({p}: {p: string}) {
+  return (
+    <span className={`as-prov as-prov-${p.toLowerCase()}`} tabIndex={0} role="note" title={PROVENANCES[p] ?? p} aria-label={PROVENANCES[p] ?? p}>
+      {p}
+    </span>
+  );
+}
+
+const lieu = (p: {page: number | null; section: string | null}) =>
+  p.page != null ? `p. ${p.page}` : p.section ? `notice « ${p.section} »` : '';
+const titreCourt = (t: string) => t.split(' — ')[0];
+
+// Extrait de texte : visuellement distinct d'un fait du graphe (pointillés, pictogramme, mention « à vérifier »).
+function PassageCard({p}: {p: PassageCite}) {
+  const actions = useContext(Actions);
+  const [plein, setPlein] = useState<PassageComplet | null>(null);
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [ouvert, setOuvert] = useState(false);
+
+  const voir = () => {
+    setOuvert((o) => !o);
+    if (plein || erreur) return;
+    fetch(`/api/literature/passages/${p.passage_id}`)
+      .then(async (r) => (r.ok ? r.json() : Promise.reject(new Error((await r.json().catch(() => ({}))).error ?? `HTTP ${r.status}`))))
+      .then(setPlein)
+      .catch((e: Error) => setErreur(e.message));
+  };
+  const ambigus = p.sites.filter((s) => s.provenance === 'AMBIGUOUS');
+
+  return (
+    <aside className="as-passage" aria-label="Extrait de texte, à vérifier">
+      <div className="as-passage-head">
+        <span aria-hidden="true">📄</span>
+        <strong>Extrait de texte, à vérifier</strong>
+      </div>
+      <div className="as-passage-src">
+        {titreCourt(p.document)}
+        {lieu(p) && `, ${lieu(p)}`} <code className="as-pass-ref">{p.passage_id}</code>
+      </div>
+      <blockquote className="as-passage-text">{p.extrait}</blockquote>
+      {p.qualite_ocr === 'faible' && <div className="as-passage-warn">OCR de qualité faible : relire la source.</div>}
+      {p.sites.length > 0 && (
+        <div className="as-passage-sites">
+          Sites liés :{' '}
+          {p.sites.map((s) => (
+            <span key={`${s.site_id}-${s.methode}`} className="as-passage-site">
+              {actions?.isKnown(s.site_id) ? (
+                <button className="as-chip" onClick={() => actions.openSite(s.site_id)} title="Voir sur la carte">
+                  {s.site_id.slice(0, 13)}…
+                </button>
+              ) : (
+                <code>{s.site_id.slice(0, 13)}…</code>
+              )}
+              <ProvenanceBadge p={s.provenance} />
+            </span>
+          ))}
+          {ambigus.length > 1 && <div className="as-passage-warn">{ambigus.length} sites candidats : lien ambigu, aucun n'est présenté comme certain.</div>}
+        </div>
+      )}
+      <button className="as-passage-voir" onClick={voir} aria-expanded={ouvert}>
+        {ouvert ? 'Masquer le passage' : 'Voir le passage'}
+      </button>
+      {ouvert && (
+        <div className="as-passage-plein">
+          {erreur && <div className="as-passage-warn">{erreur}</div>}
+          {!plein && !erreur && <span className="as-typing">…</span>}
+          {plein && (
+            <>
+              <div className="as-passage-meta">
+                {plein.document} — {lieu(plein)} — {plein.source_fichier} [{plein.offset_debut}–{plein.offset_fin}]
+              </div>
+              <pre>{plein.texte}</pre>
+              {plein.relations_inferees.length > 0 && (
+                <ul className="as-passage-rels">
+                  {plein.relations_inferees.map((r) => (
+                    <li key={r.rel_id}>
+                      {r.sujet} — {r.predicat} — {r.objet} <ProvenanceBadge p={r.provenance} /> « {r.citation} »
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </aside>
+  );
+}
 
 // Badge de confiance : libellé texte (pas la couleur seule) ; focusable pour l'infobulle clavier.
 function ConfianceBadge({id}: {id: string}) {
@@ -71,6 +187,9 @@ function Code({children, ...rest}: ComponentProps<'code'>) {
   const block = useIsMarkdownCodeBlock();
   const actions = useContext(Actions);
   const text = typeof children === 'string' ? children.trim() : '';
+  if (!block && PASS_ID.test(text)) {
+    return <code className="as-pass-ref" title="Passage de la littérature (extrait de texte, à vérifier)">📄 {text.slice(0, 13)}…</code>;
+  }
   if (!block && SITE_ID.test(text) && actions && !actions.isKnown(text)) {
     return (
       <code className="as-unknown" title="Identifiant absent des données : probablement inventé par le modèle">
@@ -100,6 +219,7 @@ const TOOL_LABELS: Record<string, string> = {
   fiche_site: 'Fiche du site',
   notice_text: 'Notices CAG',
   apercu_graphe: 'Aperçu du graphe',
+  chercher_litterature: 'Recherche dans la littérature',
   sites_par_periode: 'Sites par période',
   sites_par_type: 'Sites par type',
   sites_dans_rayon: 'Sites dans un rayon',
@@ -107,7 +227,57 @@ const TOOL_LABELS: Record<string, string> = {
   sites_par_critere: 'Sites trouvés et affichés',
   ouvrir_site: 'Ouverture du site',
   filtrer_carte: 'Filtres de la carte',
+  normaliser_periode: 'Chronologie normalisée',
+  sites_autour_de: 'Sites autour de',
+  sites_le_long_cours_eau: 'Sites le long du Rhin (proxy)',
+  sites_entre_localites: 'Sites entre deux localités',
+  agreger_sites: 'Comptes par période / type / zone',
 };
+
+// Mini-graphique (barres SVG) des comptes d'agrégation — aucune dépendance,
+// lisible sans la couleur seule (compte en texte) et accessible au clavier.
+function MiniChart({
+  groupe,
+  lignes,
+}: {
+  groupe: string;
+  lignes: {label: string; n: number}[];
+}) {
+  if (!lignes?.length) return null;
+  const max = Math.max(...lignes.map((l) => l.n), 1);
+  const labelW = 96;
+  const numW = 36;
+  const W = 280;
+  const barH = 16;
+  const gap = 6;
+  const H = lignes.length * (barH + gap);
+  return (
+    <svg
+      className="as-agregat"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`Comptes de sites par ${groupe} : ${lignes
+        .map((l) => `${l.label} ${l.n}`)
+        .join(', ')}`}
+    >
+      {lignes.map((l, i) => {
+        const w = Math.max(2, Math.round((l.n / max) * (W - labelW - numW)));
+        const y = i * (barH + gap);
+        return (
+          <g key={l.label}>
+            <text x={0} y={y + barH - 4} className="as-agregat-label">
+              {l.label}
+            </text>
+            <rect x={labelW} y={y} width={w} height={barH} rx={3} className="as-agregat-bar" />
+            <text x={labelW + w + 5} y={y + barH - 4} className="as-agregat-n">
+              {l.n}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 type ToolPartProps = {
   toolName: string;
@@ -161,6 +331,12 @@ function ToolPart({toolName, toolCallId, result, status}: ToolPartProps) {
           {sites.length > 8 && <span className="as-more">+{sites.length - 8}</span>}
         </span>
       )}
+      {out?.type === 'agregat' && Array.isArray(out.lignes) && (
+        <MiniChart
+          groupe={String(out.groupe)}
+          lignes={out.lignes as {label: string; n: number}[]}
+        />
+      )}
       {failed && <span className="as-tool-err">{String(out?.erreur)}</span>}
     </div>
   );
@@ -169,9 +345,9 @@ function ToolPart({toolName, toolCallId, result, status}: ToolPartProps) {
 const groupBy = groupPartByType({'tool-call': ['group-tool'], reasoning: ['group-reasoning']});
 
 function AssistantMessage() {
-  const confiance = useAuiState(
-    (s) => ((s.message.metadata as {custom?: {confiance?: Record<string, Confiance>}} | undefined)?.custom?.confiance) ?? null
-  );
+  const custom = useAuiState((s) => (s.message.metadata as {custom?: MetaCustom} | undefined)?.custom ?? null);
+  const confiance = custom?.confiance ?? null;
+  const passages = custom?.passages ?? [];
   const running = useAuiState((s) => s.message.status?.type === 'running');
   const value = useMemo(() => confiance ?? {}, [confiance]);
   return (
@@ -196,6 +372,13 @@ function AssistantMessage() {
         }}
       </MessagePrimitive.GroupedParts>
       {running && <span className="as-verif">Vérification des sources en cours…</span>}
+      {passages.length > 0 && (
+        <div className="as-passages" aria-label="Extraits de texte cités">
+          {passages.map((p) => (
+            <PassageCard key={p.passage_id} p={p} />
+          ))}
+        </div>
+      )}
     </MessagePrimitive.Root>
     </ConfianceCtx.Provider>
   );

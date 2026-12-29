@@ -28608,6 +28608,90 @@
       "before": "/Users/I0438973/BaseFerRhin/RawData/GrosFichiers - Béhague/20250806_LoupBernard_ArkeoGis.csv",
       "after": "RawData/GrosFichiers - Béhague/20250806_LoupBernard_ArkeoGis.csv",
       "status": "resolved"
+    },
+    {
+      "action": "correction:description",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "Site de Dehlingen (Bas-Rhin) signalé par le CAG Bas-Rhin comme nécropole et atelier d'époque gallo-romaine, fouillé en 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel) ; une seconde notice CAG mentionne une nécropole avec des observations en 1849-1851 et 1991 (Ravenez).",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:description",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "Site de Dehlingen (commune de Dehlingen) documenté par le CAG Bas-Rhin sous deux entrées : « Dehlingen », natures « nécropole » et « atelier », périodes « Gallic/Romain », fouilles de 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel) ; et « Dehlingen », nature « nécropole », années 1849-1851 et 1991 (Ravenez).",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:statut_fouille",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "fouille",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:type_site",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "nécropole",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:type_site",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "nécropole",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:statut_fouille",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "fouille",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:description",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "Site de Dehlingen (Bas-Rhin) signalé par le CAG Bas-Rhin sous deux entrées : « Dehlingen », natures nécropole et atelier, périodes gallo-romaines, fouilles de 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel) ; et « Dehlingen », nécropole, années 1849-1851 et 1991 (Ravenez). La phase La Tène D2 enregistrée dans la base est cohérente avec l'horizon gallo-romain indiqué par le CAG.",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:coordonnées",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": "x=1007062, y=6884888",
+      "after": "x=, y=",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:precision_loc",
+      "site_id": "SITE-02d9bd0dfbed82d7",
+      "before": null,
+      "after": "commune",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:coordonnées",
+      "site_id": "SITE-02d9bd0dfbed82d7",
+      "before": "x=1034230, y=6778707",
+      "after": "x=, y=",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:region_admin",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": null,
+      "after": "Bas-Rhin",
+      "status": "proposée"
+    },
+    {
+      "action": "correction:coordonnées",
+      "site_id": "SITE-04416a5d9532995d",
+      "before": "x=1007062, y=6884888",
+      "after": "x=, y=",
+      "status": "proposée"
     }
   ],
   "questions": [
@@ -28723,7 +28807,7 @@
         {
           "kind": "geo",
           "label": "Strasbourg (centroide 67482)",
-          "distance_m": 2067.0,
+          "distance_m": 2067,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -28736,7 +28820,7 @@
       "before": "x=1049961, y=6842174",
       "after": null,
       "status": "open",
-      "distance_m": 2067.0,
+      "distance_m": 2067,
       "source_files": [
         "RawData/GrosFichiers - Béhague/Alsace_Basel_AF (1).xlsx",
         "data/sources/golden_sites.csv",
@@ -28754,7 +28838,7 @@
         {
           "kind": "geo",
           "label": "Dehlingen (centroide 67088)",
-          "distance_m": 1152.0,
+          "distance_m": 1152,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -30205,7 +30289,7 @@
         {
           "kind": "geo",
           "label": "Algolsheim (centroide 68001)",
-          "distance_m": 898.0,
+          "distance_m": 898,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -30218,7 +30302,7 @@
       "before": "x=1040074, y=6777159",
       "after": null,
       "status": "open",
-      "distance_m": 898.0,
+      "distance_m": 898,
       "source_files": [
         "RawData/GrosFichiers - Béhague/BdD_Proto_Alsace (1).xlsx"
       ]
@@ -30260,7 +30344,7 @@
         {
           "kind": "cag68",
           "label": "A  proximité  du  lycée  agricole  en  1989,  R",
-          "distance_m": 2230.0,
+          "distance_m": 2230,
           "text": "1* La ville est située au pied des collines sous-vosgiennes, dans la  plaine\nrhénane, arrosée par la Lauch.\n\n2* (005 AH) - La localité est citée  pour  la  première  fois  en  770  sous\nl’appellation Pagus Rubeacus. Le Château  de  l’Isenbourg,  au  nord  de  la\nville,  aurait  été  une  résidence   royale   mérovingienne   (légende   de\nSigebert) : Dict. Comm., 1982, p. 1235.\n\n3* (016  AH)  -  A  proximité  du  lycée  agricole  en  1989,  R.  Goguey  a\nphotographié une enceinte quadrangulaire de type  : Prospection aérienne  R.\nGoguey. Information Carte Archéologique, S.R.A. Strasbourg.\n\n4* (015 AH) - Au lieu-dit Ferme Brunnfeld, un second  enclos  quadrangulaire\nde type  a été découvert en 1989 par R.  Goguey :  Prospection  aérienne  R.\nGoguey. Information carte Archéologique, S.R.A. Strasbourg.\n\n5* (017 AH) -  Au  lieu-dit  Stiermatt  en  1989,  R.  Goguey  mentionne  la\nprésence d’un troisième enclos quadrangulaire  de  type  ,  avec  2  cercles\ntumulaires à proximité et une série  de  fosses :  Prospection  aérienne  R.\nGoguey. Information Carte Archéologique, S.R.A. Strasbourg.\n\n6* Sur le ban  communal,  on  mentionne  la  découverte,  en  1905-1906,  de\nprovenant d’une nécropole Hallstatt-La  Tène.  Ce  cimetière  ne  peut  être\nlocalisé avec précision pour le moment. Peut-être  se  trouve-t-il  au  même\nendroit que les incinérations du Bronze du  lieu-dit  Gallbühl  (non  traité\nici) ou que celui de la découverte du bracelet (cf. infra 012 AH) :  Rapport\nde l’exercice 1905-1906 (P.V. du 20.12.1906),  dans  B.S.C.M.H.A.,  II,  21,\n1906, p. 93 ; - Dict. Comm., 1982, p. 1235.\n\n7* (012 AH) - A l’est du  village,  M.  Jehl  et  Ch.  Bonnet  signalent  la\ndécouverte  fortuite,   en   août   1914,   d’un   bracelet   à   cannelures\nlongitudinales et boutons terminaux, daté du Hallstatt D1. Cette  trouvaille\nsignale probablement la présence d’une tombe et  peut-être  d’une  nécropole\nprotohistorique. Collection privée :  M.  Jehl,  Ch.  Bonnet,  1959,  p. 25,\npoint H ; - S. Plouin, M.-P. Koenig, 1990.\n\n8* Au sud du village, à proximité de la gravière Sturm, en  1969,  P.  Faust\nsignale la découverte fortuite d’un  bracelet  à  cannelures  longitudinales\n(Hallstatt D1). Musée  de  Rouffach :  Information  orale  P.  Faust ;  - S.\nPlouin, M.-P. Koenig, 1990, p. 29, fig. 7, n° 6.\n\n9* Au n° 20 de la rue des Chardonnerets, M. Boumaza mentionne la  découverte\nd’un  bracelet  à  cannelures  longitudinales   (Hallstatt D1).   Musée   de\nRouffach : Information orale P. Faust ; - S.  Plouin,  M.-P.  Koenig,  1990,\np. 26, fig. 7, n° 7.\n\n10* (001 AP) - Au lieu-dit Gallbühl, M. Jehl et Ch. Bonnet ont  fouillé  une\nfosse aménagée dans le gravier, découverte à 2,20 m de profondeur.  De  gros\ncailloux  disposés  en  arc  de  cercle  recouvraient  une  terre  fortement\nmélangée à du charbon  de  bois  attestant  probablement  la  présence  d’un\nfoyer. La fosse atteignait la nappe phréatique actuelle mais rien ne  permet\nd’affirmer qu’elle l’atteignait déjà à l’époque protohistorique. Les  parois\nde la structure étaient abruptes, presque verticales mais du côté nord,  les\nfouilleurs ont observé une descente large d’1 m environ, en pente  douce  et\ndallée de pierres plates juxtaposées, qui  permettait  un  accès  plus  aisé\npour  atteindre  le  fond  de  la  fosse.   Les   auteurs   proposent   deux\ninterprétations : un silo aménagé ou un puits. Le  matériel  du  remplissage\nétait composé d’un important lot de céramique grossière avec des rebords  et\ndes cordons à décors digités, un fragment de coupe graphitée et des  tessons\nd’une urne peinte en rouge. Cet ensemble peut être daté du Hallstatt C.  Des\ntraces   d’occupation   romaine   ont   également   été   signalées.   Musée\nd’Unterlinden, Colmar : M. Jehl,  Ch.  Bonnet,  1959,  p. 25-27,  fig. 2-3 ;\n- Gallia, 1960,  p. 246 ;  - Gallia,  1980,  p. 444 ;  - B.  Normand,  1981,\np. 428 ; - Dict. Comm., 1982, p. 1235.\n\n11* (006 AP) - Lors de la construction d’un nouveau pavillon à  l’Asile,  en\n1935, on a découvert des  fosses  hallstattiennes :  M.  Jehl,  Ch.  Bonnet,\n1959, p. 25, point G, p. 35 ; - Dict. Comm., 1982, p. 1235.\n\n12* Des découvertes fortuites  ont  eu  lieu  à  plusieurs  endroits  de  la\ncommune, dans toute la moitié  sud  de  la  ville :  en  1954,  lors  de  la\nconstruction de la piscine municipale ; en 1969,  lors  de  l’assainissement\nde la piscine ; en 1980,  lors  de  l’installation  de  sanitaires  dans  le\ncamping. Ces différentes trouvailles donnent une  idée  de  la  densité  des\nvestiges dans une zone appelée jusqu’au XIIIe  siècle  suburbium  rubeum,  à\nsavoir , qui garde encore l’empreinte d’une  configuration  orthogonale.  Le\nsite s’étend sur une terrasse colluvionnaire entre les  coteaux  du  piémont\nvosgien et la plaine alluviale de  la  Lauch  à  l’Ill  sur  une  superficie\nd’environ 12 ha. On suppose que ce site  est  une  agglomération  secondaire\nimplantée sur  un  carrefour  routier.  Pourtant,  la  présence  d’une  voie\nromaine n’a pas été prouvée archéologiquement pour l’instant : Dict.  Comm.,\n1982, p. 1235 ; - Fr. Pétry et alii, 1994, p. 165-166.\n\n13* (003 AH) - Lors de travaux dans l’église des Récollets, en  1984,  P.-P.\nFaust a noté la présence de plusieurs murs romains  et  d’une  stratigraphie\ntrès importante par endroits. De la sigillée datée du IIe siècle apr.  J.-C.\na été récupérée : Gallia, 1984, p. 267-268.\n\n14* Dans la forêt de Hattstatt, M. Pache signale la découverte, en 1992,  de\nstructures  et  de  mobilier  romains :  Prospection  au   sol   M.   Pache.\nInformation C.A.H.R.\n\n15* (001 AH)  -  Devant  l’ancienne  halle  aux  blés,  près  du  presbytère\ncatholique, lors de travaux communaux en 1977,  G.  Meyer  a  réalisé  trois\nzones de sondages dans lesquelles sont apparus des vestiges romains.\nLe  secteur  R.1  a  livré  des  maçonneries  romaines  en  petit  appareil,\nassociées à du matériel de la fin du Ier siècle  apr.  J.-C.,  ainsi  qu’une\ngrande dalle rainurée, soubassement de fontaine  comprenant  des  ouvertures\nd’adduction d’eau, réutilisée comme dalle de  sarcophage.  Dans  le  secteur\nR.2 a été découvert un petit complexe thermal ayant subi des  réaménagements\nà trois reprises (fig. 176). Cet ensemble comporte trois  salles  qui  n’ont\npu être totalement fouillées. Les murs sud  et  ouest  d’une  grande  salle,\nenduits d’un crépi blanc, ont pu être  dégagés :  son  sol  était  recouvert\nd’un mortier de chaux dans lequel  étaient  aménagés  des  plots  de  pierre\nespacés régulièrement. Un puits  avec  un  enchemisement  maçonné  en  petit\nappareil se trouvait dans une des deux salles placées à l’est de la  grande.\nD’origine romaine, il était encore en fonction pendant tout  le  Moyen  Age.\nAu sud de la première salle, les murs de la pièce sont encore conservés  sur\n0,80 m de hauteur. Un système d’hypocauste y  était  aménagé.  Les  pilettes\nétaient construites à l’aide de  dalles  rondes  ou  carrées  maçonnées.  Un\ndécrochement dans un des murs permet de connaître le  sol  d’utilisation  de\nla  pièce.  Le  præfurnium  se  trouvait  au  sud-ouest  de   cette   salle.\nPostérieurement, un second præfurnium a été construit à  l’ouest.  Ces  deux\nouvrages de chauffe forment deux appendices  implantés  dans  une  cour  qui\nrenferme également un second puits de même appareillage que le  premier.  Au\nsud de la salle à hypocauste, s’ouvre une  salle  dont  l’entrée,  au  nord,\nprésentait une double porte. Le seuil  et  les  crapaudines  étaient  encore\nconservés. Le sol  se  composait  de  béton  et  les  murs  étaient  décorés\nd’enduits peints en rouge avec des ornements géométriques et  végétaux.  Cet\nétablissement  a  livré  des  vestiges  de  mosaïque  (tesselles  noires  et\nblanches)  et  des  fragments  de  marbre.   Le   matériel   céramique   est\nsporadique : il permet tout de même de dater l’occupation du site de la  fin\ndu Ier siècle au milieu du IIe siècle apr. J.-C. On note  la  présence  d’un\nDrag.  37  avec  le  décor  d’un  gladiateur  en  armure,  plusieurs   fonds\nestampillés, des tessons  d’amphores,  d’amphorettes,  de  terra  nigra,  un\nfragment d’une tête de statuette en terre cuite blanche,  des  fragments  de\ncanalisations en terre cuite et un stylet de  bronze  portant  l’inscription\nsuivante : Amoris ars mea cum studio procedet, .\nLa construction s’étend vers le sud, mais  des  fouilles  n’ont  pu  y  être\npratiquées.\nLa zone R.3 est la continuité sud du secteur  R.2.  L’orientation  des  murs\nest identique au premier complexe. Cette zone est  très  perturbée  par  une\noccupation postérieure dense : des tombes du haut Moyen Age (cf.  infra)  et\nun ossuaire du XVIIIe siècle. Les sondages ont également permis  de  repérer\nune maison romaine construite  en  matériaux  légers  en  pans  de  bois  et\ntorchis et les vestiges d’un habitat mérovingien qui  n’ont  malheureusement\npas pu être fouillés. C’est dans la nécropole  mérovingienne  que  l’élément\nromain  le  plus  remarquable  a  été  découvert.  Il  s’agit  d’une  plaque\nd’architecture sculptée en grès jaune local réemployée. Cette œuvre  majeure\nn’a probablement pas été réalisée par  un  artisan  indigène.  Le  décor  se\nrépartit sur deux zones : une frise  borde  le  panneau  central.  Elle  est\nmeublée d’un rinceau de vignes.  La  décoration  du  panneau  central  n’est\nconservée que partiellement ; il s’agit d’un feuillage très dense. Une  rose\ninscrite dans un octogone complète le décor. La  composition  est  savamment\néquilibrée et le modelé est particulièrement  réussi.  La  technique  semble\nissue des arts précieux. D’après G. Meyer, cette sculpture  a  été  réalisée\npar un artiste venu du sud  de  la  Gaule :  G.  Meyer,  P.  Brunel,  1978 ;\n- Gallia, 1978, p. 354-355, fig. 7 ; - Fr. Pétry, 1979a,  p. 26 ;  - Gallia,\n1980 p. 443-444 ; - Dict. Comm., 1982, p. 1235 ; - Fr. Pétry et alii,  1994,\np. 165-166.\n\n16* (001 AH)  -  Devant  l’ancienne  halle  aux  blés,  près  du  presbytère\ncatholique, une nécropole mérovingienne a été mise au jour dans  le  secteur\nR.3 (cf.  supra),  perturbant  un  habitat  romain.  Trois  phases  ont  été\nobservées  dans  la  nécropole.  La  première  était  matérialisée  par  des\nsépultures en pleine terre avec un coffrage ou un calage  réalisé  à  l’aide\nde pierres au niveau de la tête, ainsi que des  tombes  en  dalles  de  grès\nposées de  chant  et  accolées.  On  constate  la  réutilisation  d’éléments\narchitecturaux romains dans ces tombes  en  dalles,  notamment  celle  d’une\nplaque magnifiquement ouvragée décrite supra  qui  a  été  réutilisée  comme\ncouvercle.  Dans  le  secteur  R.1,  une  dalle  rainurée  a  également  été\nréutilisée, ainsi que des fragments de stèle  funéraire  avec  un  décor  de\nsymboles astraux et de feuilles stylisées. La seconde phase se  signale  par\ndes sépultures en pleine terre, mais sans calage à la tête,  des  tombes  en\nciste (assemblage de petits blocs de pierre plus ou moins plats avec un  sol\nde terre battue), des sarcophages en dalles assemblées  ou  des  sarcophages\nmonolithiques. La dernière phase se manifeste par l’abandon de la pierre  et\nl’emploi systématique de cercueils en bois dont on conserve  les  clous.  Le\nmobilier funéraire est très pauvre. Il permet de dater la première phase  de\nl’époque mérovingienne, la seconde probablement  de  l’époque  carolingienne\net la dernière phase des XIe-XIIIe siècles : G.  Meyer,  P.  Brunel,  1978 ;\n- Gallia, 1978, p. 355, fig. 7 ; - Fr. Pétry, 1979a, p. 26 ; - Dict.  Comm.,\n1982, p. 1235.\n\n17* Entre l’Ohmbach et le Bollenberg, on signale, entre  1880  et  1900,  la\nprésence de fondations, de tegulæ et  de  monnaies  romaines  allant  d’Urbs\nRoma à Gratien.  Les  monnaies  ont  été  dispersées  dans  des  collections\nprivées : A. Ruhlmann, 1931, p. 6 ; - L.-G.  Werner,  1940-1943,  p. 44-45 ;\n1948-1950, p. 86 ; 1950-1951, p. 26.\n\n18* Sur le ban communal, on signale la découverte d’une fibule  en  arbalète\nen bronze datée du IVe siècle apr. J.-C. (E. Riha, fibule du groupe 6,  type\n4).  (A.  Ruhlmann,  1931,  p. 6,  avec  dessin :  long. :  77 mm ;  larg. :\n52 mm). Musée Historique de Mulhouse,  coll.  Mieg,  n° 195 :  A.  Ruhlmann,\n1931, p. 3, 6, fig. ; - L.-G. Werner, 1950-1951, p. 26 ;  - E.  Riha,  1994,\npl. 37.\n\n19* (013  AH)  -  Au  lieu-dit  Bollenberg,  près  de  la  ferme  Lidy,  les\ndécouvertes fortuites datées  du  Bas-Empire  et  du  haut  Moyen  Age  sont\nnombreuses.  Aucune  observation  archéologique  n’a  été  réalisée  sur  la\nplupart des tombes mérovingiennes et  carolingiennes.  La  seule  découverte\ndocumentée est celle de 1919, rapportée par L.-G. Werner.\nEn 1825,  on  a  découvert  une  série  de  monnaies  romaines  de  Gallien,\nTétricus, Probus, Claude II, Victorin, Constantin I  et  Constantin  II.  F.\nKessler signale également la découverte d’une monnaie mérovingienne  déposée\nau Musée de Colmar.\nEn 1845, A. Ingold découvrit une fibule en bronze.\nLe Musée d’Unterlinden possède de ce site une série d’objets métalliques  du\nhaut Moyen Age qui ont été publiés par F.-Ch. Faudel et G. Bleicher :  .  Le\nmusée possède également 1 couteau en fer, 1 clef, 1 éperon en  fer,  1  lame\nde scramasaxe en fer et 1 boucle de ceinture.\nF. Kessler a également récupéré une série d’objets sur le Bollenberg,  qu’il\na déposés au Musée Historique de  Mulhouse :  il  s’agit  de  6  boucles  de\nceinture, 6 clefs, 15 pièces de  monnaie  dont  nous  ignorons  l’époque,  9\nfragments de ceinture, 1 poinçon en fer, 1  agrafe  en  fer,  19  perles  de\ncollier, 1 petite pelle en fer, 1 petite boîte en étain. Ces  deux  derniers\nobjets ont pu servir de pelle et de boîte à encens  et  pourraient  provenir\nde  l’ancienne  chapelle  du  Bollenberg,  détruite  à  la   Révolution.   A\nl’emplacement de ce monument, on mit au jour des sarcophages.  L’une  des  2\ntombes contenait une monnaie mérovingienne. Elles dateraient  des  VIIIe-IXe\nsiècles. Ces sarcophages ont été déposés au Musée d’Unterlinden.\nEn 1875, une tombe en dalles réalisée à l’aide de 4 plaques a  été  déterrée\n(et perdue). D’autres sarcophages ont été découverts en 1894.  Ils  ont  été\ntransférés au Musée Historique de Mulhouse. Là non plus, nous ne savons  pas\nce que contenaient les tombes.\nD’autres découvertes eurent lieu en février  1919,  que  L.-G.  Werner  nous\ndécrit. La tombe se trouvait à 0,65 m de  profondeur  à  19 m  de  la  ferme\nLidy. Le sarcophage sans fond, de forme trapézoïdale,  était  composé  de  4\ndalles (long. : 2 m ; larg. à la tête : 0,80 m ; larg. aux pieds :  0,60 m ;\népais. des dalles : 10-15 cm ; haut. des dalles :  45 cm).  La  tombe  était\nrecouverte d’une dalle  massive.  Elle  était  orientée  est-ouest,  tête  à\nl’est. Le mort était légèrement plié  dans  la  partie  supérieure,  car  la\ntombe était trop petite. L’emplacement des sarcophages  découverts  en  1894\nse trouve à 40 m de cette découverte.  D’après  L.-G.  Werner,  cette  tombe\ndaterait des VIIIe-IXe siècles. En l’absence de mobilier, il  est  difficile\nd’en juger. Musée d’Unterlinden, Colmar. Musée Historique de  Mulhouse :  F.\nKessler, 1883 ; - F.-Ch. Faudel,  G.  Bleicher,  1883-1885,  p. 49,  n° 6-7,\np. 51, n° 7 ; - F.  Kessler,  1895 ;  - B.S.C.M.H.A.,  1895,  p. 79 ;  1897,\np. 42 ; - F. Wolff, 1903, p. 165, n° 8 ; - L.-G. Werner,  1914-1918b ;  - A.\nRuhlmann, 1931, p. 7-8 ; - R. Forrer, 1934b, carte ; - L.-G.  Werner,  1940-\n1943, p. 45 ; 1948-1950, p. 86 ; 1950-1951, p. 26.\n\n20* (011 AH) - A l’emplacement de l’ancien village disparu de  Sundheim,  au\nsud-est de Rouffach,  en  1906,  plusieurs  sépultures  datées  de  l’époque\nmérovingienne ont été déterrées. Les tombes planes et alignées ont livré  un\nmatériel abondant :  scramasaxes,  pointes  de  lance  en  fer,  boucles  de\nceinture en bronze, bracelets en bronze et en lignite, grains de collier  en\nterre cuite colorée et en ambre, boucles d’oreille, fusaïoles  et  vases  en\nterre cuite. Des monnaies romaines ont été  trouvées  dans  2  tombes :  une\nmonnaie de Commode et une de Trajan. Les objets ont  été  dispersés :  L.-G.\nWerner, 1919c, p. 219 ; 1921c, carte ; - A Ruhlmann, 1931, p. 7.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -30356,7 +30440,7 @@
       "before": "x=1023308, y=6770470",
       "after": null,
       "status": "open",
-      "distance_m": 2230.0,
+      "distance_m": 2230,
       "source_files": [
         "RawData/GrosFichiers - Béhague/Alsace_Basel_AF (1).xlsx",
         "RawData/GrosFichiers - Béhague/cag_68_texte.doc"
@@ -30672,7 +30756,7 @@
         {
           "kind": "arkeogis",
           "label": "Offenburg, Griesheim",
-          "distance_m": 23946.0,
+          "distance_m": 23946,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -33629,7 +33713,7 @@
         {
           "kind": "geo",
           "label": "Ohlungen (centroide 67359)",
-          "distance_m": 1101.0,
+          "distance_m": 1101,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -33713,7 +33797,7 @@
       "before": "x=1044764, y=6868168",
       "after": null,
       "status": "open",
-      "distance_m": 1101.0,
+      "distance_m": 1101,
       "source_files": [
         "RawData/GrosFichiers - Béhague/20250324_necropoles_BFIIIb-HaD3_Als-Lor (1).xlsx"
       ]
@@ -35579,7 +35663,7 @@
         {
           "kind": "cag67",
           "label": "Mussig",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Le ban communal est limité à l’est par la\nvoie romaine, la Heidenstraessel, bien orientée nordsud et encore visible au sol du fait de son élévation\ncaractéristique. Cette voie, dite « du Rhin » semble\nêtre un des axes majeurs de l'Alsace romaine.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35603,7 +35687,7 @@
         {
           "kind": "cag67",
           "label": "Mussig",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Près de la Heidenstrassel, furent découverts\ndeux bracelets en bronze à tampons (diam. 6 et\n7 cm) (Hallstatt ?) (collection C. Fleischauer, dispersee depuis lors) : F. Faudel, G. Bleicher, 1883-1885,\np. 42 ; - A. W. Naue, 1905, p. 305.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35632,7 +35716,7 @@
         {
           "kind": "cag67",
           "label": "Hungermatt",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Hungermatt, une photographie\naérienne de M. Lasserre en 1992 fait apparaître diverses taches, interprétées comme des fosses et un\ntracé rectiligne d'origine anthropique : M. Lasserre,\nRapport de prospection aérienne 1992, 14.7.92.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35656,7 +35740,7 @@
         {
           "kind": "cag67",
           "label": "Mittelweide",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Mittelweide, une photographie\naérienne de M. Lasserre en 1992 fait apparaître\ndiverses taches, interprétées comme des fosses\nan-thropiques : M. Lasserre, Rapport de prospection\naérienne 1992.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35680,7 +35764,7 @@
         {
           "kind": "cag67",
           "label": "Obere Nachtweide",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Aux lieux-dits Obere Nachtweide, Obere\nPlaetze et Ried (cadastre), s'étend une nécropole\ntumulaire du premier äge du Fer (fig. 328 et 329,\np. 440) (dont une partie est classée aux Monuments\nHistoriques depuis 1989). Le dernier relevé topographique, réalisé en 1996 par le S.R.A., dénombre\n26 tertres dont 17 sont encore visibles, mais MM.\nVallois et Ring n'en comptaient que 20 vers 1860, H.\nZumstein en comptait 19 en 1968 et S. Plouin 23 en\n1983. Les plans divergeant largement, c'est le levé de\n1996 qui sera pris en considération, avec quelques\nprécautions cependant, car seule la zone protégée\nest bien répertoriée, les tertres alentour étant peu\nvisibles du fait de leur arasement par les labours.\n— En 1869, M. de Ring signalait déjà que certains\n\nCommune\n\n\nétaient arasés depuis longtemps (défrichements)\nmais qu'il avait assisté aux fouilles de trois tertres :\nl'un d'entre eux seulement offrait des traces visibles\nd’une sépulture et contenait deux bracelets. Dans\ndeux autres (diam. 18 m ; haut. 95 cm, et diam.\n19,70 m ; haut. 70 cm), on découvrit quelques\nfaibles traces de squelettes, quelques « agglomérats\nde matière organique », quelques rares tessons et\ndans chacun des tertres un bracelet d'enfant. Ces\ndifférents tertres ne sont pas identifiables, mais on\nen voit sur le terrain au moins deux avec des traces\névidentes de fouille ancienne (nous pensons que la\nmention faite par Ringeisen en 1869 se rapporte\nà ces observations et non à d’autres découvertes).\n\nDepuis lors, on compte quatre campagnes de\nfouilles récentes : par J.-J. Hatt en 1946, E. Kern\nen 1977, S. Plouin et F. Lambach en 1979 et 1983\n(tableau XXI) : B.S.C.M.H.A., 1.2, 1857-1858, p. 58-\n59 : 11.7, 1869, p. 62 ; - M. de Ring, 1870, p. 1-3; -F.\nFaudel, G. Bleicher, 1883-1885, p. 82 ; - A. W. Naue,\n\nTumulus Sépultures Type\nou objets\n\nFouilles 1 inhumation\n\nU.-J. Hatt\n\nFouilles 2 inhumation\n\nU.-J. Hatt\n\nFouilles Objets isolés ?\n\nU.-J. Hatt\n\nFouilles 1 inhumation\n\nE. Kern\n\nFouilles 2 inhumation\n\nE. Kern\n\n1 Indéterminé inhumation\n\n2 Indéterminé\n\n3 Indéterminé inhumations ? ?\n\n9 1 inhumation\n\n9 2 inhumation\n\n9 3 inhumation\n\n9 4 inhumation\n\n21 1 inhumation\n\n21 2 inhumation\n\n21 3 inhumation\n\n21 4 inhumation\n\nMobilier\n\n2 fibules en bronze à arc cintré, disque\nd'arrêt, long porte-agrafe 1 boucle d'oreille\nouverte en or massif, 10 pointes de flèches\nen fer.\n\n1 cabochon en fer appartenant à un\npommeau de poignard à antennes,\n1 trousse de toilette en fer.\n\n1 urne en pâte grossière, 4 tessons\nde coupes ou jattes.\n\n2 bracelets en lignite, 1 perle en lignite,\ndes fragments d'une grande urne en terre\ncuite.\n1 jatte et une coupe en terre cuite.\n2 bracelets ouverts en bronze avec\ntampons tronconiques.\ninhumations ? 2 petits bracelets en bronze décorés\nde stries transversales (appartiennent\npeut-être au tumulus 3).\nvoir tumulus 2 ?\n2 anneaux ouverts en bronze massif.\nl urne et 1 coupe en terre cuite.\n1 perle en ambre, 1 perle en lignite,\n1 demi-perle en os, fragments de fil de\nbronze, annelet ouvert en bronze.\n1 moitié de bracelet en lignite.\nl urne et une coupe en terre cuite.\nsans mobilier.\n\n1 vase, 2 jattes et 1 coupe en terre cuite.\n\nsans mobilier.\n\nDatation proposée\n\nHallstatt D1 (1)\n\nHallstatt D1 (3)\n\nHallstatt D\n\nHallstatt D1\n\nHallstatt\n\nHallstatt D\n\nHallstatt D\n\nHallstatt D (2)\nHallstatt D (2)\n\nHallstatt D 1 (2)\n\nHallstatt C ou DI (2)\n\nHallstatt C (2)\n\nHallstatt C (2)\n\nTableau XXI - Mussig : Obere Nachtweide : tableau du mobilier issu des tumulus hallstattiens ; datation : (1) : M.-P. Koenig; (2):\nF. Lambach, S. Plouin ; (3) : M. Schneider, S. Plouin.\n\n\n1905, p. 308-309 ; - Clichés aériens de l’armée de\nl'air déposés au S.R.A., 1969 ; - M. Lasserre, Rapport de prospection thématique 1996, n° 67.030 ; - J.\nDotzler, 1997, p. 241-263.\n\n— C’est lors d’un labour en février 1946 que M.\nLaurent Schneider a mis au jour deux squelettes\ndans un tertre. J.-J. Hatt a fouillé le reste du tertre\n(diam. 16 m ; haut. 1,50 m) mais le centre avait été\nexcavé au cours de la seconde guerre mondiale,\npour y nicher une batterie. La première sépulture\ns'avère être le squelette d’un bovidé moderne, enterré\nà faible profondeur. La seconde contenait le squelette\n\n\nCommune\n\n\nFig. 329 - Mussig : Obere\nNachtweide (groupe Sud)\nvue aérienne de la nécropole tumulaire mise\nen évidence par les inondations (cliché F. Pétry),\n\nFig. 330 - Mussig : Obere\nNachtweide : boucle\nd’oreille en or decouverte\ndans une sépulture datée\ndu Hallstatt D (cliché\nM.A.S.).\n\nd'un individu en position allongée dorsale. Le mobilier était composé de deux fibules à arc en bronze,\nd’une boucle d'oreille en or massif (fig. 330) et de\ndix pointes de flèches en fer, en forme de feuille de\nlaurier, agglomérées ensemble par loxyde, ce qui\na conservé les traces du carquois et des hampes\nen matières périssables ; l'ensemble est daté du\nHallstatt D.\n\nA proximité se trouvait un dépôt de céramiques,\nqui a pu appartenir à une autre sépulture détruite.\nIl s'agit d'une urne en pâte grossière et de quatre\ntessons de bords de coupes ou de jattes en céra-\n\nFig. 332\n-Obere\nNachtweide\ntumulus 21 :\nvue du tertre\nà palissade (1983)\n(cliché F.\nLambach).\n\n\nFig. 333 - Mussig : Untere\nNachtweide (groupe Nord)\n: vue aérienne de la nécropole tumulaire mise en évidence parles inondations\n(cliché F. Pétry)\n\nmique graphitée. Sous la première sépulture se\ntrouvaient les restes d’une tombe plus ancienne\ndont les rares ossements découverts étaient mal\nconservés. Le mobilier était composé « d’une tête\nde grosse épingle en fer et d’un morceau de boucle\nà ardillon » datés par J.-J. Hatt du Hallstatt D2-3.\nM. Schneider a réétudié et réinterprété ce mobilier,\nrestauré par les soins du laboratoire d'archéologie\ndes métaux de Jarville. Pour elle, la tête d’epingle\nest en fait un cabochon qui pourrait appartenir à\nun poignard à antenne : quant à la boucle, il s’agit\nd'une trousse de toilette composée d’un anneau auquel sont suspendues trois tiges de fer (M.A.S., inv.\nn° 46-9 à 18) ; - J.-J. Hatt, 1946, p. 161-165 ; - H.\nUlrich, 1946, p. 166 ; - J.-J. Hatt, 1947 ; - H. Ulrich,\n1949, p. 235-240 ; - B. Normand, 1973, p. 106 ; -\nN. Reppel, 1979, p. 113-118 ; - M.-P. Koenig, 1985,\np. 244-248 ; - M. Schneider, S. Plouin, 1986, p. 20-\n21 ; - B. Schnitzler, 1994a, p. 88-89 ; - J. Dotzler,\n1997, p. 249-252.\n\n- En 1977, E. Kern a fouillé le tertre n° 22 qui a\nlivré deux sépultures du Hallstatt D : Gallia, 1978,\np- 358-359 ; - N. Reppel, 1979, p. 115 ; - J. Dotlzer,\n1997, p. 253-254.\n\n— Lors d'une fouille de sauvetage en 1979, S. Plouin\net F. Lambach ont exploré le tertre n° 9 : quatre\nsépultures ont été découvertes ; trois d'entre elles\nsont datées du Hallstatt DI et une autre du Hallstatt\nD2 :S. Plouin, F. Lambach, Rapport de fouille 1979 ;\n- Gallia, 1980, p. 446-447 ; - S. Plouin, F. Lambach,\n1982, p. 25-32 ; - M.-P. Koenig, 1985, p. 249-259 ;\n- S. Plouin, C. Bonnet, 1995, p. 20-22 ; - J. Dotzler,\n1997, p. 255-260.\n\n- En 1983, la même équipe a fouillé le tertre n° 21\net a dégagé quatre inhumations dont le mobilier\nest daté du Hallstatt C. La fouille a révélé la présence d'une palissade en bois entourant le tertre et\nformant un cercle complètement fermé, légèrement\nirrégulier (diam. de 5,20 à 5,80 m) (fig. 331, p. 442,\net 332). De cette palissade il restait 64 rondins de\n\nCommune\n\n\nchêne, sciés (?) et refendus, conservés sur une hauteur de 11 à 28 cm grâce à l'humidité permanente\ndu sol argileux. Un petit piquet était également\nconservé, au centre du cercle palissadé. Une datation au “C a été faite par le laboratoire du Radiocarbone de Gif-sur-Yvette, donnant une fourchette\nréelle comprise en 775 et 395 av. J.-C. (Gif - 6604),\npuis une dendrochronologie par le laboratoire de\nchrono-écologie de Besançon, qui permet de fixer la\ndate d’abattage à l’année 707 av. J.-C : S. Plouin, F.\nLambach, Rapport de fouille 1983 ; - Gallia, 1984,\np. 259-260 ; -S. Plouin et alü, 1986a, p. 3-40 ; 1989,\np- 76-77 ; - J. Dotzler, 1997, p. 261-263.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35755,7 +35839,7 @@
         {
           "kind": "cag67",
           "label": "Flachsland et Untere Nachtweide",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Aux lieux-dits Flachsland et Untere Nachtweide (cadastre), s'étend une nécropole tumulaire\nde l’âge du Fer (fig. 333) (classée aux Monuments\nHistoriques en 1989). Elle compte 32 tertres d’après\nle levé topographique réalisé en 1996, séparé en\ndeux ensembles, de 28 et 4 tertres. MM. Vallois et\nRing en comptaient 17 vers 1860, H. Zumstein 34 en\n1968. On aperçoit également un enclos quadrangulaire à lest du groupe tumulaire : M. de Ring, 1861,\ncarte ; - F. Faudel, G. Bleicher, 1883-1885, p. 82 ;\n- À. W. Naue, 1905, p. 308-309 ; - Clichés aériens\nde l'armée de l'air déposés au S.R.A., 1969 ; - B.\nNormand, 1973, p. 106 ; - M. Lasserre, Rapport de\nprospection thématique 1996, n° 67.086 ; - J. Dotzler,\n1997, p. 242.\n\n6* Au lieu-dit Doktormühle, il y a un groupe de\ntertres funéraires. Au nord du ban communal, M.\nde Ring a fouillé en 1858 quelques tertres d'où il a\nretiré des bracelets à petits tampons datés de La\nTène ancienne (M.A.S.) : M. de Ring, 1857-1858a,\np. 13-28.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35802,7 +35886,7 @@
         {
           "kind": "cag67",
           "label": "Muhlweg",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Muhlweg, au nord de la route\n\ndu moulin Stoll (Doktor Mühl) un établissement\ngallo-romain. Découvert à l'occasion de relevé de la\n\n\nFig. 334 - Mussig : Scheubels Garten et Lessbreitel : stèle en\ngrès jaune représentant la déesse Epona (cliché M.A.S.).\n\nCommune\n\n% ©\nSK\n\n\nnécropole tumulaire du Flachsland par M. Lasserre\net J. Dotzler, le site semble très fortement arasé.\nDeux zones de concentration apparaissent, qui ont\nfourni de nombreux fragments de tuiles et quelques\ntessons de sigillée : Note de M. Ehretsmann, dossier\nde la carte archéologique, 26.06.1995.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35833,7 +35917,7 @@
         {
           "kind": "cag67",
           "label": "Lessbreitel",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Lessbreitel, en 1899, en labourant son champ, M. Sébastien Enderlé fit la découverte d’un petit dépôt monétaire enfoui sous une\npierre et contenu dans un pot de céramique commune. L'ensemble était composé d'une quarantaine\nde monnaies en bronze s'échelonnant de Trajan à\nSévère Alexandre. On ne connaît pas sa composition\nexacte, la plupart des monnaies ayant été vendues\nou dispersées peu de temps après la découverte.\nNon loin de là, sur un pâturage en bord du\nBruchgraben, vers 1910, M. Joseph Schneider\ndécouvrit une stèle en grès jaune, au sommet arrondi, (haut. 0,30 m ; larg. 0,25 m ; épais. 0,06 m),\nreprésentant en bas-relief la déesse Epona sous sa\nforme classique : assise en amazone sur un mulet\nou cheval (fig. 334) : E. Esperandieu, 1928, X,\nn° 7290, p. 11.\n\nEn 1920, R. Forrer procéda à une série de fouilles\net de prospection sur les lieux. A l'emplacement\ndes deux découvertes mentionnées, il découvrit\ndes fragments de tegulae, d’imbrices, de dallettes,\ndu mortier, des clous et de la céramique ainsi que\nquelques monnaies.\n\nOutre ces deux secteurs, sur les champs voisins,\nun peu plus élevés, du Scheubels Garten, il a ob-\n\nservé aussi le même type de\n\nvestiges. En ce dernier lieu et\n\nau Lessbreitel, il a mis au jour\n\nprincipalement du mobilier\n\n\\ pl des Ile et IIIe siècles alors que\n\n\\ dans les pâturages au bord du\n\nBruschgraben, ce sont prin-\n\ncipalement des éléments du\nBas-Empire.\n\nA cet endroit, une tradition\n\norale faisait état d'une légende\n\n\\ d'un village disparu nommé\n| Vicenz. La proximité relative\nde la grande voie romaine dite\n\n| « Heidenstrassel » et la distance de 20 lieues gauloises\n\n| qui sépare ce site d’Argentorate-Strasbourg sont les\n\nI arguments qui font dire aR.\nÎ Forrer que le toponyme Vicenz\n\npourrait marquer une station\n\ngallo-romaine de quelque\n\nimportance, proche de la\n\n/ borne milliaire située sur la\n\n/ voie romaine et marquant\n\n/ les 20 lieues de distance au\n4 sud de Strasbourg. Il pro-\n\nP pose les noms de Vicentia ou\n\nAdbvicensimum en s'appuyant\nsur des stations portant un\nnom similaire dans les itinéraires antiques. Il suppose\n\nFig. 331 - Mussig : Obere Nachtweide : plan du tumulus 21 ; on remarque la palissade aussi, la où fut découverte la\nen pieux de chêne dates de 707 av. J.-C. (d'après $. Plouin, F. Lambach, 1983) stèle d’Epona, un sanctuaire\n\n\nconstruit en bois et en terre, car il en a vainement\ncherché les fondations de pierre.\n\nOn retiendra la présence d’un important établissement gallo-romain, situé à près de 2 km de la\nHeidenstraessel, comportant au moins trois zones\nde concentration mais dont la datation et la nature\nsont encore mal assurées en l’absence de fouilles\nméthodiques (M.A.S.) : Strassburger Post, n° 541 du\n24 juin 1899 ; - R. Forrer, 1921d, p. 1249-1260 ; - E.\nEspérandieu, 1928, X, n° 7290, p. 11 ; - N. Reppel,\n1982, p. 142-146 ; - F. Schneikert, 1991, I, n° 73,\np. 143-144.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35878,7 +35962,7 @@
         {
           "kind": "cag67",
           "label": "Waeldel",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Waeldel, une photographie aérienne de M. Lasserre fait apparaître une série de\ntracés rectilignes parallèles ou divergents surimposés à des traces maculiformes. Ces éléments sont\ninterprétés comme des fossés parcellaires anciens\net des fosses anthropiques : M. Lasserre, Rapport\nde prospection aérienne 1992, 14.7.92.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35902,7 +35986,7 @@
         {
           "kind": "cag67",
           "label": "Hessenheimer Weide",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Hessenheimer Weide, dans\nl'angle sud-ouest du croisement du CD 205 et de\nla voie romaine, une photographie aérienne de M.\nLasserre fait apparaître une série de structures que\nl'auteur interprète comme des fossés d’enclos et des\néléments d’une ferme indigène de la Tène (fig. 335) :\nM. Lasserre, Rapport de prospection aérienne 1992,\n21.9.91.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35931,7 +36015,7 @@
         {
           "kind": "cag67",
           "label": "Kaessbrunnen",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Kaessbrunnen, une photographie aérienne de M. Lasserre fait apparaître plusieurs tracés rectilignes au sommet d’une levée de\ngravier, interprétés comme des fossés : M. Lasserre,\ndossier de prospection aérienne, 1986, n° 24.10.86.\n1.13 à 15.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35955,7 +36039,7 @@
         {
           "kind": "cag67",
           "label": "Auf den Hanfgraben et Neubrunnen",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Aux lieux-dits Auf den Hanfgraben et\nNeubrunnen, une photographie aérienne de M. Lasserre fait apparaître une trace ovoide interprétée\ncomme un enclos et une série de fossés comblés :\nM. Lasserre, dossier de prospection aérienne, 1986,\nn° 24.10.86.1.13 à 15.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -35979,7 +36063,7 @@
         {
           "kind": "cag67",
           "label": "Ried",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Ried, des clichés de l’armée de\nl'air pris en 1969 dans le secteur global des nécropoles tumulaires fait apparaître une très grande\nquantité de tracés interprétés comme d'anciens\nfossés parcellaires, mais aussi un élément d’enclos\npolygonal indéterminé : Clichés aériens de l’armée\nde l'air déposés au S.R.A., 1969 ; - M. Lasserre,\ndossier de prospection aérienne, n° 24.10.86.1.20.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -36005,7 +36089,7 @@
         {
           "kind": "cag67",
           "label": "Breitenheimer Schlaege",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Breitenheimer Schlaege, une\nphotographie aérienne de M. Lasserre fait apparaître\ndeux tracés rectilignes parallèles dont l'équidistance\nfait penser à une voie antique à double fossé : M.\nLasserre, Rapport de prospection aérienne 1992,\n9.9.92.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -36031,7 +36115,7 @@
         {
           "kind": "cag67",
           "label": "Im Bieser Winkel",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Im Bieser Winkel, à l'occasion du\ncreusement des tranchées du pipe-line, A. Stieber a\nobservé « une voie romaine construite par couches\nalternantes de terre foncée et de cailloutis rhénans »\nsans autre indication : A. Stieber, 1962a, p. 54 ; - P.\nWernert, 1963, p. 188.\n\nCommune\n\n\nFig. 335 - Mussig : Hessenheimer Weide:\nvue aérienne d'un complexe d’enclos interprété comme\nune ferme indigène de La Tène (cliché M. Lasserre, 1991)",
           "geocoder": "ban",
           "precision": "centroide",
@@ -36064,7 +36148,7 @@
         {
           "kind": "cag67",
           "label": "Hungermatt",
-          "distance_m": 1294.0,
+          "distance_m": 1294,
           "text": "Au lieu-dit Hungermatt, une photographie\naérienne de R. Goguey fait apparaître deux tracés\nrectilignes parallèles dont l'équidistance fait penser à une voie antique à double fossé, ainsi qu’une\nsérie de petites taches alignées qui pourraient être\nla trace de trous de poteaux (fig. 336, p. 444) :R.\nGoguey, Déclaration de découverte archéologique\npar prospection aérienne, 1985, PRO 85015.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -36091,7 +36175,7 @@
       "before": "x=1034085, y=6801769",
       "after": null,
       "status": "open",
-      "distance_m": 1294.0,
+      "distance_m": 1294,
       "source_files": [
         "RawData/GrosFichiers - Béhague/20250324_necropoles_BFIIIb-HaD3_Als-Lor (1).xlsx"
       ]
@@ -38024,7 +38108,7 @@
         {
           "kind": "geo",
           "label": "Duttlenheim (centroide 67112)",
-          "distance_m": 680.0,
+          "distance_m": 680,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -38145,7 +38229,7 @@
         {
           "kind": "cag68",
           "label": "002 AH",
-          "distance_m": 11104665.0,
+          "distance_m": 11104665,
           "text": "(002 AH) Le tumulus du Lisbühl est  le  plus  célèbre  des  7  tumulus  du\ngroupe de Blotzheim. Ce dernier se trouve sur la commune de Saint-Louis.  On\nle surnomme  du fait de sa très grande taille (diam. : 75 m ;  haut. :  3,50\nà 4 m). Les premières fouilles réalisées dans le  tumulus  datent  de  1884.\nElles ont été menées par F. Engel. Il pratiqua une coupe transversale  d’est\nen ouest et réalisa un  au centre du tumulus de 1,50  à  2 m  de  profondeur\n(fig. 182).  Il  recueillit  .  Aucun  relevé  n'a  été  réalisé ;  ce   qui\nintéressait le fouilleur était évidemment le mobilier. Malheureusement  pour\nlui, le tertre avait déjà été pillé. Une première description raisonnée  des\nobjets a  été  réalisée  en  1926  par  A.  Ruhlmann.  L’étude  du  mobilier\nfunéraire a été reprise dernièrement par Chr. Pare, en 1996. Voici la  liste\ndes objets qui ont été récupérés dans le tertre par F. Engel :  1  fibule  à\ndouble timbale et 1  passe-lacet  proviennent  d’une  tombe  secondaire.  La\ntombe centrale a livré un matériel appartenant à un  char,  un  harnachement\net un service de vaisselle en céramique.  Seuls  de  très  petits  fragments\nproviennent du char : 4 fragments de tôles en fer qui sont les  vestiges  de\npinces de jante ; 1 fragment de  fer  courbe  appartenant  peut-être  à  une\nboîte de moyeu et 2 tiges en fer pouvant correspondre à des restes de  clous\npour les axes. La caisse du char est représentée  par  1  plaque  en  bronze\najourée, 1 rouelle, 1 anneau doté de  pointes.  Les  objets  appartenant  au\nharnachement se limitent à 1 mors en fer, 3 clous  en  oméga  provenant  des\nplanches latérales en bois, des boutons à pieds annulaires  et  1  bouton  à\nharnais simple. Les tessons appartiennent à une grande urne peinte en  rouge\net noir, décorée de  motifs  géométriques  incisés.  Les  incisions  étaient\nremplies d’une substance blanche. Ce matériel permet de  dater  la  tombe  à\nchar du Hallstatt C. Une fouille a été pratiquée sur le tertre en  1973-1974\npar le S.R.A., à l’occasion de la construction de l’aéroport  Mulhouse-Bâle.\nLes fouilles ont permis d’observer le  mode  d’édification  du  tumulus.  Un\npremier tertre qui devait avoir un diamètre de 18 à 20 m a tout d’abord  été\nédifié au-dessus de la tombe centrale. Ensuite, un second apport d’argile  a\nété réalisé. Le tumulus devait alors atteindre 40 m de  diamètre  et  3,50 m\nde hauteur. Enfin, la dernière couche est constituée d’une argile rouge.  Un\nfossé a également été taillé  dans  le  substrat  (larg. :  4-5 m ;  prof. :\n1,50 m). Le tertre avait 54 m de diamètre et  sa  hauteur  primitive  devait\natteindre les 7 m. Trois foyers ont été découverts :  l’un  établi  dans  le\nfossé, les deux autres sur le  sol  en  place,  à  l’intérieur  de  l’espace\nfunéraire délimité par le fossé. A l’un d’eux était associée une  coupe.  Le\nmobilier récupéré date du VIe siècle av. J.-C.  Un  squelette,  probablement\nrécent (guerres révolutionnaires) a également été  découvert.  La  sépulture\ncentrale semble avoir été aménagée dans une chambre d’environ 6,75 m  sur  3\nà 3,50 m de côté. Un dispositif de gros galets a été  observé  le  long  des\nparois supposées de la chambre et devait servir à  un  éventuel  calage.  Un\nlit cendreux  a  été  observé  au-dessus  des  galets.  Il  n’est  donc  pas\nimpossible  d’imaginer  une  incinération  centrale  sans   aménagement   de\ncharpente.  Les  fouilleurs  estiment  que  la  tombe  a  été   pillée   dès\nl’Antiquité. Un fond de vase daté de La Tène III ou  du  début  de  l’époque\nromaine a également  été  recueilli  dans  le  tertre.  Il  n’était  pas  en\nrelation avec une sépulture. Catalogue  manuscrit  du  Musée  Historique  de\nMulhouse, n° 1950-1969 : Schoepflin-Ravenèz, 1849-1851, III,  p. 59 ;  - F.-\nCh. Faudel, G. Bleicher, 1883-1885, p. 72 ; - F.-Ch. Faudel,  1888 ;  - A.W.\nNaue, 1905, p. 509 ; - A. Ruhlmann, 1926 ; 1927a ; - Gallia,  1974,  p. 369-\n371, fig. 5-6 et  1976, p. 382-384, fig. 4-5 ; - Fr.  Pétry,  1979a,  p. 10-\n11, fig. 2 ; - Dict. Comm., 1981, p. 1308 ;  - B.  Normand,  1981,  p. 429 ;\n- E. Kern, 1989 ; - Chr. Pare, 1996, p. 34-36.\n\n(007, 008, 009, 010, 011 AH) - Au lieu-dit Ritty-Heidenwald,  J.-J.  Wolf  a\nnoté la présence d’une nécropole tumulaire formée de 5  tertres.  3  d’entre\neux ont été fouillés en 1975 par des clandestins. Le matériel du  pillage  a\npu être récupéré par J.-J. Wolf  (fig.  183a,  b,  c,  d).  Une  description\nsommaire des sépultures a également pu être réalisée. A  3 m  du  sommet  du\npremier tertre, les  fouilleurs  mentionnent  la  présence  d’un  dispositif\nformé de gros galets dressés qui entouraient un  dépôt  funéraire  constitué\nde 4 vases (2 urnes dont une à épaulement décoré de chevrons, 1 coupe  et  1\ntasse munie d’une anse). A 0,40 m sous  cet  aménagement,  une  sépulture  à\nincinération avec 2 bracelets en bronze  à  tampons  sphériques  décorés  de\ncannelures longitudinales, a été mise au jour.  Cette  tombe  est  datée  du\nHallstatt D1. Le second tertre a livré une sépulture à inhumation  centrale,\norientée sud-ouest/nord-est, tête au sud-ouest. Elle n’a  été  explorée  que\npartiellement. Elle était protégée par  un  puissant  dispositif  réalisé  à\nl’aide de gros galets. Un autre aménagement de galets  recouvrait,  dans  le\ncôté nord-est du tertre, une grande urne renfermant une tasse à anse.  Comme\ndans l’autre tertre, le lien entre ce dépôt et  la  sépulture  n’a  pu  être\nétabli. La sépulture n’a livré qu’un  seul  bracelet  en  bronze  à  tampons\nsphériques décorés de petites bandes alternativement lisses  et  gravées  de\nstries transversales et de chevrons. Le troisième tumulus  n’a  été  exploré\nque superficiellement et  n’a  rien  livré.  Ces  tertres  pourraient  faire\npartie des tumulus du groupe de Blotzheim  (cf.  Blotzheim,  n° 042).  Musée\nHistorique de Mulhouse : J.-J. Wolf,  1978a ;  - Gallia,  1978,  p. 347-348,\nfig. 1 ; - Fr. Pétry, 1979a, p. 11 ; - Dict.  Comm.,  1982,  p. 1308 ;  - S.\nPlouin, M.-P. Koenig, 1990, p. 27, fig. 7, n° 9.\n\n(001, 006 AH) - Au lieu-dit Dreihaueser, en 1977,  J.-J.  Wolf  a  repéré  2\ntumulus. Un seul a été fouillé (001 AH). Il a  livré  une  sépulture  de  la\ntransition Bronze final-Hallstatt : Information S.D.A.H.R. (inédit).",
           "geocoder": "ban",
           "precision": "centroide",
@@ -38207,7 +38291,7 @@
         {
           "kind": "cag68",
           "label": "005 AH",
-          "distance_m": 11104665.0,
+          "distance_m": 11104665,
           "text": "(005 AH) En 1883, des  (R. Forrer, 1925,  p. 55).  Les  conditions  et  le\nlieu même de la découverte restent obscurs. Le trésor a été  vendu  à  Bâle,\nZurich,  Fribourg-en-Brisgau  et  Strasbourg.  Pour  dissimuler   la   vente\nillégale de ces objets, les détenteurs du trésor attribuent à la  découverte\ndes origines diverses. R. Forrer retient le site de Saint-Louis  et  Furger-\nGunti, qui a repris l’étude en 1982, le suit dans cette  opinion.  R.  Dehn,\nquant à  lui,  mentionne  la  découverte  d’un  important  trésor  en  or  à\nEhrenstetten, de l’autre côté du Rhin dans la même décennie et  pense  qu’il\ns’agit là du même fameux . Mais les indications  sur  la  nature  du  trésor\nallemand restent trop imprécises pour que l’on puisse trancher.  Aujourd’hui\nnous pouvons dire que le trésor a été trouvé dans le sud du Rhin  supérieur,\nentre Bâle, Colmar et Fribourg-en-Brisgau avant 1884, date  de  sa  première\nmention par R. Forrer. Ce trésor est  composé,  pour  ce  que  l’on  connaît\nactuellement, de fragments de 2 torques en or  creux  tubulaires  à  tampons\nsphériques ; d’un bracelet filiforme formé de deux  tiges  rondes  dont  les\nextrémités amincies ont  été  enroulées  en  spirale  (diam. :  entre  8  et\n8,5 cm) ; de 2 bagues rondes et lisses et de 84 monnaies  dont  19  statères\net tiers de statères de type  boïen,  des  coupelles  à  l’arc-en-ciel,  des\nmonnaies à tête d’oiseau ou animal enroulé et  torque  à  l’envers,  statère\nboïen de type Bâle (LT 9443, LT 9459, LT 9437, LT V.28, LT 9447).  L’or  est\nd’une très grande pureté avec un alliage de 3-5 % d’argent et moins  de  1 %\nde cuivre. Les dépôts de ce type ont la plupart  du  temps  été  l’objet  de\ndécouvertes fortuites et il n’existe pas de données  précises  de  contexte.\nOn constate qu’ils ont été trouvés à proximité de cours d’eau,  de  sources,\nde lacs ou de marécages. Ils sont souvent attestés  à  La  Tène  moyenne  et\nfinale, mais également à La Tène ancienne, notamment le trésor  de  Erstfeld\nen Suisse centrale  (Chr.  Eluère,  1987,  p. 168,  170).  En  l’absence  de\ncontexte, il est difficile de juger de la datation de ce  dépôt.  Néanmoins,\nil est probable que le trésor date du milieu du IIe au milieu du Ier  siècle\nav. J.-C. Selon  M.  Guggisberg,  les  parures  annulaires,  stylistiquement\nidentiques,  proviennent  d’un  même  atelier  et   ont   probablement   été\nfabriquées sur commande. Les monnaies ne sont pas usées et  n’ont  donc  pas\nété utilisées. Elles ont été  fabriquées  pour  une  occasion  particulière,\ncomme les parures annulaires. Ces dernières semblent avoir  été  détériorées\nvolontairement, comme beaucoup d’anneaux dans ce contexte de dépôt. On  peut\ncomparer ce comportement à celui rencontré dans les  dépôts  d’armes  ou  de\nvaisselle en contexte sacré. De plus, les torques et les bracelets  occupent\nune place particulière dans la société celtique : ils  signalent  un  statut\nsocial, souvent le plus élevé,  celui  du   ;  mais  ils  étaient  également\nutilisés pour le culte et considérés comme parure des dieux. Ainsi  le  dieu\nCernunnos sur le chaudron  de  Gundestrup  porte  un  torque  et  prouve  sa\ndivinité en brandissant un second torque dans sa main droite.  Il  est  donc\nfort probable que le dépôt de Saint-Louis était votif :  R.  Forrer,  1901 ;\n- A.W. Naue, 1905, p. 516-519, n° 3 ; - R.  Forrer,  1925,  p. 54-65 ;  - A.\nFurger-Gunti, 1982 ; - Dict. Comm., 1982,  p. 1308 ;  - Chr.  Eluère,  1987,\np. 169-172, 188, 197-198 ;  - J.-J.  Wolf,  1995a,  p. 131,  fig. 1,  n° 18,\np. 136, fig. 7 ; - R. Dehn, 1995 ; - M. Guggisberg, 1996.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -38249,7 +38333,7 @@
         {
           "kind": "cag68",
           "label": "012 AH",
-          "distance_m": 11104665.0,
+          "distance_m": 11104665,
           "text": "(012 AH) Au lieu-dit Daemmler, rue des  Saules,  J.  Strich  mentionne  la\ndécouverte d’une sépulture du haut Moyen Age qui avait  été  perturbée  lors\nde travaux de construction dans la commune. Une fouille de sauvetage  a  été\npratiquée par l’A.S.P.A.W.E. sous sa direction. Le défunt était  enterré  en\npleine terre, couché sur le dos, les bras le  long  du  corps.  Le  mobilier\nfunéraire était composé d’un couteau, découvert au niveau du bassin. Il  est\ndifficile de dater cette sépulture avec précision. Elle  ne  doit  pas  être\npostérieure  à  l’époque  carolingienne.  La  découverte   d’une   nécropole\nmérovingienne  avait  déjà  été  signalée  par  L.-G.  Werner.  Il   n’avait\nmalheureusement donné aucune description précise, ni de  l’endroit,  ni  des\ndécouvertes : L.-G. Werner  1932-1933,  p. 691 ;  - J.  Strich,  Rapport  de\nfouilles de sauvetage, 1995 (inédit).",
           "geocoder": "ban",
           "precision": "centroide",
@@ -38295,7 +38379,7 @@
         {
           "kind": "geo",
           "label": "Saint-Jean-Saverne (centroide 67425)",
-          "distance_m": 810.0,
+          "distance_m": 810,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -38894,7 +38978,7 @@
         {
           "kind": "geo",
           "label": "Colmar (centroide 68066)",
-          "distance_m": 6670.0,
+          "distance_m": 6670,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -39763,7 +39847,7 @@
         {
           "kind": "geo",
           "label": "Jebsheim (centroide 68157)",
-          "distance_m": 2137.0,
+          "distance_m": 2137,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -41565,7 +41649,7 @@
         {
           "kind": "cag68",
           "label": "003 AH",
-          "distance_m": 542.0,
+          "distance_m": 542,
           "text": "(003 AH) Au lieu-dit  Niedere  Eilache,  J.-Ph.  Strauel  a  recueilli  du\nmobilier datant de l’époque hallstattienne,  du  début  de  La  Tène  et  de\nl’époque romaine, dont une monnaie de Trajan  en  bronze :  J.-Ph.  Strauel,\n1994a.\nAu  même  endroit,  J.-J.  Wolf  a  découvert  un   enclos   quadrangulaire,\nprobablement protohistorique : Prospection aérienne J.-J. Wolf.  Information\nC.A.H.R.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -41595,7 +41679,7 @@
       "before": "x=1029331, y=6796311",
       "after": null,
       "status": "open",
-      "distance_m": 542.0,
+      "distance_m": 542,
       "source_files": [
         "RawData/GrosFichiers - Béhague/Alsace_Basel_AF (1).xlsx",
         "RawData/GrosFichiers - Béhague/BdD_Proto_Alsace (1).xlsx",
@@ -41612,7 +41696,7 @@
         {
           "kind": "geo",
           "label": "Breuschwickersheim (centroide 67065)",
-          "distance_m": 1102.0,
+          "distance_m": 1102,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -41826,7 +41910,7 @@
       "before": "x=1038130, y=6841348",
       "after": null,
       "status": "open",
-      "distance_m": 1102.0,
+      "distance_m": 1102,
       "source_files": [
         "RawData/GrosFichiers - Béhague/Alsace_Basel_AF (1).xlsx",
         "RawData/GrosFichiers - Béhague/20240419_Inhumations silos (1).xlsx",
@@ -41912,7 +41996,7 @@
         {
           "kind": "cag67",
           "label": "Roten Acker",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit Roten Acker, en décembre 1987, M.\nChâtelet signale que des travaux d’excavation ont\nmis au jour des éléments d'habitat hallstattien :\nC.A. S.R.A. Alsace.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -41939,7 +42023,7 @@
         {
           "kind": "cag67",
           "label": "Nussbaumel",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Route du château d’eau, en 1991, dans une\ncoupe d’une tranchée de construction, R. Sonnendrucker a observé une fosse qui contenait du mobilier céramique hallstattien : C.A. S.R.A. Alsace.\n\nAu lieu-dit Nussbaumel, (001) au printemps 1979,\nlors de travaux de labour, M. Sonnendrucker a mis\nau jour le couvercle d'une ciste en grès, premier\nindice d’une sépulture à incinération étudiée par\nE. Kern : une ciste en grès contenait une urne\ncinéraire en verre (type Morin-Jean 1) recouverte\npar une cruche en céramique commune. A côté de\nla ciste, se trouvait également une cruche en céramique commune. Le mobilier est daté de la fin du\nler - début du Ile siècle : Gallia, 1980, p. 455 ; - M.\nChâtelet, 1985, I, p. 99 ; - N. Meyer, 1991, p. 225.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -41971,7 +42055,7 @@
         {
           "kind": "cag67",
           "label": "Truchtersheim",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "A. Haegener a signalé à M. Châtelet la découverte, peu après 1945, de deux inhumations en pleine\nterre, dont l’une contenait trois ou quatre assiettes\nde couleur rouge orange (sigillée d’Argonne ?) : M.\nChâtelet, Rapport de prospection 1987, p. 38.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -41999,7 +42083,7 @@
         {
           "kind": "cag67",
           "label": "Truchtersheim",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Dans les champs près de la sépulture, E. Kern\navait observé en 1979 la présence d'éléments significatifs. En 1987, la prospection de M. Châtelet a\nconfirmé l'existence d’un établissement de type villa\nlivrant en surface des tegulae et de la céramique du\nIle au IVe siècle : Gallia, 1980, p. 455 ; - M. Châtelet,\nRapport de prospection 1987, p. 33.\n\nCommunes 493 à 497",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42028,7 +42112,7 @@
         {
           "kind": "cag67",
           "label": "Desch",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit Desch, la prospection menée par\nM. Châtelet en 1987 a permis de reconnaître des\nfragments de céramique attestant une occupation\nlaténienne et mérovingienne. Le site se développe\nprincipalement sur la commune de Reitwiller (cf.\ncommune n° 034, site 001).",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42052,7 +42136,7 @@
         {
           "kind": "cag67",
           "label": "Gougenheimerweg",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit Gougenheimerweg, en 1990, suite\nau passage d’une sous-soleuse dans le champ, R.\nSonnendrucker a signalé la présence d'une importante quantité de moellons, de tegulae et de céramique gallo-romaine (commune, metallescente et\nsigillée). Ces éléments indiquent la présence d’un\nétablissement rural gallo-romain : C.A. S.R.A. Alsace.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42079,7 +42163,7 @@
         {
           "kind": "cag67",
           "label": "Pfettisheimer Pfad",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit Pfettisheimer Pfad (Behlenheim), le\ncreusement d'un silo à betteraves en 1912 a entraîné\nla mise au jour de trois sépultures en pleine terre.\nEn 1917 un creusement de même nature a mis au\njour une sépulture en pleine terre au-dessus d'un\nsarcophage à dalles. R. Forrer a procédé à la fouille\ndes tombes. Dans le sarcophage, il a découvert un\nsquelette accompagné d’un peigne en os, d'une lame\nen fer, d'un couteau, d’un verre à boire, d'un éperon et d'une petite boucle en fer au pied gauche. Le\nmobilier est daté du VIIe siècle (M.A.S., n° 29 078,\n29 346, 29 355) : R. Forrer 1934, p. 242-244, pl.\nXLIH ; - M. Châtelet, 1985, II, p. 99 ; - J.-Y. Feyeux,\n1991, p. 60-73, fig. 26 ; - B. Schnitlzer, 1997a, p. 77.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42112,7 +42196,7 @@
         {
           "kind": "cag67",
           "label": "Pfettisheimer Pfad",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit Pfettisheimer Pfad (Behlenheim), non\nloin de la nécropole mérovingienne, J. Sonnendrucker a signalé la présence de tegulae et de céramique\ngallo-romaine attestant une occupation antique : M.\nChâtelet, Rapport de Prospection 1987, p. 10.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42141,7 +42225,7 @@
         {
           "kind": "cag67",
           "label": "der Lehe",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit der Lehe, J.-G. Schweighaeuser\nsignalait en 1822 un tumulus gaulois mais en 1828,\nil se ravisait, décrivait une butte artificielle au nord\ndu village en se demandant s’il devait y voir un tertre\nfunéraire ou un poste d'observation. Les auteurs\npostérieurs ont confondu les mentions et ont évoqué\nun tumulus. Selon J. Burnouf, il s’agit en fait d'une\nmotte castrale, dont les fossés étaient encore visibles\navant que la construction d'un collège ne detruise\ncomplètement le site et dont les archives attestent\nl'existence : J.-G. Schweighaeuser, 1822, p. 351 ;\n1828, p. 119 ; - J. Baquol, P. Ristelhuber, 1865,\np.556 ; - EF. X. Kraus, 1876, I, p. 582 ; - J. Burnouf,\n1978, n° 108 ; - M. Châtelet, 1985, II, p. 99 ; - N.\nMeyer, 1991, p. 223.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42177,7 +42261,7 @@
         {
           "kind": "cag67",
           "label": "Jenseits Bruch",
-          "distance_m": 1997.0,
+          "distance_m": 1997,
           "text": "Au lieu-dit Jenseits Bruch, en 1942, un rapport\nde gendarmerie signale la découverte d’une tombe\nsans mobilier, à 0,95 m de profondeur : C.A., S.R.A.\nAlsace.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -42204,7 +42288,7 @@
       "before": "x=1043246, y=6849583",
       "after": null,
       "status": "open",
-      "distance_m": 1997.0,
+      "distance_m": 1997,
       "source_files": [
         "RawData/GrosFichiers - Béhague/Alsace_Basel_AF (1).xlsx"
       ]
@@ -46198,7 +46282,7 @@
         {
           "kind": "geo",
           "label": "Hangenbieten (centroide 67182)",
-          "distance_m": 898.0,
+          "distance_m": 898,
           "text": null,
           "geocoder": null,
           "precision": null,
@@ -46325,7 +46409,7 @@
       "before": "x=1039788, y=6839220",
       "after": null,
       "status": "open",
-      "distance_m": 898.0,
+      "distance_m": 898,
       "source_files": [
         "RawData/GrosFichiers - Béhague/20250324_necropoles_BFIIIb-HaD3_Als-Lor (1).xlsx"
       ]
@@ -47963,7 +48047,7 @@
         {
           "kind": "cag67",
           "label": "Haardt",
-          "distance_m": 67919.0,
+          "distance_m": 67919,
           "text": "Au lieu-dit Haardt, un cultivateur découvrit\nvers 1815, dans un champ recouvert de tegulae,\nun relief romain portant une inscription ainsi que\nquelques monnaies et une sorte d’aiguille en or.\nLe relief fut transporté à Niederbronn et disparut\nau cours du XIXe siècle. Il ne semble pas exister\nde représentation de cette stèle : J.-D. Schoepflin,\nL. W. Ravenez, 1849-1851, t. II, p. 145 ; - J.-A. Siffer,\n1868a, p. 41.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -47992,7 +48076,7 @@
         {
           "kind": "cag67",
           "label": "An der Kohlmatt",
-          "distance_m": 67919.0,
+          "distance_m": 67919,
           "text": "Au lieu-dit An der Kohlmatt, vers 1815-1820,\non découvrit des statuettes en terre cuite et un petit\nobjet en or (sans autre précision). Ces objets ont\ndisparu : J.-A. Siffer, 1868a, p. 41.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -48017,7 +48101,7 @@
         {
           "kind": "cag67",
           "label": "Griesheim sur Souffel",
-          "distance_m": 67919.0,
+          "distance_m": 67919,
           "text": "À 200 m du site 002, sur le bord du chemin\nqui mène à Zinswiller, furent mises au jour en 1816\net en 1860 plusieurs tombes à incinération dont une\nurne en verre placée dans un coffre en grès : J.-G.\nSchweighaueser, 1828, p. 153 ; - Procès-verbal du\n14 octobre 1861, dans B.S.C.M.H.A., 2, 1, 1862-1863,\n1863, p. 17 ; - J.-A. Siffer, 1868a, p. 41-42.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -48050,7 +48134,7 @@
         {
           "kind": "cag67",
           "label": "Sandstreng",
-          "distance_m": 67919.0,
+          "distance_m": 67919,
           "text": "Au lieu-dit Sandstreng, des fouilles exécutées\nen 1843 mirent au jour des fondations de murs\n« sous un vieux tas de débris de construction »\nappartenant vraisemblablement à un établissement romain. On découvrit également les restes\nd'une statue équestre, probablement les fragments\nd'un groupe du cavalier à l'anguipède (aujourd’hui\ndisparue), et une meule. J.-A. Siffer a également\nsignalé dans le procès-verbal de 1858 l'existence à\ncet endroit d'un « tombeau qui avait la forme d'un\ncaveau voûté », mais qui était déjà écroulé avant les\nfouilles de 1843 : Procès-verbal du 6 juillet 1857,\ndans B.S.C.M.H.A., 1, 2, 1857-1858, p. 105 ; - Procès-verbal du ler mars 1858, dans B.S.C.M.H.A., 1,\n2, 1857-1858, p. 222 ; - Procès-verbal du 25 août\n1859, dans C.A.F., p. 193 ; - J.-A. Siffer, 1868a,\np. 42 ; - E. Espérandieu, 1918, VII, n° 5625 et 5627\n(enregistrée sous Uttenhoffen), p. 211-212.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -48085,7 +48169,7 @@
         {
           "kind": "cag67",
           "label": "Griesheim sur Souffel",
-          "distance_m": 67919.0,
+          "distance_m": 67919,
           "text": "Lors de la démolition de l'église de Gum-brechtshoffen en 1833, on découvrit dans les fondations des materiaux de remploi d’origine romaine.\nCeux-ci comprennent un fragment de füt de co-\n\n\nCommunes\n\n175 à 176\n\nFig. 205 - Gundershoffen :\nHardt : stèles gallo-romaines L\n(d'après Schoepflin-Ravenez, #T à\n\n1849-1851, t. III, pl. XII)\n\nlonne (diam. 1,20 m),\nun fragment de stèle (E.\nEspérandieu, n° 5620)\nreprésentant la tête d'un\nhomme barbu (haut.\n0,20 m), un fragment\nde stèle en grès rouge\n(haut. 0,45 m ; larg.\n0,43 m ; épais. 0,08 m)\nreprésentant deux per- I.\nsonnages, l’un tenant {\nun broc au-dessus d’un\ncep de vigne, l’autre portant une coupe, et un\nfragment de pierre avec\nun décor de sarments et\nde feuilles de vignes (E.\nEspérandieu, n° 5619)\n(Musée Historique de la\nVille de Mulhouse, coll.\nEngel-Dollfus) : J.-D.\nSchoep-flin, L. W. Ravenez, 1849-1851, t. III,\np. 145, pl. XIV, n° 4-6 ;\n- J.-A. Siffer, 1868a,\np- 43-44 ; - E. Espérandieu, 1918, VII, n° 5619\net 5620, p. 209-210 ; - L.-\nG. Werner, 1926b.\n\nEXSY ERATOR TAV ER\n\nProvenant de Gum-brechtshoffen, selon L.-G.\nWerner, des pipes en fer\nattribuées à la période\nantique (collection du\nDr Schnoeringer) : L.-G.,\nWerner, 1913b, pl. XVII,\nn° let 2.",
           "geocoder": "ban",
           "precision": "centroide",
@@ -48135,7 +48219,7 @@
         {
           "kind": "geo",
           "label": "Schiltigheim (centroide 67447)",
-          "distance_m": 3181.0,
+          "distance_m": 3181,
           "text": null,
           "geocoder": null,
           "precision": null,

@@ -13,10 +13,11 @@ const doc = () => YAML.parse(fs.readFileSync(QUESTIONS_PATH, 'utf-8'));
 test('questions.yaml : valide, entre 30 et 50 questions, toutes catégories couvertes', () => {
   const {questions, graphe, hash} = chargerQuestions();
   assert.ok(questions.length >= BORNES.min && questions.length <= BORNES.max);
+  assert.equal(questions.length, 49);
   assert.equal(graphe.sites, 503);
   assert.match(hash, /^[0-9a-f]{12}$/);
   for (const c of CATEGORIES) {
-    assert.ok(questions.filter((q) => q.categorie === c).length >= BORNES.minParCategorie, c);
+    assert.ok(questions.filter((q) => q.categorie === c).length >= (c === 'litterature' ? BORNES.minLitterature : BORNES.minParCategorie), c);
   }
 });
 

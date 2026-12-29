@@ -10,6 +10,8 @@ import {
   generateSuggestions,
   DEFAULT_MODEL as ASSISTANT_DEFAULT_MODEL,
 } from './assistant.js';
+import {passage as litteraturePassage} from './literature.js';
+import {haversineM, distanceAuRhinM} from './spatial.js';
 import {graphHealth, graphSubgraph, graphNeighbors, graphAll} from './graph.js';
 import {
   submitSaisie,
@@ -323,6 +325,17 @@ app.use('/guide-assets', express.static(GUIDE_ASSETS));
 // ── Assistant (Ollama qwen + graphe Neo4j) ───────────────────────────
 // Flux de conversation (AI SDK) et santé des dépendances, sans appel au modèle.
 app.post('/api/assistant/chat', assistantChat);
+// GET /api/literature/passages/:id — relecture d'un passage cité (lecture seule).
+app.get('/api/literature/passages/:id', async (req, res) => {
+  if (!/^PASS-[0-9a-f]{16}$/.test(req.params.id)) return res.status(400).json({error: 'Identifiant de passage invalide'});
+  try {
+    const p = await litteraturePassage(req.params.id);
+    if (!p) return res.status(404).json({error: `Passage ${req.params.id} introuvable`});
+    return res.json(p);
+  } catch (e) {
+    return res.status(503).json({error: e.message});
+  }
+});
 app.get('/api/assistant/health', async (_req, res) => {
   try {
     res.json(await assistantHealth());
@@ -473,68 +486,10 @@ function sqlList(arr) {
 // Agrégations spatiales sur DuckDB : densité, altitude, proxy hydrologique,
 // voisinage. Aucune écriture dans la base (règle du projet) ; les valeurs
 // absentes sont signalées, jamais inventées.
-
-/**
- * Proxy hydrologique DOCUMENTÉ : la base ne contient aucune couche rivières.
- * RHIN_PROXY_LINE est une approximation grossière du tracé du Rhin supérieur
- * (Bâle → Mannheim), sommets WGS84 [longitude, latitude] issus de connaissances
- * géographiques publiques. Ce n'est PAS une donnée hydro mesurée : les distances
- * calculées sont des approximations, affichées comme telles dans l'UI.
- */
-const RHIN_PROXY_LINE = [
-  [7.59, 47.56], // Bâle
-  [7.5, 47.69], // Kembs
-  [7.53, 48.02], // Neuf-Brisach
-  [7.54, 48.12], // Marckolsheim
-  [7.75, 48.58], // Strasbourg (rive est)
-  [7.95, 48.75],
-  [8.15, 48.97], // Lauterbourg
-  [8.28, 49.03], // Wörth am Rhein
-  [8.36, 49.22], // Germersheim
-  [8.44, 49.32], // Spire
-  [8.47, 49.49], // Mannheim
-];
-
-/** Distance haversine (m) entre deux points WGS84 [longitude, latitude]. */
-function haversineM(lon1, lat1, lon2, lat2) {
-  const R = 6371008.8;
-  const toRad = (d) => (d * Math.PI) / 180;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(a));
-}
-
-/**
- * Distance (m) d'un point WGS84 au tracé proxy du Rhin (RHIN_PROXY_LINE).
- * Approximation équirectangulaire — suffisante pour un proxy documenté.
- */
-function distanceAuRhinM(lon, lat) {
-  const mPerLat = 110540;
-  const k = 111320 * Math.cos((lat * Math.PI) / 180); // m par degré de longitude
-  const px = lon * k;
-  const py = lat * mPerLat;
-  let best = Infinity;
-  for (let i = 0; i < RHIN_PROXY_LINE.length - 1; i += 1) {
-    const [x1, y1] = RHIN_PROXY_LINE[i];
-    const [x2, y2] = RHIN_PROXY_LINE[i + 1];
-    const ax = x1 * k;
-    const ay = y1 * mPerLat;
-    const bx = x2 * k;
-    const by = y2 * mPerLat;
-    const dx = bx - ax;
-    const dy = by - ay;
-    const len2 = dx * dx + dy * dy;
-    let t = len2 > 0 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    const cx = ax + t * dx;
-    const cy = ay + t * dy;
-    best = Math.min(best, Math.hypot(px - cx, py - cy));
-  }
-  return best;
-}
+//
+// Les helpers géo (haversineM, distanceAuRhinM) et le proxy documenté du Rhin
+// (RHIN_PROXY_LINE) sont définis dans server/spatial.js — source unique
+// importée en tête de fichier, partagée avec les outils de l'assistant.
 
 // GET /api/spatial/density?group=region|periode|type[&periodes=&types=&pays=]
 // Comptage de sites par région administrative (region_admin/pays), période ou

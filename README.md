@@ -181,6 +181,7 @@ Oppidum, habitat, nécropole, dépôt, sanctuaire, atelier, voie, tumulus.
 | Mobilier sépultures | ODS | `ODSExtractor` | Coordonnées Lambert-93 |
 | CAG 68 texte | DOC | `_CAGDocExtractor` | Notices par commune et lieu-dit |
 | CAG 68 index/biblio | DOC | `DocExtractor` | Index et bibliographie |
+| CAG 67 Bas-Rhin | PDF texte | `sub_projet/cag-extract-rs` | Voir `docs/CAG-BAS-RHIN.md` |
 | Gallica (BnF) | OCR/SRU | `GallicaExtractor` | CAG 67/68, Cahiers alsaciens |
 | Golden set | CSV | `CSVExtractor` | 20 sites de référence validés |
 
@@ -424,6 +425,27 @@ cd web && npm run eval                  # évaluation bout en bout (llama3.2:3b)
 cd web && npm run eval -- --tools-only  # couche A : outils seuls, déterministe (oracle)
 ```
 
-Baseline et lecture des scores : `web/tests/eval/BASELINE.md`. Le jeu de questions versionné (`web/tests/eval/questions.yaml`, 41 questions, 6
-catégories) fige les réponses attendues tirées du graphe ; le runner produit un score
+Baseline et lecture des scores : `web/tests/eval/BASELINE.md`. Le jeu de questions versionné (`web/tests/eval/questions.yaml`, 49 questions, 7
+catégories dont `litterature`) fige les réponses attendues tirées du graphe ; le runner produit un score
 par catégorie et écrit un rapport JSON dans `web/tests/eval/results/` (ignoré par git).
+
+### Littérature (CAG 67/68) comme source de contexte
+
+Les textes OCR (CAG Bas-Rhin, CAG Haut-Rhin) sont indexés **localement** dans `data/literature/`
+(ignoré par git) : passages tracés (document, page ou notice, offsets exacts), plein texte et, quand le
+modèle d'embedding est disponible, vecteurs Ollama. Rien n'est écrit dans DuckDB ni dans le graphe Neo4j.
+
+```bash
+.venv/bin/python -m src.literature index     # passages + index plein texte (idempotent)
+.venv/bin/python -m src.literature link      # liens passage → site_id (EXTRACTED / AMBIGUOUS)
+ollama pull bge-m3 && .venv/bin/python -m src.literature embed   # vecteurs multilingues (recherche hybride)
+.venv/bin/python -m src.literature extract [--llm --model <modèle local> --limit N]   # relations « à vérifier »
+.venv/bin/python -m src.literature stats
+```
+
+L'outil `chercher_litterature` renvoie des extraits avec `passage_id`, document et page ;
+`GET /api/literature/passages/:id` rend le passage complet. Dans l'interface, un **fait du graphe**
+(puce `site_id`, badge de confiance) est distinct d'un **extrait de texte, à vérifier** (carte en pointillés,
+badges EXTRACTED / INFERRED / AMBIGUOUS). Les relations extraites vivent dans `data/literature/relations.sqlite`,
+séparées du graphe de référence et jamais promues en faits. Détails, limites et décisions :
+`openspec/changes/assistant-literature-rag/design.md`.

@@ -15,6 +15,7 @@ const {values: opt} = parseArgs({
     'tools-only': {type: 'boolean', default: false},
     runs: {type: 'string', default: '1'},
     min: {type: 'string'},
+    'min-litterature': {type: 'string', default: '70'},
     model: {type: 'string', default: 'llama3.2:3b'},
     seed: {type: 'string', default: '42'},
     categorie: {type: 'string'},
@@ -27,7 +28,7 @@ const {values: opt} = parseArgs({
 
 if (opt.help) {
   console.log(`Usage : npm run eval -- [--tools-only] [--runs N] [--min POURCENT] [--model ID] [--seed N]
-                       [--categorie C] [--only ID] [--timeout SECONDES] [--verbose]
+                       [--min-litterature POURCENT] [--categorie C] [--only ID] [--timeout SECONDES] [--verbose]
 Catégories : ${CATEGORIES.join(', ')}`);
   process.exit(0);
 }
@@ -45,6 +46,7 @@ const toolsOnly = opt['tools-only'];
 const runs = Math.max(1, Number.parseInt(opt.runs, 10) || 1);
 const seed = Number.parseInt(opt.seed, 10);
 const min = opt.min != null ? Number(opt.min) : toolsOnly ? 100 : null;
+const minLitterature = Number(opt['min-litterature']);
 
 let jeu;
 try {
@@ -130,8 +132,8 @@ async function poser(runChat, q, graine) {
     const outils = chunks.filter((c) => c.type === 'tool-input-available').map((c) => c.toolName);
     const texte = chunks.filter((c) => c.type === 'text-delta').map((c) => c.delta).join('');
     const erreur = chunks.find((c) => c.type === 'error')?.errorText;
-    const grounding = chunks.findLast((c) => c.type === 'message-metadata')?.messageMetadata?.grounding;
-    const note = noterReponse(q, {texte, outils, grounding});
+    const meta = chunks.findLast((c) => c.type === 'message-metadata')?.messageMetadata;
+    const note = noterReponse(q, {texte, outils, grounding: meta?.grounding, passages_cites: meta?.passages ?? []});
     return {
       id: q.id, categorie: q.categorie, ...note, outils, ms: Date.now() - debut,
       reponse: texte.slice(0, 600), brut: verdict?.original?.slice(0, 600), erreur,
@@ -182,10 +184,19 @@ if (toolsOnly) {
   const s = resumer(res);
   rapport.resultats = res;
   rapport.score = s;
-  scoreGlobal = s.global.pct;
+  // barrière stricte hors littérature ; la littérature a son propre seuil de rappel@5
+  const hors = resumer(res.filter((x) => x.categorie !== 'litterature')).global;
+  scoreGlobal = hors.total ? hors.pct : s.global.pct;
+  rapport.score_hors_litterature = hors;
+  const lit = s.parCategorie.litterature;
+  if (lit.total && lit.pct < minLitterature) {
+    console.error(`✖ rappel@5 de litterature ${lit.pct} % inférieur au seuil --min-litterature ${minLitterature} %`);
+    process.exitCode = 1;
+  }
   console.log(`Couche A — outils seuls (${res.length} questions avec oracle)\n`);
   for (const c of CATEGORIES) if (s.parCategorie[c].total) console.log(ligne(c, s.parCategorie[c]));
   console.log(`${'-'.repeat(26)}\n${ligne('GLOBAL', s.global)}`);
+  if (lit.total) console.log(`\nrappel@5 de chercher_litterature : ${lit.reussis}/${lit.total} = ${lit.pct.toFixed(1)} %`);
   for (const r of res.filter((x) => !x.ok)) console.log(`  ✗ ${r.id} ${JSON.stringify(r.valeurs)}`);
 } else {
   console.log(`Couche B — ${opt.model}, temperature 0, seed ${seed}${runs > 1 ? `, ${runs} runs` : ''}\n`);
@@ -196,6 +207,7 @@ if (toolsOnly) {
   rapport.par_categorie = {};
   console.log('\ncatégorie    réussites   score' + (runs > 1 ? '        écart  outil appelé' : '   outil appelé'));
   for (const c of CATEGORIES) {
+    if (!sommaires[0].parCategorie[c].total) continue; // catégorie non sélectionnée (--categorie)
     const pcts = sommaires.map((s) => s.parCategorie[c].pct);
     const outil = sommaires.map((s) => (s.parCategorie[c].total ? (100 * s.parCategorie[c].outil) / s.parCategorie[c].total : null));
     const me = moyenneEcart(pcts);
@@ -217,6 +229,7 @@ const nom = `eval-${rapport.mode}-${rapport.date.replace(/[:.]/g, '-')}.json`;
 fs.writeFileSync(path.join(dossier, nom), JSON.stringify(rapport, null, 2));
 console.log(`\nRapport : tests/eval/results/${nom} (${rapport.duree_s} s)`);
 
+if (process.exitCode === 1) process.exit(1);
 if (min != null && scoreGlobal < min) {
   console.error(`✖ Score global ${scoreGlobal} % inférieur au seuil --min ${min} %`);
   process.exit(1);

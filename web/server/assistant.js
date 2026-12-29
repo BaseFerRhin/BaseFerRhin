@@ -13,6 +13,7 @@ import {
 import {health as neoHealth} from './neo4j.js';
 import {definitions} from './assistant-tools.js';
 import {groundUIStream} from './grounding.js';
+import {blocExtraits, derniereQuestion, intentionLitterature} from './routage.js';
 
 const OLLAMA_BASE_URL = (process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434').replace(/\/+$/, '');
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen4:35b-a3b-nvfp4';
@@ -61,17 +62,28 @@ ok (< 500 m), à_vérifier (500 m – 2 km), incohérent (> 2 km), non_géolocal
 - sources_du_site(site_id) : sources bibliographiques et références (CAG 67/68, ArkeoGIS, geo) d'un site.
 - fiche_site(site_id) : fiche complète (propriétés, phases, sources, références + métadonnées nature/période/auteurs/méthode/années/occupation).
 - recherche_sites(q) : cherche des sites par nom ou commune ; ils sont aussi mis en évidence sur la carte.
+- chercher_litterature(question, site_id?, langue?, limite?) : passages de la littérature (CAG 67/68…) avec passage_id, document, page ; ce sont des EXTRAITS DE TEXTE À VÉRIFIER, pas des faits du graphe.
 - notice_text(site_id, kind?) : texte intégral des notices CAG d'un site.
 - apercu_graphe() : comptages du graphe et vocabulaires distincts.
 - sites_par_critere(nature?, methode?, periode_ref?, auteur?, verdict?, type_site?, pays?, periode?) : sites répondant à des critères croisés (références), affichés sur la carte.
 - ouvrir_site(site_id) : centre la carte sur un site et ouvre sa fiche.
 - filtrer_carte(periodes?, types?, pays?) : filtre la carte et le tableau. Valeurs : périodes Hallstatt, La Tène, indéterminé ; pays FR, DE.
+- normaliser_periode(texte) : normalise un vocabulaire chronologique brut (« Ha D », « Hallstatt final », « VIe s. av. J.-C. », « premier âge du Fer ») vers la période canonique + bornes en années. Utile pour convertir la question d'un archéologue en période exploitable par les autres outils.
+- sites_autour_de(latitude?, longitude?, site_id?, rayon_km ≤ 50, limite?) : sites à moins de rayon_km d'un point OU d'un site (site_id) ; triés par distance. Alternatives aux coordonnées.
+- sites_le_long_cours_eau(rayon_km ≤ 50, cours_eau?, limite?) : sites proches du proxy DOCUMENTÉ du Rhin (approximation, pas une mesure) ; autre cours d'eau → « Non documenté ».
+- sites_entre_localites(a, b, rayon_km ≤ 50, limite?) : sites dans le couloir entre deux localités (a et b : coordonnées ou site_id).
+- agreger_sites(groupe) : comptes de sites par « periode » (sites distincts), « type » ou « zone » (region_admin/pays) ; renvoie des lignes {label, n} affichées en mini-graphique.
 
 # Règles de réponse
 - Réponds en français, de façon concise et factuelle.
 - CITATIONS OBLIGATOIRES : toute donnée que tu donnes renvoie à au moins un site_id (entre accents graves, \`SITE-…\`, tel que reçu d'un outil) ou à sa source (Ref.file / Source.reference). Pour un dénombrement, donne le « total » de l'outil et cite quelques site_id exemples.
 - Appelle d'abord un outil, puis réponds uniquement à partir de son résultat. Si l'outil ne renvoie rien ou ne couvre pas la question, réponds exactement « Non documenté » et explique en une phrase ce qui manque ; ne devine jamais.
 - Un site marqué avec une confiance « faible » ou « moyenne » (champ confiance.raisons : datation_large, probable, doublon_fusionne) : signale la réserve en une phrase. L'interface affiche aussi un badge.
+- QUESTION SUR LES PUBLICATIONS (qui a fouillé/dirigé/publié, ce qui a été découvert ou décrit, mobilier, monnaies, voies, articles, revues, bibliographie, « selon la littérature ») : appelle d'abord chercher_litterature avec les mots-clés de la question, puis réponds uniquement à partir des extraits reçus.
+- Littérature : présente séparément (a) les faits du graphe (fiche_site, sites_par_*) et (b) les extraits de texte, en citant leur passage_id (\`PASS-…\`) et le document/la page. Ne mélange jamais un extrait à un fait du graphe sans le dire ; ne recopie rien qui ne soit dans un extrait reçu.
+- CHRONOLOGIE : si la question emploie un vocabulaire chronologique (« Ha D », « Hallstatt final », « VIe s. av. J.-C. », « premier âge du Fer »…), appelle d'abord normaliser_periode pour obtenir la période canonique, puis utilise les autres outils avec cette période. Ne devine pas la période d'un texte que normaliser_periode ne normalise pas.
+- SPATIAL : pour « proches de », « le long de », « entre deux localités », appelle sites_autour_de / sites_le_long_cours_eau / sites_entre_localites. Le « cours d'eau » n'est qu'un PROXY documenté du Rhin : dis-le explicitement ; pour un autre cours d'eau, réponds « Non documenté ».
+- AGRÉGATION : pour « combien par période / type / zone », appelle agreger_sites et présente les comptes (le mini-graphique est affiché par l'interface) ; cite le total.
 - Pour « où », donne latitude/longitude et la commune.
 - Le contexte de l'interface (site sélectionné, filtres actifs) est donné ci-dessous quand il existe : « ce site » désigne le site sélectionné.`;
 
@@ -116,9 +128,19 @@ function choisirModele(requested) {
 // `temperature` et `seed` servent à l'évaluation reproductible (npm run eval).
 export async function runChat({messages, model, context, temperature, seed, signal, onResult}) {
   const modele = choisirModele(model);
+  // Question sur les publications : le serveur interroge l'index avant le modèle et lui donne les extraits.
+  const question = derniereQuestion(messages);
+  let prealable = null;
+  if (intentionLitterature(question)) {
+    const input = {question, limite: 5};
+    const output = await definitions.chercher_litterature.execute(input);
+    if (!output.erreur) {
+      prealable = {toolCallId: `pre-${Date.now().toString(36)}`, toolName: 'chercher_litterature', input, output};
+    }
+  }
   const result = streamText({
     model: provider(modele),
-    instructions: [{role: 'system', content: SYSTEM_PROMPT + contextBlock(context)}],
+    instructions: [{role: 'system', content: SYSTEM_PROMPT + contextBlock(context) + (prealable ? blocExtraits(prealable.output) : '')}],
     messages: await convertToModelMessages(messages, {tools}),
     tools,
     stopWhen: stepCountIs(10),
@@ -133,7 +155,7 @@ export async function runChat({messages, model, context, temperature, seed, sign
     messageMetadata: ({part}) => (part.type === 'start' ? {modele} : undefined),
   });
   return createUIMessageStreamResponse({
-    stream: groundUIStream(brut, {metadata: {modele}, onResult}),
+    stream: groundUIStream(brut, {metadata: {modele}, onResult, prealable}),
   });
 }
 

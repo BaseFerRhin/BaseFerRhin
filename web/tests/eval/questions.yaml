@@ -2,7 +2,9 @@
 # Chaque question porte une réponse attendue figée, tirée du graphe Neo4j par des requêtes
 # indépendantes des outils (distances recalculées en haversine, comptages Cypher directs).
 # - oracle : outil + paramètres exécutés directement par « npm run eval -- --tools-only » (couche A).
-# - attendu : nombre | site_ids (tous requis) | periode (toutes requises) | type_site | source | non_documente.
+# - attendu : nombre | site_ids (tous requis) | periode (toutes requises) | type_site | source | non_documente
+#   | passages (litterature : un passage cité doit correspondre à {document, page|section, contient?})
+#   | reponse_contient (litterature : mots à retrouver dans la réponse).
 # - outil_attendu : outil(s) que le modèle doit appeler en bout en bout (couche B ; un parmi la liste).
 # Si le graphe change (graphe.sites ≠ nombre de sites), ce fichier doit être revu.
 version: 1
@@ -563,3 +565,139 @@ questions:
     outil_attendu: []
     attendu:
       non_documente: true
+  - id: litterature-01
+    categorie: litterature
+    question: "Quel dépôt de Mulhouse est cité comme parallèle pour des fibules du Bronze final ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Quel dépôt de Mulhouse est cité comme parallèle pour des fibules du Bronze final ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag68
+          section: "224 - Mulhouse"
+          contient: "dépôts tel celui de Mulhouse"
+      reponse_contient:
+        - "Mulhouse"
+  - id: litterature-02
+    categorie: litterature
+    question: "Quelle structure de type Viereckschanze a été fouillée à Pulversheim et de quelle période date-t-elle ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Quelle structure de type Viereckschanze a été fouillée à Pulversheim et de quelle période date-t-elle ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag68
+          section: "Introduction"
+          contient: "Pulversheim"
+      reponse_contient:
+        - "La Tène D1"
+  - id: litterature-03
+    categorie: litterature
+    question: "Que montre la figure sur la nécropole gallo-romaine de Stephansfeld à Brumath (fouille de 1940) ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Que montre la figure sur la nécropole gallo-romaine de Stephansfeld à Brumath (fouille de 1940) ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag67
+          page: 720
+          contient: "fouille de 1940"
+      reponse_contient:
+        - "Stephansfeld"
+  - id: litterature-04
+    categorie: litterature
+    question: "Qui a dirigé les fouilles du Britzgyberg à Illfurth ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Qui a dirigé les fouilles du Britzgyberg à Illfurth ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag68
+          section: "Introduction"
+          contient: "Britzgyberg"
+      reponse_contient:
+        - "Schweitzer"
+  - id: litterature-05
+    categorie: litterature
+    question: "Quelle voie antique relie Bischoffsheim à Krautergersheim selon la littérature ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Quelle voie antique relie Bischoffsheim à Krautergersheim selon la littérature ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag67
+          page: 189
+          contient: "Bischoffsheim à Krauter"
+      reponse_contient:
+        - "est-ouest"
+  - id: litterature-06
+    categorie: litterature
+    question: "Dans quelle revue est publié l'article « Römische Graffiti auf Sigillaten des Strassburger Museums » ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: "Dans quelle revue est publié l'article « Römische Graffiti auf Sigillaten des Strassburger Museums » ?"
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag67
+          page: 23
+          contient: "Römische Graffiti"
+      reponse_contient:
+        - "A.E.A.K"
+  - id: litterature-07
+    categorie: litterature
+    question: "Quel objet de bronze représentant un satyre accroupi est conservé au musée historique de Mulhouse ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Quel objet de bronze représentant un satyre accroupi est conservé au musée historique de Mulhouse ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag68
+          section: "224 - Mulhouse"
+          contient: "satyre accroupi"
+      reponse_contient:
+        - "satyre"
+  - id: litterature-08
+    categorie: litterature
+    question: "Quelles monnaies ont été découvertes dans les ruines du château de Blochmont ?"
+    oracle:
+      outil: chercher_litterature
+      params:
+        question: 'Quelles monnaies ont été découvertes dans les ruines du château de Blochmont ?'
+        limite: 5
+    outil_attendu:
+      - chercher_litterature
+    attendu:
+      passages:
+        - document: cag68
+          section: "165 - Kiffis"
+          contient: "Blochmont"
+      reponse_contient:
+        - "monnaies"

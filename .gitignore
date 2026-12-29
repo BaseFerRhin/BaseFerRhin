@@ -56,3 +56,6 @@ data/neo4j/
 
 # Rapports d'évaluation de l'assistant
 web/tests/eval/results/
+
+# Index de littérature (local, volumineux)
+data/literature/

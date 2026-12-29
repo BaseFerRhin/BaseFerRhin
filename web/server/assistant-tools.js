@@ -4,6 +4,15 @@
 import {z} from 'zod';
 import {cypherObjects} from './neo4j.js';
 import {avecConfiance, confianceDesSites} from './confidence.js';
+import * as litterature from './literature.js';
+import {normaliser} from './periods.js';
+import {
+  sitesAutourDe,
+  sitesLeLongCoursEau,
+  sitesEntreLocalites,
+  agregerSites,
+  coordsDuSite,
+} from './spatial.js';
 
 // Vocabulaires du graphe (le test assistant-tools vérifie qu'ils restent à jour).
 export const PERIODES = ['Hallstatt', 'La Tène', 'indéterminé'];
@@ -137,11 +146,47 @@ async function resultatListe(rows, extra = {}) {
   const sites = await avecConfiance(row.sites || []);
   return {
     action: 'afficher',
+    // `total` est le nombre réel de sites ; `sites` n'en liste qu'une partie (limite)
     total: row.total,
     affiches: sites.length,
     site_ids: sites.map((s) => s.site_id),
     sites,
     ...extra,
+  };
+}
+
+// ── Géo : point ou site, résultat avec confiance ────────────────────────
+
+// Une localité : coordonnées directes OU site existant (résolu en coordonnées).
+const pointOuSite = z.object({
+  site_id: siteId.optional(),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
+});
+
+/** Résout {site_id} ou {latitude, longitude} en coordonnées ; null si impossible. */
+async function resoudrePoint(p) {
+  if (p.site_id) return coordsDuSite(p.site_id);
+  if (p.latitude != null && p.longitude != null) {
+    return {latitude: p.latitude, longitude: p.longitude};
+  }
+  return null;
+}
+
+/** Résultat géo (sites + confiance + carte), comme resultatListe mais pour DuckDB. */
+async function resultatGeo(r, extra = {}) {
+  const sites = await avecConfiance(r.sites || []);
+  return {
+    action: 'afficher',
+    total: r.total,
+    affiches: sites.length,
+    site_ids: sites.map((s) => s.site_id),
+    sites,
+    ...extra,
+    ...(r.proxy ? {proxy: r.proxy} : {}),
+    ...(r.exclus_sans_coordonnees != null
+      ? {exclus_sans_coordonnees: r.exclus_sans_coordonnees}
+      : {}),
   };
 }
 
@@ -228,6 +273,140 @@ export const definitions = {
         const confiance = (await confianceDesSites([site_id])).get(site_id) ?? null;
         return {site: site[0].s, confiance, phases, sources, references: refs};
       }),
+  },
+
+  // ── Chronologie : normaliser_periode ──────────────────────────────────
+
+  normaliser_periode: {
+    description:
+      "Normalise un vocabulaire chronologique brut vers une période canonique (Hallstatt, La Tène, Hallstatt/La Tène) avec bornes en années. Gère les sous-périodes (« Ha D », « LT C »), les siècles (« VIe s. av. J.-C. ») et les accents ; « premier âge du Fer » = Hallstatt. Renvoie « indéterminé » (sans bornes inventées) si le texte n'est pas documenté.",
+    inputSchema: z.object({
+      texte: z
+        .string()
+        .min(1)
+        .max(120)
+        .describe('Texte chronologique brut : période, sous-période, siècle ou âge'),
+    }),
+    execute: ({texte}) => safeExecute(async () => normaliser(texte)),
+  },
+
+  // ── Spatial : DuckDB en lecture seule ─────────────────────────────────
+
+  sites_autour_de: {
+    description:
+      "Sites à moins de rayon_km d'un point (latitude/longitude) OU d'un site existant (site_id), triés par distance croissante. Les sites sans coordonnées sont exclus du tri mais comptés à part. DuckDB en lecture seule.",
+    inputSchema: z.object({
+      latitude: z.coerce.number().min(-90).max(90).optional(),
+      longitude: z.coerce.number().min(-180).max(180).optional(),
+      site_id: siteId.optional().describe('Rayon autour de ce site (alternative aux coordonnées)'),
+      rayon_km: z.coerce.number().gt(0).max(50),
+      limite,
+    }),
+    execute: ({latitude, longitude, site_id, rayon_km, limite: l}) =>
+      safeExecute(async () => {
+        let lat = latitude;
+        let lon = longitude;
+        if (site_id) {
+          const c = await coordsDuSite(site_id);
+          if (!c) return {erreur: `Site ${site_id} introuvable (ou sans coordonnées)`};
+          lat = c.latitude;
+          lon = c.longitude;
+        }
+        if (lat == null || lon == null) {
+          return {erreur: 'Indiquer latitude/longitude ou site_id'};
+        }
+        const r = await sitesAutourDe({
+          latitude: lat,
+          longitude: lon,
+          rayon_m: rayon_km * 1000,
+          limite: l ?? LIMITE_DEFAUT,
+        });
+        return resultatGeo(r, {rayon_km});
+      }),
+  },
+
+  sites_le_long_cours_eau: {
+    description:
+      "Sites à moins de rayon_km du proxy DOCUMENTÉ du Rhin supérieur (Bâle → Mannheim). ATTENTION : la base ne contient aucune couche rivières — c'est une approximation, pas une donnée hydro mesurée. Pour un autre cours d'eau (Ill, Neckar…) : « non documenté », aucun tracé inventé.",
+    inputSchema: z.object({
+      rayon_km: z.coerce.number().gt(0).max(50),
+      cours_eau: z
+        .string()
+        .optional()
+        .describe("Cours d'eau demandé — seul le Rhin est documenté (proxy)"),
+      limite,
+    }),
+    execute: ({rayon_km, cours_eau, limite: l}) =>
+      safeExecute(async () => {
+        if (cours_eau && !/rhin/i.test(cours_eau)) {
+          return {
+            non_documente: true,
+            erreur: `Aucune donnée hydro pour « ${cours_eau} » — seul le Rhin (proxy documenté) existe dans la base.`,
+          };
+        }
+        const r = await sitesLeLongCoursEau({
+          rayon_m: rayon_km * 1000,
+          limite: l ?? LIMITE_DEFAUT,
+        });
+        return resultatGeo(r, {rayon_km});
+      }),
+  },
+
+  sites_entre_localites: {
+    description:
+      "Sites dans le couloir (buffer autour du segment [A, B]) entre deux localités, triés par distance au segment. Chaque localité est un point (latitude/longitude) ou un site (site_id).",
+    inputSchema: z.object({
+      a: pointOuSite,
+      b: pointOuSite,
+      rayon_km: z.coerce.number().gt(0).max(50),
+      limite,
+    }),
+    execute: ({a, b, rayon_km, limite: l}) =>
+      safeExecute(async () => {
+        const pa = await resoudrePoint(a);
+        const pb = await resoudrePoint(b);
+        if (!pa) return {erreur: 'Localité A introuvable (coordonnées ou site_id)'};
+        if (!pb) return {erreur: 'Localité B introuvable (coordonnées ou site_id)'};
+        const r = await sitesEntreLocalites({
+          a: [pa.longitude, pa.latitude],
+          b: [pb.longitude, pb.latitude],
+          rayon_m: rayon_km * 1000,
+          limite: l ?? LIMITE_DEFAUT,
+        });
+        return resultatGeo(r, {rayon_km});
+      }),
+  },
+
+  // ── Agrégation : mini-graphique ───────────────────────────────────────
+
+  agreger_sites: {
+    description:
+      "Comptes de sites groupés par période (sites distincts), par type, ou par zone (region_admin/pays). Renvoie des lignes {label, n} pour mini-graphique dans l'assistant. DuckDB en lecture seule.",
+    inputSchema: z.object({
+      groupe: z.enum(['periode', 'type', 'zone']).describe('Clé de groupement'),
+    }),
+    execute: ({groupe}) =>
+      safeExecute(async () => {
+        const lignes = await agregerSites({groupe});
+        return {type: 'agregat', groupe, lignes};
+      }),
+  },
+
+  chercher_litterature: {
+    description:
+      "À UTILISER pour toute question sur ce que disent les publications : qui a fouillé ou publié, découvertes, mobilier, monnaies, voies, articles, revues, bibliographie. Cherche dans la littérature indexée (CAG 67 Bas-Rhin, CAG 68 Haut-Rhin, textes OCR) des passages. Renvoie des extraits avec passage_id, document, page ou notice, et les sites liés avec leur provenance. Ce sont des extraits de texte À VÉRIFIER, distincts des faits du graphe : cite toujours le passage_id et le document.",
+    inputSchema: z.object({
+      question: z.string().min(3).max(300).describe('Question ou mots-clés (toponymes, mobilier, période)'),
+      site_id: siteId.optional().describe('Restreindre aux passages liés à ce site'),
+      langue: z.enum(['fr', 'de']).optional(),
+      limite: z.number().int().min(1).max(10).optional().describe('Nombre de passages (défaut 5, maximum 10)'),
+    }),
+    execute: ({question, site_id, langue, limite}) =>
+      safeExecute(async () => ({
+        type: 'litterature',
+        avertissement: 'Extraits de texte, à vérifier : ne sont pas des faits du graphe.',
+        ...(await litterature.chercher({question, site_id, langue, limite})),
+      })),
   },
 
   recherche_sites: {

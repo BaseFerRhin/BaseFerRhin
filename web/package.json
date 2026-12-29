@@ -19,6 +19,7 @@
     "@assistant-ui/react": "^0.15.37",
     "@assistant-ui/react-markdown": "^0.14.26",
     "@duckdb/node-api": "1.5.1-r.1",
+    "@lancedb/lancedb": "^0.42.1",
     "ai": "^7.0.176",
     "cors": "^2.8.5",
     "express": "^4.21.0",

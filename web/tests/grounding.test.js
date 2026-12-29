@@ -116,3 +116,73 @@ test('flux : un texte avec identifiant inventé n\'est jamais émis', async () =
   assert.doesNotMatch(tout, /deadbeef\w*? est un oppidum/);
   assert.match(tout, /Non documenté/);
 });
+
+// ── Passages de littérature ────────────────────────────────────────────
+
+const PA = 'PASS-0123456789abcdef';
+function ledgerLitterature() {
+  const l = ledger();
+  l.add({
+    type: 'litterature',
+    passages: [{
+      passage_id: PA,
+      document: 'Carte archéologique de la Gaule 67 — Le Bas-Rhin (Flotté, Fuchs, 2000)',
+      page: 224,
+      section: null,
+      extrait: 'La nécropole hallstattienne de Brumath a livré plusieurs tumulus fouillés en 1860 par Beilstein.',
+      qualite_ocr: 'ok',
+      sites: [{site_id: A, provenance: 'EXTRACTED', score: 1}],
+    }],
+  });
+  return l;
+}
+
+test('passage cité par identifiant → accepté, listé dans passages', () => {
+  const v = verifier(`Selon \`${PA}\`, la nécropole contient des tumulus.`, ledgerLitterature());
+  assert.equal(v.ok, true);
+  assert.deepEqual(v.passages, [PA]);
+  assert.doesNotMatch(v.texte, /Extraits cités/);
+});
+
+test('passage inventé → rejeté', () => {
+  const v = verifier('Voir `PASS-ffffffffffffffff` pour les tumulus.', ledgerLitterature());
+  assert.equal(v.ok, false);
+  assert.deepEqual(v.rejetes, ['PASS-ffffffffffffffff']);
+});
+
+test('contenu d\'un passage repris sans identifiant → le serveur ajoute « Extraits cités » (document, page)', () => {
+  const v = verifier('La nécropole hallstattienne de Brumath contient plusieurs tumulus fouillés par Beilstein.', ledgerLitterature());
+  assert.equal(v.ok, true);
+  assert.equal(v.ajoutees, true);
+  assert.deepEqual(v.passages, [PA]);
+  assert.match(v.texte, /Extraits cités \(extraits de texte, à vérifier\)/);
+  assert.match(v.texte, /Carte archéologique de la Gaule 67, p\. 224 — `PASS-0123456789abcdef`/);
+});
+
+test('passage non utilisé par la réponse → aucun extrait ajouté', () => {
+  const v = verifier(`Offenburg (\`${A}\`) est un habitat.`, ledgerLitterature());
+  assert.equal(v.ok, true);
+  assert.deepEqual(v.passages, []);
+  assert.doesNotMatch(v.texte, /Extraits cités/);
+});
+
+test('flux : métadonnées distinguent sites du graphe et passages cités', async () => {
+  const source = new ReadableStream({
+    start(c) {
+      c.enqueue({type: 'tool-output-available', toolCallId: 't', output: {passages: [{
+        passage_id: PA, document: 'CAG 67', page: 224, extrait: 'Extrait de test.', sites: [], qualite_ocr: 'ok',
+      }], sites: [{site_id: A, nom_site: 'Offenburg', confiance: {niveau: 'haute', raisons: []}}]}});
+      c.enqueue({type: 'text-start', id: '1'});
+      c.enqueue({type: 'text-delta', id: '1', delta: `Le site \`${A}\` (graphe) et \`${PA}\` (littérature).`});
+      c.enqueue({type: 'text-end', id: '1'});
+      c.enqueue({type: 'finish'});
+      c.close();
+    },
+  });
+  let meta;
+  for await (const c of groundUIStream(source)) if (c.type === 'message-metadata') meta = c.messageMetadata;
+  assert.deepEqual(meta.sites, [A]);
+  assert.equal(meta.passages.length, 1);
+  assert.equal(meta.passages[0].passage_id, PA);
+  assert.equal(meta.passages[0].page, 224);
+});

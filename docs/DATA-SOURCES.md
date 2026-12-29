@@ -155,11 +155,15 @@ Catalogue des 16 sources ingérées par le pipeline, organisées en Tier 1 (prim
 | Type config | `doc` |
 | Extracteur | `DocExtractor` |
 
-### CAG 67 (Bas-Rhin, OCR)
+### CAG 67 (Bas-Rhin)
+
+Fiche détaillée : [`docs/CAG-BAS-RHIN.md`](CAG-BAS-RHIN.md).
+
 
 | Propriété | Valeur |
 |---|---|
-| Fichier | `CAG Bas-Rhin.pdf` (735 pages scannées) |
+| Fichier | `CAG Bas-Rhin.pdf` (735 pages ; **couche texte native**, OCR inutile — voir `docs/CAG-BAS-RHIN.md`) |
+| Extraction Rust | `sub_projet/cag-extract-rs/` → `communes/sites/figures/lines.jsonl` (563 communes, 1 758 sites, pré-inventaire p. 154–660, index p. 661–735) |
 | OCR | `pdftoppm` + `tesseract` (fra+deu), cache reprenable `data/processed/cag67_ocr/page_XXXX.txt` |
 | Extracteur | `src/verify/cag.py::extract_cag67_notices` |
 | Logique | 1. Concaténation des pages OCR, nettoyage (en-tête `CAG 67/1`, numéros de page, coupures de mots rejoins, section « Index des communes » exclue). 2. Découpe par commune (`^NNN - NOM`). 3. Paragraphes `N* (NNN)` **ou** `(NNN)` nu. 4. Lieu-dit (`Au/Aux lieux-dits …`). 5. Métadonnées via `src/verify/metadata.py`. |

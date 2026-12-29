@@ -116,13 +116,21 @@ changement destructif (`sites_dans_rayon` conservé). Rollback : retirer les out
 liste de l'assistant. Le référentiel étendu reste compatible (motifs ajoutés, aucun
 motif supprimé).
 
-## Open Questions
+## Décisions retenues (valeurs par défaut)
 
-- **« Entre deux localités »** : couloir (buffer autour du segment AB, rayon paramétré)
-  proposé — faut-il plutôt une zone rectangulaire (bounding box) ou « le long de l'itinéraire » ?
-- **Cours d'eau** : seul le proxy du Rhin existe. Confirme-t-on que « le long d'un cours
-  d'eau » = proxy du Rhin, « non documenté » pour les autres ?
-- **Parité JS/Python** : le test de parité doit-il tourner en CI (pytest + node) ou suffit-il
-  en test unitaire Node ?
-- **`agreger_sites` par zone** : « zone » = `region_admin`/`pays` (colonnes existantes) —
-  suffit-il, ou faut-il des zones archéologiques (hors base) ?
+Les questions ouvertes sont tranchées par les valeurs par défaut recommandées :
+
+1. **« Entre deux localités » → couloir.** `sites_entre_localites` renvoie les sites dont la
+   distance au **segment [A, B]** est inférieure au rayon (buffer autour du segment), triés par
+   distance au segment. Le rayon est paramétré (borné). Une zone rectangulaire ou « le long de
+   l'itinéraire » n'est pas retenue (le couloir est la lecture la plus fidèle de « entre deux
+   localités »).
+2. **Cours d'eau → proxy du Rhin uniquement.** La base ne portant aucune couche rivières,
+   « le long d'un cours d'eau » = distance au **proxy documenté** du Rhin (`RHIN_PROXY_LINE`),
+   avec label proxy explicite. Pour un autre cours d'eau (Ill, Neckar…) : **« non documenté »**,
+   aucun tracé ni distance inventé.
+3. **Parité JS ↔ Python → test unitaire Node.** Le test de parité (mêmes variantes → même
+   période/sous-période/bornes) suffit en test unitaire Node ; il exécute la logique Python
+   (via `python3`) pour comparer. Pas de job CI dédié (la parité est vérifiée à chaque `npm test`).
+4. **`agreger_sites` par zone → `region_admin` / `pays`.** « Zone » = les colonnes existantes
+   `region_admin`/`pays` de DuckDB. Les zones archéologiques (hors base) ne sont pas retenues.

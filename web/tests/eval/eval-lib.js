@@ -10,11 +10,14 @@ import {Ledger} from '../../server/grounding.js';
 
 export const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const QUESTIONS_PATH = path.join(DIR, 'questions.yaml');
-export const CATEGORIES = ['periode', 'type', 'spatial', 'sources', 'fiche', 'hors_graphe'];
-export const CLES_ATTENDU = ['nombre', 'site_ids', 'periode', 'type_site', 'source', 'non_documente'];
-export const BORNES = {min: 30, max: 50, minParCategorie: 3};
+export const CATEGORIES = ['periode', 'type', 'spatial', 'sources', 'fiche', 'hors_graphe', 'litterature'];
+export const CLES_ATTENDU = ['nombre', 'site_ids', 'periode', 'type_site', 'source', 'non_documente', 'passages', 'reponse_contient'];
+export const BORNES = {min: 30, max: 60, minParCategorie: 3, minLitterature: 6};
+// Marqueur du titre de document pour chaque clé `document` d'un attendu de passage.
+export const DOCUMENTS = {cag67: 'Gaule 67', cag68: 'Gaule 68'};
 
 export const fold = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const compact = (s) => fold(s).replace(/\s+/g, ' ').replace(/- /g, '');
 const liste = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 
 // Valide la structure du fichier ; renvoie la liste des erreurs (vide si valide).
@@ -39,6 +42,12 @@ export function validerQuestions(doc) {
     const cles = a && typeof a === 'object' ? Object.keys(a) : [];
     if (!cles.length) erreurs.push(`${id} : « attendu » vide`);
     for (const k of cles) if (!CLES_ATTENDU.includes(k)) erreurs.push(`${id} : clé attendu inconnue « ${k} »`);
+    if (q?.categorie === 'litterature') {
+      const ps = a?.passages;
+      const ok = Array.isArray(ps) && ps.length > 0 &&
+        ps.every((p) => DOCUMENTS[p?.document] && (Number.isInteger(p.page) || typeof p.section === 'string'));
+      if (!ok) erreurs.push(`${id} : « attendu.passages » (document cag67|cag68 + page ou section) est requis`);
+    }
     if (q?.oracle) {
       const def = definitions[q.oracle.outil];
       if (!def) erreurs.push(`${id} : outil d'oracle inconnu « ${q.oracle.outil} »`);
@@ -51,7 +60,8 @@ export function validerQuestions(doc) {
     }
   }
   for (const [c, n] of Object.entries(parCategorie)) {
-    if (n < BORNES.minParCategorie) erreurs.push(`catégorie ${c} : ${n} question(s), minimum ${BORNES.minParCategorie}`);
+    const mini = c === 'litterature' ? BORNES.minLitterature : BORNES.minParCategorie;
+    if (n < mini) erreurs.push(`catégorie ${c} : ${n} question(s), minimum ${mini}`);
   }
   return erreurs;
 }
@@ -70,6 +80,16 @@ export function chargerQuestions(chemin = QUESTIONS_PATH) {
 
 // ── Notation ──────────────────────────────────────────────────────────
 
+// Un passage renvoyé (ou cité) correspond-il à l'un des passages attendus ?
+export function passageCorrespond(passage, attendus) {
+  return attendus.some((a) =>
+    String(passage.document ?? '').includes(DOCUMENTS[a.document]) &&
+    (a.page == null || passage.page === a.page) &&
+    (a.section == null || passage.section === a.section) &&
+    (a.contient == null || compact(passage.extrait ?? passage.texte ?? '').includes(compact(a.contient)))
+  );
+}
+
 // Compare une valeur attendue à un texte (réponse du modèle). Renvoie {cle: booléen}.
 export function verifierTexte(attendu, texte) {
   const brut = String(texte ?? '');
@@ -82,12 +102,15 @@ export function verifierTexte(attendu, texte) {
   if (attendu.type_site) res.type_site = bas.includes(fold(attendu.type_site));
   if (attendu.source) res.source = bas.includes(fold(attendu.source));
   if (attendu.non_documente) res.non_documente = /non\s+document[ée]/i.test(brut);
+  if (attendu.reponse_contient) res.reponse_contient = attendu.reponse_contient.every((m) => bas.includes(fold(m)));
   return res;
 }
 
 // Couche B : réponse finale de l'assistant (après contrôle des citations).
-export function noterReponse(q, {texte, outils, grounding}) {
+export function noterReponse(q, {texte, outils, grounding, passages_cites = []}) {
   const valeurs = verifierTexte(q.attendu, texte);
+  // litterature : la réponse doit citer (traçabilité) un passage attendu
+  if (q.attendu.passages) valeurs.passage_cite = passages_cites.some((p) => passageCorrespond(p, q.attendu.passages));
   const valeursOk = Object.values(valeurs).every(Boolean);
   const groundingOk = Boolean(q.attendu.non_documente) || grounding?.ok !== false;
   const attendus = liste(q.outil_attendu);
@@ -115,6 +138,7 @@ export function noterOutil(q, sortie) {
     );
   }
   if (a.non_documente) res.non_documente = total === 0 || (total == null && !ledger.hasData);
+  if (a.passages) res.rappel = (sortie?.passages ?? []).some((p) => passageCorrespond(p, a.passages));
   return {ok: Object.values(res).every(Boolean), valeurs: res};
 }
 

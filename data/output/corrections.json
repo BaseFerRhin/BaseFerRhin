@@ -1,0 +1,146 @@
+[
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "description",
+    "before": null,
+    "after": "Site de Dehlingen (Bas-Rhin) signalé par le CAG Bas-Rhin comme nécropole et atelier d'époque gallo-romaine, fouillé en 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel) ; une seconde notice CAG mentionne une nécropole avec des observations en 1849-1851 et 1991 (Ravenez).",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — La description est actuellement nulle alors que les deux notices CAG du code « Dehlingen » apportent des informations convergentes : natures « nécropole » et « atelier », périodes « Gallic/Romain », années de fouilles et auteurs. Ces éléments sont directement repris de la source sans ajout.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — ref. cag67 « Dehlingen » (natures [\"nécropole\", \"atelier\"], periods [\"Gallic/Romain\"], years [\"1966\", \"1976\", \"1978\"], authors [\"Burnouf\", \"Koeppel\", \"Salch\", \"Stengel\"]) et ref. cag67 « Dehlingen » (natures [\"nécropole\"], years [\"1849-1851\", \"1991\"], authors [\"Ravenez\"])",
+    "status": "proposée",
+    "date": "2026-12-26T08:06:29.919Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "description",
+    "before": null,
+    "after": "Site de Dehlingen (commune de Dehlingen) documenté par le CAG Bas-Rhin sous deux entrées : « Dehlingen », natures « nécropole » et « atelier », périodes « Gallic/Romain », fouilles de 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel) ; et « Dehlingen », nature « nécropole », années 1849-1851 et 1991 (Ravenez).",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — La description est entièrement construite à partir des métadonnées des deux entrées CAG Bas-Rhin de code « Dehlingen » (commune, natures, périodes, années, auteurs) ; elle signale toutefois que la période CAG (« Gallic/Romain ») diffère de la phase La Tène D2 actuellement enregistrée, point à trancher par l'explorateur.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — références kind=cag67, code « Dehlingen » (metadata.natures, periods, years, authors)",
+    "status": "proposée",
+    "date": "2026-12-26T08:08:31.372Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "statut_fouille",
+    "before": null,
+    "after": "fouille",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — L'entrée CAG Bas-Rhin « Dehlingen » (commune Dehlingen, périodes « Gallic/Romain », années 1966, 1976, 1978, auteurs Burnouf, Koeppel, Salch, Stengel) est explicitement documentée avec method « fouille », contrairement aux entrées voisines (Langenwald-Roedern, Koehlackern-Dolschbach, Bellegrade) qui relèvent de la prospection. Le statut de fouille est donc étayé.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — référence kind=cag67, code « Dehlingen », metadata.method = « fouille »",
+    "status": "proposée",
+    "date": "2026-12-26T08:08:35.483Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "type_site",
+    "before": null,
+    "after": "nécropole",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — Deux entrées distinctes du CAG Bas-Rhin portent le code « Dehlingen » (commune Dehlingen) et convergent sur la même nature : la première indique natures [« nécropole », « atelier »] pour les périodes « Gallic/Romain » (années 1966, 1976, 1978 ; auteurs Burnouf, Koeppel, Salch, Stengel), la seconde indique natures [« nécropole »] (années 1849-1851, 1991 ; auteur Ravenez). Le type « indéterminé » peut donc être affiné en « nécropole », la mention complémentaire « atelier » n'étant attestée que par une seule des deux entrées.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — références kind=cag67, code « Dehlingen », metadata.natures",
+    "status": "proposée",
+    "date": "2026-12-26T08:08:36.719Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "type_site",
+    "before": null,
+    "after": "nécropole",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — La référence CAG Bas-Rhin (OCR) porte deux entrées homonymes « Dehlingen » dans la commune de Dehlingen, dont une avec natures [\"nécropole\", \"atelier\"] (périodes Gallic/Romain, années 1966, 1976, 1978, auteurs Burnouf, Koeppel, Salch, Stengel) et une autre avec natures [\"nécropole\"] (1849-1851, 1991, Ravenez). Le caractère funéraire du site est donc étayé, contrairement au classement actuel « indéterminé ».",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — ref. cag67 « Dehlingen » (code Dehlingen, commune Dehlingen)",
+    "status": "proposée",
+    "date": "2026-12-26T08:34:46.083Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "statut_fouille",
+    "before": null,
+    "after": "fouille",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — L'entrée CAG Bas-Rhin (OCR) « Dehlingen » (commune Dehlingen, natures [\"nécropole\", \"atelier\"]) est documentée avec method « fouille » pour les années 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel), attestant de fouilles anciennes ; le champ statut_fouille est actuellement vide.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — ref. cag67 « Dehlingen » (method: fouille, years: 1966, 1976, 1978)",
+    "status": "proposée",
+    "date": "2026-12-26T08:34:47.311Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "description",
+    "before": null,
+    "after": "Site de Dehlingen (Bas-Rhin) signalé par le CAG Bas-Rhin sous deux entrées : « Dehlingen », natures nécropole et atelier, périodes gallo-romaines, fouilles de 1966, 1976 et 1978 (Burnouf, Koeppel, Salch, Stengel) ; et « Dehlingen », nécropole, années 1849-1851 et 1991 (Ravenez). La phase La Tène D2 enregistrée dans la base est cohérente avec l'horizon gallo-romain indiqué par le CAG.",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — L'ensemble des informations provient littéralement des métadonnées des références CAG Bas-Rhin (OCR) relatives à la commune de Dehlingen ; aucune autre source bibliographique (tableurs Béhague) ne fournit de descriptif.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR) — refs. cag67 « Dehlingen » (natures, periods, years, authors)",
+    "status": "proposée",
+    "date": "2026-12-26T08:34:49.061Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "coordonnées",
+    "field": "coordonnées",
+    "before": "x=1007062, y=6884888",
+    "after": "x=, y=",
+    "note": null,
+    "based_on": {
+      "kind": "geo",
+      "label": "Dehlingen (centroide 67088)",
+      "nature": null
+    },
+    "status": "proposée",
+    "date": "2026-12-26T08:35:29.361Z"
+  },
+  {
+    "site_id": "SITE-02d9bd0dfbed82d7",
+    "category": "assistant",
+    "field": "precision_loc",
+    "before": null,
+    "after": "commune",
+    "note": "suggestion assistant (qwen4:35b-a3b-nvfp4) — La seule référence géographique disponible est le centroide communal « Wolfgantzen (centroide 68379) » (geo.api.gouv.fr), distant de 952 m du point enregistré, et les entrées CAG 68 rattachées au site (« 001 AH » et « 005 AH », file cag_68_texte.doc) sont localisées à 1332 m avec pour seule indication administrative « commune: Wolfgantzen », sans lieu-dit ni coordonnées précises. Le positionnement ne peut donc être documenté qu'au niveau de la commune, et non comme « exact ».",
+    "based_on": "references: geo.api.gouv.fr (Wolfgantzen centroide 68379, distance_m 952.5) ; cag_68_texte.doc (001 AH, 005 AH, distance_m 1332.5, metadata.commune = Wolfgantzen)",
+    "status": "proposée",
+    "date": "2026-12-26T11:20:24.884Z"
+  },
+  {
+    "site_id": "SITE-02d9bd0dfbed82d7",
+    "category": "coordonnées",
+    "field": "coordonnées",
+    "before": "x=1034230, y=6778707",
+    "after": "x=, y=",
+    "note": null,
+    "based_on": {
+      "kind": "geo",
+      "label": "Wolfgantzen (centroide 68379)",
+      "nature": null
+    },
+    "status": "proposée",
+    "date": "2026-12-26T11:20:37.384Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "assistant",
+    "field": "region_admin",
+    "before": null,
+    "after": "Bas-Rhin",
+    "note": "suggestion assistant (llama3.2:3b) — Selon CAG Bas-Rhin.pdf (OCR), la région administrative est le Bas-Rhin.",
+    "based_on": "CAG Bas-Rhin.pdf (OCR)",
+    "status": "proposée",
+    "date": "2026-12-26T17:45:05.663Z"
+  },
+  {
+    "site_id": "SITE-04416a5d9532995d",
+    "category": "coordonnées",
+    "field": "coordonnées",
+    "before": "x=1007062, y=6884888",
+    "after": "x=, y=",
+    "note": null,
+    "based_on": {
+      "kind": "geo",
+      "label": "Dehlingen (centroide 67088)",
+      "nature": null
+    },
+    "status": "proposée",
+    "date": "2026-12-26T17:45:14.823Z"
+  }
+]

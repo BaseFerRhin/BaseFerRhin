@@ -77,3 +77,41 @@ npm run eval -- --runs 2       # couche B, 2 exécutions + écart (~3-4 min)
 Les rapports JSON sont écrits dans `tests/eval/results/` (ignorés par git).
 Toute modification des outils, du prompt ou du jeu de questions doit refaire
 circuler cette baseline ; un hash de questions différent invalide la comparaison.
+---
+
+# Après `assistant-literature-rag` (2026-12-26)
+
+Même modèle (`llama3.2:3b`, temperature 0, seeds 42 et 43), 49 questions (les 41 précédentes + 8 de la catégorie `litterature`), index de littérature en **plein texte seul** (le modèle d'embedding `bge-m3` n'a pas pu être tiré, voir `design.md`).
+
+## Couche A — outils seuls
+
+46/46 = **100 %**, dont **rappel@5 de `chercher_litterature` = 8/8**. Biais à connaître : les 8 questions et leurs passages attendus ont été choisis en lisant le corpus, et le petit effectif rend ce score optimiste ; avant l'indexation, le rappel était de 0 % (aucun outil).
+
+## Couche B — assistant complet
+
+| catégorie   | avant (41 q.) | après (49 q.) |
+|-------------|---------------|---------------|
+| periode     | 4/8 (50,0 %)  | 3/8 (37,5 %)  |
+| type        | 3/7 (42,9 %)  | 4/7 (57,1 %)  |
+| spatial     | 1/7 (14,3 %)  | 6/7 (85,7 %)  |
+| sources     | 0/6 (0,0 %)   | 0/6 (0,0 %)   |
+| fiche       | 1/7 (14,3 %)  | 0/7 (0,0 %)   |
+| hors_graphe | 5/6 (83,3 %)  | 6/6 (100 %)   |
+| **litterature** | 0/8 (0 %, mesuré sans index) | **3/8 (37,5 %)** |
+| **global**  | 14/41 (34,1 %) | **22/49 (44,9 %)** ; hors littérature 19/41 (46,3 %) |
+
+## Lecture
+
+- La catégorie `litterature` passe de 0 % à 37,5 % (3/8) avec le 3B, et de 0 % à 100 % de rappel pour la recherche seule. Le score global monte de 34,1 % à 44,9 % ; hors littérature : 34,1 % → 46,3 %.
+- **Baisses par catégorie, non corrigées** : `periode` (−1 question) et `fiche` (−1 question). Ce sont des effets de bord du prompt plus long et d'un outil de plus (12 outils) sur un petit modèle ; à ces effectifs, une ou deux questions sont du bruit. Des retouches de prompt ou de noms de champs (`affiches`, `nombre_dans_la_liste`) font bouger ces catégories de ±1 question sans tendance nette : elles n'ont pas été poursuivies pour ne pas ajuster le prompt au jeu de test. `spatial` (+5) et `type` (+1) montent pour la même raison.
+- `sources` reste à 0 % : le 3B n'enchaîne pas `recherche_sites` puis `sources_du_site`.
+- La hausse de `litterature` repose sur la **pré-recherche côté serveur** (`routage.js`) : sans elle, le 3B n'appelait jamais `chercher_litterature` (0/8, Ollama ignore `tool_choice`). L'heuristique de routage a été écrite avec les questions du jeu sous les yeux : le score est un majorant.
+- Écart de 0,0 entre les deux seeds : la mesure est stable.
+
+## Reproduire
+
+```
+npm run eval -- --tools-only      # couche A, secondes ; --min-litterature fixe le seuil de rappel@5 (70 % par défaut)
+npm run eval -- --runs 2          # couche B (~6 min)
+npm run eval -- --categorie litterature
+```

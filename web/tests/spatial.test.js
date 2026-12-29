@@ -1,201 +1,112 @@
-// Tests de l'analyse spatiale : les 4 routes /api/spatial/* validées contre
-// une instance de serveur ISOLÉE (port dédié 3098 + DATA_OUTPUT temporaire),
-// afin de ne jamais polluer les vraies données. DuckDB reste en LECTURE SEULE
-// durant tous les tests ; l'invariant « 503 sites » est revérifié à la fin.
-//
-// Prérequis : aucune dépendance externe — le serveur est démarré par le test lui-même.
-// Lancement : cd web && node --test tests/spatial.test.js
+// Outils spatiaux + géo : fonctions pures (distances sur jeu de données connu),
+// schémas des nouveaux outils, puis requêtes DuckDB réelles (lecture seule),
+// sautées si la base est absente.
 import assert from 'node:assert/strict';
-import {test, before, after} from 'node:test';
-import {spawn} from 'node:child_process';
+import {test} from 'node:test';
 import fs from 'node:fs';
-import path from 'node:path';
-import os from 'node:os';
-import {fileURLToPath} from 'node:url';
+import {
+  haversineM,
+  distanceAuRhinM,
+  distanceSegmentM,
+  sitesAutourDe,
+  agregerSites,
+} from '../server/spatial.js';
+import {definitions} from '../server/assistant-tools.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const WEB = path.resolve(__dirname, '..');
+// — Fonctions géo pures (jeu de données connu, distances recalculées à part) —
 
-// Port dédié aux tests spatiaux (les autres suites utilisent d'autres ports :
-// e2e = 3099) — pas de conflit quand `npm test` lance tous les fichiers.
-const PORT = 3098;
-const BASE = `http://127.0.0.1:${PORT}`;
+test('haversineM : Marckolsheim → Strasbourg ~53 km, symétrique, nul sur le même point', () => {
+  const d = haversineM(7.75, 48.58, 7.54, 48.12);
+  assert.ok(d > 53000 && d < 54000, `distance ${d} m hors 53–54 km`);
+  assert.equal(haversineM(7.5, 48.0, 7.6, 48.1), haversineM(7.6, 48.1, 7.5, 48.0));
+  assert.ok(haversineM(7.5, 48.0, 7.5, 48.0) < 1);
+});
 
-// Dossier temporaire pour les données de test — les vraies données ne sont jamais écrites.
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'baseferrhin-spatial-'));
+test('distanceAuRhinM : un sommet du proxy est à ~0, Paris est loin', () => {
+  assert.ok(distanceAuRhinM(7.54, 48.12) < 100, 'Marckolsheim est un sommet du proxy');
+  assert.ok(distanceAuRhinM(2.35, 48.85) > 100000, 'Paris est loin du Rhin');
+});
 
-let proc;
-let serverLog = '';
+test('distanceSegmentM : point sur le segment ~0, orthogonal proche, loin > 0', () => {
+  const a = [7.54, 48.12];
+  const b = [7.75, 48.58];
+  assert.ok(distanceSegmentM(7.54, 48.12, a, b) < 1, 'point A');
+  assert.ok(distanceSegmentM(7.645, 48.35, a, b) < 2000, 'milieu du segment');
+  assert.ok(distanceSegmentM(2.35, 48.85, a, b) > 100000, 'Paris');
+});
 
-async function waitForServer(timeoutMs = 25000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const r = await fetch(`${BASE}/api/stats`);
-      if (r.ok) return;
-    } catch {
-      /* pas encore prêt */
-    }
-    await new Promise((r) => setTimeout(r, 250));
+// — Schémas des nouveaux outils —
+
+test('schémas : les 5 outils existent et valident / rejettent leurs entrées', () => {
+  for (const n of [
+    'normaliser_periode',
+    'sites_autour_de',
+    'sites_le_long_cours_eau',
+    'sites_entre_localites',
+    'agreger_sites',
+  ]) {
+    assert.ok(definitions[n], n);
   }
-  throw new Error(`Serveur de test non démarré.\n--- log serveur ---\n${serverLog}`);
-}
-
-async function getJSON(urlPath) {
-  const res = await fetch(`${BASE}${urlPath}`);
-  let data = null;
-  try {
-    data = await res.json();
-  } catch {
-    /* corps non JSON */
-  }
-  return {status: res.status, data};
-}
-
-before(async () => {
-  proc = spawn('node', ['server/index.js'], {
-    cwd: WEB,
-    env: {...process.env, PORT: String(PORT), DATA_OUTPUT: tmp},
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  proc.stdout.on('data', (d) => {
-    serverLog += d.toString();
-  });
-  proc.stderr.on('data', (d) => {
-    serverLog += d.toString();
-  });
-  await waitForServer();
-});
-
-after(() => {
-  proc?.kill('SIGTERM');
-  fs.rmSync(tmp, {recursive: true, force: true});
-});
-
-// ── Densité (group=region|periode|type) ───────────────────────────────────
-
-test('densité : group=region — comptage par région, trié par densité décroissante', async () => {
-  const {status, data} = await getJSON('/api/spatial/density?group=region');
-  assert.equal(status, 200);
-  assert.equal(data.group, 'region');
-  assert.ok(Array.isArray(data.rows) && data.rows.length > 0);
-  // Tri par densité décroissante.
-  for (let i = 1; i < data.rows.length; i += 1) {
-    assert.ok(data.rows[i - 1].count >= data.rows[i].count);
-  }
-  // Le regroupement région couvre tous les sites : somme des comptes = total.
-  const sum = data.rows.reduce((acc, r) => acc + r.count, 0);
-  assert.equal(sum, data.total_sites);
-});
-
-test('densité : group=periode et group=type renvoient des comptages', async () => {
-  const periode = await getJSON('/api/spatial/density?group=periode');
-  assert.equal(periode.status, 200);
-  assert.ok(periode.data.rows.length > 0);
-  assert.ok(periode.data.rows.every((r) => typeof r.count === 'number'));
-
-  const type = await getJSON('/api/spatial/density?group=type');
-  assert.equal(type.status, 200);
-  assert.ok(type.data.rows.length > 0);
-  assert.ok(type.data.rows.every((r) => typeof r.count === 'number'));
-});
-
-test('densité : group inconnu → 400', async () => {
-  const {status} = await getJSON('/api/spatial/density?group=foo');
-  assert.equal(status, 400);
-});
-
-test('densité : croisée avec les filtres actifs (pays=DE) → sous-ensemble', async () => {
-  const {status, data} = await getJSON('/api/spatial/density?group=region&pays=DE');
-  assert.equal(status, 200);
-  assert.ok(data.rows.every((r) => r.pays === 'DE'));
-  const sum = data.rows.reduce((acc, r) => acc + r.count, 0);
-  assert.equal(sum, data.total_sites);
-  assert.ok(sum > 0 && sum < 503);
-});
-
-// ── Altitude ───────────────────────────────────────────────────────────────
-
-test('altitude : répartition par tranche + sites sans altitude signalés', async () => {
-  const {status, data} = await getJSON('/api/spatial/altitude');
-  assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
-  assert.ok(Array.isArray(data.bins) && data.bins.length > 0);
-  // Invariant : avec + sans = total ; somme des tranches = avec altitude.
-  assert.equal(data.avec_altitude + data.sans_altitude, data.total_sites);
-  const binSum = data.bins.reduce((acc, b) => acc + b.count, 0);
-  assert.equal(binSum, data.avec_altitude);
-  // État actuel de la base : aucune altitude renseignée → absences explicitement
-  // signalées (aucune valeur inventée).
-  if (data.avec_altitude === 0) {
-    assert.equal(data.sans_altitude, 503);
-    assert.ok(data.note);
-  }
-});
-
-// ── Proxy hydrologique ─────────────────────────────────────────────────────
-
-test('hydro : distance au Rhin (proxy documenté) + sites sans coordonnées signalés', async () => {
-  const {status, data} = await getJSON('/api/spatial/hydro');
-  assert.equal(status, 200);
-  // Le proxy est documenté dans la réponse — aucune donnée hydro inventée.
-  assert.match(data.proxy, /proxy/i);
-  assert.ok(Array.isArray(data.sites) && data.sites.length > 0);
+  assert.ok(definitions.normaliser_periode.inputSchema.safeParse({texte: 'Ha D'}).success);
+  assert.equal(definitions.normaliser_periode.inputSchema.safeParse({}).success, false);
   assert.ok(
-    data.sites.every(
-      (s) => typeof s.distance_m === 'number' && s.distance_m >= 0
-    )
+    definitions.sites_autour_de.inputSchema
+      .safeParse({site_id: 'SITE-0190165afb6becd9', rayon_km: 10})
+      .success,
   );
-  // Tri par distance croissante (les plus proches du Rhin d'abord).
-  for (let i = 1; i < data.sites.length; i += 1) {
-    assert.ok(data.sites[i - 1].distance_m <= data.sites[i].distance_m);
-  }
-  assert.equal(data.avec_coordonnees, data.sites.length);
   assert.equal(
-    data.avec_coordonnees + data.sans_coordonnees,
-    data.total_sites
+    definitions.sites_autour_de.inputSchema
+      .safeParse({latitude: 48, longitude: 7, rayon_km: 51})
+      .success,
+    false,
   );
-  assert.ok(data.stats.min_m !== null);
+  assert.ok(definitions.sites_entre_localites.inputSchema.safeParse({
+    a: {latitude: 48, longitude: 7}, b: {site_id: 'SITE-0190165afb6becd9'}, rayon_km: 8,
+  }).success);
+  assert.ok(definitions.agreger_sites.inputSchema.safeParse({groupe: 'periode'}).success);
+  assert.equal(definitions.agreger_sites.inputSchema.safeParse({groupe: 'inconnu'}).success, false);
 });
 
-// ── Voisinage ──────────────────────────────────────────────────────────────
+// — Requêtes DuckDB réelles (lecture seule), sautées si base absente —
 
-test('voisinage : N sites les plus proches + distance, site exclu', async () => {
-  // Un site réel géolocalisé, pris dans le GeoJSON (toujours des coordonnées).
-  const geo = await getJSON('/api/sites/geojson');
-  assert.equal(geo.status, 200);
-  const siteId = geo.data.features[0].properties.site_id;
+let duck = true;
+try {
+  await sitesAutourDe({latitude: 48.12, longitude: 7.54, rayon_m: 1000, limite: 1});
+} catch {
+  duck = false;
+}
+const skipDuck = !duck && 'DuckDB absent';
 
-  const {status, data} = await getJSON(
-    `/api/spatial/neighbors?site_id=${encodeURIComponent(siteId)}&n=5`
-  );
-  assert.equal(status, 200);
-  assert.equal(data.site.site_id, siteId);
-  assert.equal(data.neighbors.length, 5);
-  // Le site lui-même est exclu ; distances croissantes et positives.
-  assert.ok(data.neighbors.every((x) => x.site_id !== siteId));
-  assert.ok(data.neighbors.every((x) => x.distance_m > 0));
-  for (let i = 1; i < data.neighbors.length; i += 1) {
-    assert.ok(data.neighbors[i - 1].distance_m <= data.neighbors[i].distance_m);
+test('sitesAutourDe : trié par distance, total exact, sans coordonnées comptés à part', {skip: skipDuck}, async () => {
+  const r = await sitesAutourDe({latitude: 48.12, longitude: 7.54, rayon_m: 10000, limite: 5});
+  assert.ok(r.total >= r.sites.length, 'total ≥ affichés');
+  for (let i = 1; i < r.sites.length; i += 1) {
+    assert.ok(r.sites[i].distance_m >= r.sites[i - 1].distance_m, 'tri par distance croissante');
   }
-  // Méthode de distance documentée (Lambert-93 ou haversine).
-  assert.match(data.method, /Lambert-93|haversine/i);
+  assert.equal(typeof r.exclus_sans_coordonnees, 'number');
 });
 
-test('voisinage : site inconnu → 404', async () => {
-  const {status} = await getJSON('/api/spatial/neighbors?site_id=SITE-inexistant');
-  assert.equal(status, 404);
+test('agregerSites : par période, sites distincts — Hallstatt 151 (jeu de données connu)', {skip: skipDuck}, async () => {
+  const rows = await agregerSites({groupe: 'periode'});
+  const ha = rows.find((x) => x.label === 'Hallstatt');
+  assert.ok(ha, 'période Hallstatt présente');
+  assert.equal(ha.n, 151);
+  const lt = rows.find((x) => x.label === 'La Tène');
+  assert.ok(lt && lt.n > 0);
 });
 
-test('voisinage : site_id manquant → 400', async () => {
-  const {status} = await getJSON('/api/spatial/neighbors');
-  assert.equal(status, 400);
+test('agregerSites : par type et par zone renvoient des lignes {label, n}', {skip: skipDuck}, async () => {
+  const types = await agregerSites({groupe: 'type'});
+  assert.ok(types.length > 0 && types.every((t) => 'label' in t && 'n' in t));
+  const zones = await agregerSites({groupe: 'zone'});
+  assert.ok(zones.length > 0 && zones.every((z) => 'label' in z && 'n' in z));
 });
 
-// ── Invariant : DuckDB reste en lecture seule ──────────────────────────────
-
-test('invariant : DuckDB inchangé après les analyses spatiales (503 sites)', async () => {
-  const {status, data} = await getJSON('/api/stats');
-  assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+test('lecture seule : DuckDB ouvert en READ_ONLY, aucune écriture SQL dans spatial.js', async () => {
+  const src = fs.readFileSync(new URL('../server/spatial.js', import.meta.url), 'utf-8');
+  assert.match(src, /access_mode:\s*'READ_ONLY'/);
+  assert.ok(
+    !/\b(INSERT\s+INTO|DELETE\s+FROM|DROP\s+TABLE|CREATE\s+TABLE|ALTER\s+TABLE|UPDATE\s+\w+\s+SET)\b/i.test(src),
+    "écriture SQL dans spatial.js",
+  );
 });

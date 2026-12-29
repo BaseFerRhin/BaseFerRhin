@@ -102,10 +102,10 @@ after(() => {
 
 // ── Explorateur (socle lecture seule) ───────────────────────────────────
 
-test('explorateur : /api/stats renvoie 503 sites', async () => {
+test('explorateur : /api/stats renvoie 814 sites', async () => {
   const {status, data} = await getJSON('/api/stats');
   assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+  assert.equal(data.total_sites, 814);
 });
 
 test('explorateur : /api/sites/geojson renvoie des entités', async () => {
@@ -352,8 +352,8 @@ test('guide : lecture seule — aucune proposition créée', async () => {
 
 // ── Invariant : DuckDB reste en lecture seule ───────────────────────────
 
-test('invariant : DuckDB inchangé après saisie + import + correction (503 sites)', async () => {
+test('invariant : DuckDB inchangé après saisie + import + correction (814 sites)', async () => {
   const {status, data} = await getJSON('/api/stats');
   assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+  assert.equal(data.total_sites, 814);
 });

@@ -10,7 +10,7 @@ from src.graph import neo4j_local as N
 
 def test_sites_correspondent_au_rapport():
     sites = L.build_sites()
-    assert len(sites) == 503
+    assert len(sites) == 814
     assert all(s["site_id"] for s in sites)
     assert {s["verdict"] for s in sites} <= {
         "ok", "à_vérifier", "incohérent", "non_recoupé", "non_géolocalisé",
@@ -31,8 +31,8 @@ def test_refs_et_vocabulaires_viennent_du_rapport():
 
 def test_phases_sources_dans_duckdb():
     phases, sources = L.build_phases_sources()
-    assert len(phases) == 795
-    assert len(sources) == 1298
+    assert len(phases) == 1550
+    assert len(sources) == 2928
 
 
 @pytest.mark.skipif(not N.running(), reason="instance Neo4j BaseFerRhin arrêtée")

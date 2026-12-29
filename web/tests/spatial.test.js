@@ -86,11 +86,11 @@ test('sitesAutourDe : trié par distance, total exact, sans coordonnées compté
   assert.equal(typeof r.exclus_sans_coordonnees, 'number');
 });
 
-test('agregerSites : par période, sites distincts — Hallstatt 151 (jeu de données connu)', {skip: skipDuck}, async () => {
+test('agregerSites : par période, sites distincts — Hallstatt 320 (jeu de données connu)', {skip: skipDuck}, async () => {
   const rows = await agregerSites({groupe: 'periode'});
   const ha = rows.find((x) => x.label === 'Hallstatt');
   assert.ok(ha, 'période Hallstatt présente');
-  assert.equal(ha.n, 151);
+  assert.equal(ha.n, 320);
   const lt = rows.find((x) => x.label === 'La Tène');
   assert.ok(lt && lt.n > 0);
 });

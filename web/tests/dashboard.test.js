@@ -2,7 +2,7 @@
 // validées contre une instance de serveur ISOLÉE (port dédié 3097 +
 // DATA_OUTPUT temporaire), afin de ne jamais polluer les vraies données.
 // DuckDB reste en LECTURE SEULE durant tous les tests ; l'invariant
-// « 503 sites » est revérifié à la fin.
+// « 814 sites » est revérifié à la fin.
 //
 // Prérequis : aucune dépendance externe — le serveur est démarré par le test lui-même.
 // Lancement : cd web && node --test tests/dashboard.test.js
@@ -75,10 +75,10 @@ after(() => {
 
 // ── Répartitions (/api/stats, dont la région administrative) ───────────────
 
-test('stats : /api/stats inclut la répartition par région (somme = 503)', async () => {
+test('stats : /api/stats inclut la répartition par région (somme = 814)', async () => {
   const {status, data} = await getJSON('/api/stats');
   assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+  assert.equal(data.total_sites, 814);
   assert.ok(Array.isArray(data.by_region) && data.by_region.length > 0);
   // Chaque ligne porte région + pays + compte ; la somme couvre tous les sites.
   assert.ok(
@@ -87,16 +87,16 @@ test('stats : /api/stats inclut la répartition par région (somme = 503)', asyn
     )
   );
   const sum = data.by_region.reduce((acc, r) => acc + r.count, 0);
-  assert.equal(sum, 503);
+  assert.equal(sum, 814);
 });
 
-test('stats : répartitions par type et par pays complètes (somme = 503)', async () => {
+test('stats : répartitions par type et par pays complètes (somme = 814)', async () => {
   const {status, data} = await getJSON('/api/stats');
   assert.equal(status, 200);
   const sumType = data.by_type.reduce((acc, t) => acc + t.count, 0);
-  assert.equal(sumType, 503);
+  assert.equal(sumType, 814);
   const sumPays = data.by_pays.reduce((acc, p) => acc + p.count, 0);
-  assert.equal(sumPays, 503);
+  assert.equal(sumPays, 814);
   // Par période : comptage par phase (un site peut compter dans plusieurs
   // périodes) — simple sanity check, pas d'invariant de somme.
   assert.ok(data.by_periode.length > 0);
@@ -108,12 +108,12 @@ test('stats : répartitions par type et par pays complètes (somme = 503)', asyn
 test('stats : /api/stats/sources — distribution du nombre de sources par site', async () => {
   const {status, data} = await getJSON('/api/stats/sources');
   assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+  assert.equal(data.total_sites, 814);
   assert.ok(data.total_sources > 0);
   assert.ok(Array.isArray(data.distribution) && data.distribution.length > 0);
   // La distribution couvre TOUS les sites (y compris ceux sans source).
   const sum = data.distribution.reduce((acc, d) => acc + d.count, 0);
-  assert.equal(sum, 503);
+  assert.equal(sum, 814);
   // Cohérence pondérée : somme(sources × sites) = total des sources.
   const weighted = data.distribution.reduce(
     (acc, d) => acc + d.min * d.count,
@@ -122,12 +122,12 @@ test('stats : /api/stats/sources — distribution du nombre de sources par site'
   // Les tranches « 6–10 », « 11–20 », « 21 et plus » utilisent leur borne
   // basse pour le minimum ; on borne donc par le total réel.
   assert.ok(weighted <= data.total_sources);
-  // Sites avec au moins une source = 503 − (compte du bucket « 0 »).
+  // Sites avec au moins une source = 814 − (compte du bucket « 0 »).
   const zero = data.distribution.find((d) => d.label === '0');
   assert.ok(zero, 'le bucket « 0 source » doit exister');
   assert.equal(
     data.sites_avec_source,
-    503 - zero.count
+    814 - zero.count
   );
   // Stats descriptives présentes et cohérentes (min ≤ médiane ≤ max).
   assert.ok(data.stats.min <= data.stats.median);
@@ -139,12 +139,12 @@ test('stats : /api/stats/sources — distribution du nombre de sources par site'
 test('stats : /api/stats/quality — indicateurs avec dénombrements', async () => {
   const {status, data} = await getJSON('/api/stats/quality');
   assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+  assert.equal(data.total_sites, 814);
   const cles = data.indicateurs.map((i) => i.cle).sort();
   assert.deepEqual(cles, ['avec_source', 'date', 'geolocalise']);
   for (const ind of data.indicateurs) {
     assert.ok(ind.label && ind.formule, `formule manquante pour ${ind.cle}`);
-    assert.equal(ind.denominateur, 503);
+    assert.equal(ind.denominateur, 814);
     assert.ok(ind.numerateur >= 0 && ind.numerateur <= ind.denominateur);
     if (ind.pourcentage != null) {
       // Pourcentage = numérateur / dénominateur (arrondi au dixième).
@@ -171,8 +171,8 @@ test('stats : /api/stats/quality — indicateurs avec dénombrements', async () 
 
 // ── Invariant : DuckDB reste en lecture seule ───────────────────────────────
 
-test('invariant : DuckDB inchangé après le chargement du tableau de bord (503 sites)', async () => {
+test('invariant : DuckDB inchangé après le chargement du tableau de bord (814 sites)', async () => {
   const {status, data} = await getJSON('/api/stats');
   assert.equal(status, 200);
-  assert.equal(data.total_sites, 503);
+  assert.equal(data.total_sites, 814);
 });

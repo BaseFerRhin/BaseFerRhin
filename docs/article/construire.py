@@ -16,8 +16,21 @@ csv.field_size_limit(10**7)
 with open(RACINE / "fiches/donnees/fiches.csv", encoding="utf-8") as f:
     fiches = {r["id"]: r for r in csv.DictReader(f)}
 cites = []
-NOMS = {"cag67": "CAG 67/1", "patriarche": "Patriarche", "alsace_bale": "Alsace-Bâle", "proto_alsace": "BdD Proto Alsace",
-        "necropoles": "Nécropoles BF IIIb – Ha D3", "tombes_riches": "Habitats et tombes riches", "afeaf_2026": "AFEAF 2026"}
+NOMS = {
+    "cag67": "CAG 67/1",
+    "patriarche": "Patriarche",
+    "ea_fr": "ea_fr (Patriarche)",
+    "alsace_bale": "Alsace-Bâle",
+    "proto_alsace": "BdD Proto Alsace",
+    "necropoles": "Nécropoles BF IIIb – Ha D3",
+    "silos": "Inhumations en silos",
+    "tombes_riches": "Habitats et tombes riches",
+    "mobilier_sepult": "Mobilier des sépultures",
+    "tombes_afeaf24": "BDD funéraire AFEAF 2024",
+    "afeaf_2026": "AFEAF 2026",
+    "adab_2011": "ADAB 2011 (Bade)",
+    "loup_bernard": "Loup-Bernard (Bade-Wurtemberg)",
+}
 
 def lien(m):
     genre, cible = (m[1], m[2]) if m[1] else (m[3], m[4])
@@ -37,10 +50,11 @@ texte = re.sub(r"\(<(fiche|depot):([^>]+)>\)|\((fiche|depot):([^)\s]+)\)", lien,
 # espaces insécables : guillemets, pourcentages, milliers, mètres
 texte = texte.replace("« ", "«\u00a0").replace(" »", "\u00a0»").replace(" %", "\u00a0%")
 texte = re.sub(r"(?<=\d) (?=\d{3}\b(?! \d{4})|m\b)", "\u00a0", texte)
-texte += "\n# Fiches citées {-}\n\nL'adresse complète est donnée pour la lecture sur papier.\n\n"
+texte += "\n```{=latex}\n\\needspace{10\\baselineskip}\n```\n\n# Fiches citées {-}\n\nL'adresse complète est donnée pour la lecture sur papier.\n\n```{=latex}\n\\begingroup\\footnotesize\n```\n\n"
 for i in cites:
     r = fiches[i]
     texte += f"- {r['commune'].title()}, {NOMS[r['source']]} : <{r['fiche']}>\n"
+texte += "\n```{=latex}\n\\endgroup\n```\n"
 
 with tempfile.TemporaryDirectory() as d:
     src = Path(d) / "a.md"

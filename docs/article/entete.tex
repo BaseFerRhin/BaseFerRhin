@@ -1,4 +1,9 @@
-\usepackage{xurl}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{microtype}
+\usepackage{needspace}
+\usepackage{etoolbox}
 \emergencystretch=2em
 \renewcommand{\arraystretch}{1.15}
+% Évite de couper les petits tableaux en bas de page
+\BeforeBeginEnvironment{longtable}{\needspace{12\baselineskip}\small\setlength{\tabcolsep}{4pt}}
+\AfterEndEnvironment{longtable}{\normalsize}
